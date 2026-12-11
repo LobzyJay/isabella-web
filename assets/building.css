@@ -1,0 +1,264 @@
+/* ==========================================================================
+   SCENE 03 (v33) — THE BUILDING. The seal that turns and flashes, then the
+   tower, live in 3D, on a Lagos night in the site's own wine and gold.
+   Wide screens: the designer's 1440 × 900 canvas, scaled under the header.
+   Phones: the same scene on the screen's own measure. Every moving value is set
+   by assets/building.js. Type: Marcellus · Poppins (the designer's), the accent
+   words in the ISABELLA letters of the opening (Cinzel Decorative).
+   ========================================================================== */
+.bd { --bd-wine: #1a0e0e; --bd-gold: #c98a2b; --bd-gold-hi: #f4b03e; --bd-cream: #fffdf8; --bd-soft: #cdbfa6;
+  --bd-display: var(--display, "Cinzel Decorative", "Cormorant Garamond", Georgia, serif);
+  position: relative; z-index: 3; height: 960vh; background: var(--bd-wine); color: var(--bd-cream); font-family: var(--f-text); }
+.bd *, .bd *::before, .bd *::after { box-sizing: border-box; }
+/* the hand-off from the envelope: lie over its held last screen, invisible until this scene pins */
+html.has-bd .bd { margin-top: -100vh; margin-top: -100svh; background: transparent; }
+html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: none; }
+.bd-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--bd-wine); }
+.bd-view { position: absolute; inset: 0; background: var(--bd-wine); }
+.bd-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+
+/* ---------- the night: wine overhead, the city's amber low on the horizon ---------- */
+.bd-sky { position: absolute; left: -10%; top: 0; width: 120%; height: 100%; will-change: transform;
+  background:
+    radial-gradient(60% 40% at 50% 104%, rgba(232,150,70,.42), rgba(170,80,40,.16) 48%, rgba(0,0,0,0) 72%),
+    linear-gradient(180deg, #0f0607 0%, #1a0a0b 30%, #2a0f10 56%, #4a1c15 80%, #6e3219 93%, #8a4520 100%); }
+.bd-stars { position: absolute; inset: 0 0 35% 0; opacity: .7;
+  background-image: radial-gradient(1px 1px at 12% 18%, #ffe2a8, transparent), radial-gradient(1px 1px at 27% 41%, #f4b03e, transparent),
+    radial-gradient(1.4px 1.4px at 43% 12%, #fff0c8, transparent), radial-gradient(1px 1px at 58% 33%, #f4b03e, transparent),
+    radial-gradient(1px 1px at 71% 8%, #ffe2a8, transparent), radial-gradient(1.2px 1.2px at 86% 27%, #fff0c8, transparent),
+    radial-gradient(1px 1px at 93% 52%, #f4b03e, transparent), radial-gradient(1px 1px at 6% 57%, #ffe2a8, transparent),
+    radial-gradient(1px 1px at 35% 64%, #f4b03e, transparent), radial-gradient(1.2px 1.2px at 64% 58%, #ffe2a8, transparent);
+  animation: bd-twinkle 6s ease-in-out infinite alternate; }
+@keyframes bd-twinkle { to { opacity: .35; } }
+/* the warm light that stands behind the tower wherever it goes */
+.bd-glow { position: absolute; left: 0; top: 0; width: 900px; height: 1100px; margin: -550px 0 0 -450px; pointer-events: none; will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgba(244,176,62,.22), rgba(201,120,50,.09) 45%, rgba(0,0,0,0)); }
+.bd-city { position: absolute; left: -6%; width: 112%; bottom: 0; height: 170px; will-change: transform; opacity: .95;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.bd-city img { display: block; width: 100%; height: 100%; max-width: none; }
+.bd-txtg, .bd-top { position: absolute; inset: 0; pointer-events: none; }
+.bd-txtg { background: linear-gradient(90deg, rgba(20,9,9,.88) 0%, rgba(20,9,9,.7) 24%, rgba(20,9,9,.38) 40%, rgba(20,9,9,0) 58%); }
+.bd-top { background: linear-gradient(180deg, rgba(20,9,9,.75), rgba(20,9,9,0) 17%); }
+
+/* ---------- the tower: live 3D; the designer's cut-out over a gold blueprint until (or unless) it is ready ---------- */
+.bd-3dhost { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.bd-3dhost canvas { position: absolute; left: 0; top: 0; display: block; opacity: 0; }
+.bd-tw { position: absolute; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 50% 100%; will-change: transform; --cut: 100%; --a: 1; --bp: 0; }
+.bd.bd-3d .bd-tw { visibility: hidden; }
+.bd-tw img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+.bd-real { -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--cut) - 1.2%), rgba(0,0,0,var(--a)) calc(var(--cut) + 1.2%)); mask-image: linear-gradient(180deg, #000 calc(var(--cut) - 1.2%), rgba(0,0,0,var(--a)) calc(var(--cut) + 1.2%)); }
+.bd-bp { left: 2.6%; right: 2.6%; width: auto; opacity: var(--bp); filter: drop-shadow(0 0 6px rgba(244,176,62,.35));
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--cut) - 1.2%), #000 calc(var(--cut) + 1.2%)); mask-image: linear-gradient(180deg, transparent calc(var(--cut) - 1.2%), #000 calc(var(--cut) + 1.2%)); }
+.bd-shadow { position: absolute; left: -12%; right: -12%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(8,4,4,.75), rgba(8,4,4,0)); }
+.bd-scan { position: absolute; left: 0; top: 0; width: 100px; height: 1px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(244,176,62,0), #f4b03e 18%, #ffe2a8 50%, #f4b03e 82%, rgba(244,176,62,0)); box-shadow: 0 0 18px 2px rgba(244,176,62,.45); }
+.bd-scan::after { content: ""; position: absolute; left: 10%; right: 10%; top: -40px; height: 40px; background: linear-gradient(180deg, rgba(244,176,62,0), rgba(244,176,62,.12)); }
+
+/* ---------- the leaders: drawn from the floor as the camera passes it ---------- */
+.bd-leads { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.bd-lead { opacity: 0; }
+.bd-lead polyline { fill: none; stroke: var(--bd-gold); stroke-width: 1; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.bd-lead circle { fill: var(--bd-wine); stroke: var(--bd-gold-hi); stroke-width: 1.2; }
+.bd-lead.is-hot circle { fill: var(--bd-gold-hi); filter: drop-shadow(0 0 6px rgba(244,176,62,.95)); }
+.bd-lead .bd-dm rect { fill: var(--bd-wine); stroke: var(--bd-gold); } .bd-lead .bd-dm rect.in { fill: var(--bd-gold-hi); stroke: none; }
+
+/* ---------- the hero's words ---------- */
+.bd-hero { position: absolute; left: 96px; top: 236px; width: 640px; display: flex; flex-direction: column; gap: 26px; }
+.bd-h1 { margin: 0; font: 400 64px/1.06 var(--f-main); color: var(--bd-cream); }
+.bd-acc { white-space: nowrap; font-family: var(--bd-display); font-weight: 400; letter-spacing: .02em; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #c39a55 0%, #f4b03e 28%, #fff0c8 44%, #f4b03e 60%, #b88a3e 100%); background-size: 240% 100%; background-position: 100% 0; }
+.bd-acc .bd-c { display: inline-block; will-change: transform, filter, opacity; color: transparent; background: inherit; -webkit-background-clip: text; background-clip: text; }
+.bd-w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
+.bd-w > span { display: inline-block; will-change: transform; }
+.bd-lede { margin: 0; width: 560px; font: 300 18px/1.6 var(--f-text); color: #e6d8c0; }
+.bd-ctas { display: flex; gap: 16px; align-items: center; margin-top: 6px; }
+.bd-ctas .rl-btn { flex: none; }
+
+/* ---------- the building's words ---------- */
+.bd-info { position: absolute; left: 96px; top: 140px; width: 420px; display: flex; flex-direction: column; gap: 22px; pointer-events: none; }
+.bd-info.is-on { pointer-events: auto; }
+.bd-h2 { margin: 0; font: 400 56px/1.02 var(--f-main); color: var(--bd-cream); }
+.bd-p { margin: 0; font: 300 18px/1.65 var(--f-text); color: var(--bd-soft); }
+.bd-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin: 8px 0 0; }
+.bd-stats > div { position: relative; padding-top: 16px; }
+.bd-stats > div::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(201,138,43,.45); transform: scaleX(var(--rule, 1)); transform-origin: 0 50%; }
+.bd-stats > div::after { content: ""; position: absolute; left: 0; top: -1px; width: 40px; height: 3px; opacity: 0; background: linear-gradient(90deg, rgba(255,226,168,0), #ffe2a8, rgba(255,226,168,0)); filter: blur(.5px); }
+.bd.is-counting .bd-stats > div::after { animation: bd-rule 1.8s cubic-bezier(.6,0,.2,1) both; }
+.bd.is-counting .bd-stats > div:nth-child(2)::after { animation-delay: .15s; } .bd.is-counting .bd-stats > div:nth-child(3)::after { animation-delay: .3s; } .bd.is-counting .bd-stats > div:nth-child(4)::after { animation-delay: .45s; }
+@keyframes bd-rule { 0% { opacity: 0; transform: translateX(0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(var(--rw, 160px) - 40px)); } }
+.bd-stats dt { font: 400 40px/1 var(--f-main); color: var(--bd-gold-hi); font-variant-numeric: lining-nums tabular-nums; }
+.bd-stats dd { margin: 10px 0 0; font: 400 10px/1.5 var(--f-label); letter-spacing: .14em; text-transform: uppercase; color: var(--bd-soft); }
+
+/* ---------- the six floors ---------- */
+.bd-calls { position: absolute; left: 968px; top: 0; width: 384px; margin: 0; padding: 0; list-style: none; }
+.bd-call { position: absolute; left: 0; width: 100%; height: 88px; display: grid; grid-template-columns: 48px 1fr; align-items: center; opacity: 0;
+  border-top: 1px solid rgba(201,138,43,.35); background: linear-gradient(90deg, rgba(92,26,26,.55), rgba(92,26,26,0)); will-change: transform, opacity; }
+.bd-n { padding-left: 14px; font: 400 16px var(--f-main); color: var(--bd-gold-hi); }
+.bd-call span { display: flex; flex-direction: column; gap: 4px; }
+.bd-call .am-k { font-style: normal; font-size: 10px; }
+.bd-call strong { font: 400 20px/1.15 var(--f-main); color: var(--bd-cream); }
+.bd-call em { font: 300 13px var(--f-text); font-style: normal; color: var(--bd-soft); }
+.bd-call.is-hot { background: linear-gradient(90deg, rgba(140,52,40,.7), rgba(92,26,26,0)); border-top-color: rgba(244,176,62,.8); }
+.bd-call.is-hot .bd-n { text-shadow: 0 0 12px rgba(244,176,62,.8); }
+
+/* ---------- the seal, held up to the eye: it turns, then the light flashes ---------- */
+.bd-seal { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: var(--bd-wine); }
+.bd-halo { position: absolute; inset: 0; opacity: .6; background: radial-gradient(circle at 50% 50%, rgba(255,226,160,.55), rgba(244,176,62,.22) 35%, rgba(26,14,14,0) 70%); }
+.bd-coin { position: absolute; left: 50%; top: 50%; width: var(--sw, 420px); height: var(--sw, 420px); margin: calc(var(--sw, 420px) / -2) 0 0 calc(var(--sw, 420px) / -2);
+  perspective: calc(var(--sw, 420px) * 3.2); will-change: transform; }
+.bd-coin-in { position: absolute; inset: 0; will-change: transform; }
+/* the turn is drawn, not sorted: the face narrows with the turn (front or back), and the seal's edge, a band of
+   milled gold, widens beside it. One flat group, so it leans to the pointer cleanly */
+.bd-faces { position: absolute; inset: 0; will-change: transform; }
+.bd-face { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.bd-front { transform: rotate(25deg); filter: drop-shadow(0 calc(var(--sw, 420px) * .03) calc(var(--sw, 420px) * .04) rgba(0,0,0,.5)); }
+.bd-back { transform: scaleX(-1) rotate(25deg); filter: brightness(.74) sepia(.25) drop-shadow(0 calc(var(--sw, 420px) * .03) calc(var(--sw, 420px) * .04) rgba(0,0,0,.5)); visibility: hidden; }
+.bd-coin.is-back .bd-back { visibility: visible; } .bd-coin.is-back .bd-front, .bd-coin.is-back .bd-glint { visibility: hidden; }
+.bd-rim { position: absolute; left: 50%; top: 4%; bottom: 4%; width: 2px; margin-left: -1px; border-radius: 50%; box-shadow: inset 0 0 6px rgba(40,20,6,.6); opacity: 0; will-change: transform, width;
+  background: repeating-linear-gradient(180deg, rgba(60,36,10,.28) 0 1.5px, rgba(0,0,0,0) 1.5px 4px),
+    linear-gradient(90deg, #4e3010 0%, #a77a35 22%, #f2d08a 48%, #c99a4a 64%, #6b4616 100%); }
+.bd-glint { position: absolute; inset: 0; pointer-events: none; transform: rotate(25deg); mix-blend-mode: screen; opacity: .9;
+  -webkit-mask: url("opening/seal-440.webp") center / contain no-repeat; mask: url("opening/seal-440.webp") center / contain no-repeat;
+  background: linear-gradient(115deg, rgba(255,240,200,0) 38%, rgba(255,240,200,.85) 50%, rgba(255,240,200,0) 62%) no-repeat; background-size: 300% 100%; background-position: var(--gp, 140%) 0; }
+.bd-hint { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; opacity: 0; color: #e6c98c; letter-spacing: .32em; }
+.bd-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 14px auto 0; background: linear-gradient(180deg, #f4b03e, rgba(244,176,62,0)); animation: bd-cue 2.2s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes bd-cue { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+/* the flash: the seal turns white-hot from its heart and fills the eye; light, nothing else */
+.bd-hot { position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #fff 0%, #fffaf0 38%, rgba(255,236,200,.9) 55%, rgba(255,214,150,0) 100%); }
+.bd-flash { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; background: #fff; }
+
+/* ---------- settled: the scene keeps breathing ---------- */
+.bd-lead polyline.gl { stroke: #ffe2a8; stroke-width: 1.6; stroke-dasharray: .07 .93; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 3px rgba(244,176,62,.9)); }
+.bd.is-settled .bd-lead polyline.gl { opacity: 1; animation: bd-flow 3.6s linear infinite; }
+.bd.is-settled .bd-lead:nth-child(2) polyline.gl { animation-delay: -.6s; } .bd.is-settled .bd-lead:nth-child(3) polyline.gl { animation-delay: -1.2s; }
+.bd.is-settled .bd-lead:nth-child(4) polyline.gl { animation-delay: -1.8s; } .bd.is-settled .bd-lead:nth-child(5) polyline.gl { animation-delay: -2.4s; } .bd.is-settled .bd-lead:nth-child(6) polyline.gl { animation-delay: -3s; }
+@keyframes bd-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: -.07; } }
+.bd.is-settled .bd-lead .in { animation: bd-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes bd-pulse { 50% { opacity: .35; } }
+.bd.is-settled .bd-acc { animation: bd-gild 7s ease-in-out infinite; }
+@keyframes bd-gild { 0%, 35% { background-position: 100% 0; } 75%, 100% { background-position: 0% 0; } }
+.bd-call { transition: background .5s, border-color .5s, transform .6s cubic-bezier(.16,1,.3,1); }
+.bd.is-settled .bd-call:hover { transform: translateX(-6px); background: linear-gradient(90deg, rgba(140,52,40,.7), rgba(92,26,26,0)); border-top-color: rgba(244,176,62,.8); }
+
+/* ---------- phones: the scene on the screen's own measure; the building's words after it ---------- */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd { height: auto; }
+  .bd-pin { position: relative; height: 820vh; }
+  .bd-stage { width: 100%; height: 100%; }
+  .bd-city { height: 110px; left: -30%; width: 160%; }
+  .bd-glow { width: 120vw; height: 150vw; margin: -75vw 0 0 -60vw; }
+  .bd-txtg { background: linear-gradient(180deg, rgba(20,9,9,0) 34%, rgba(20,9,9,.8) 56%, rgba(20,9,9,.96) 76%); }
+  .bd-hero { left: 6vw; right: 6vw; top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); width: auto; gap: 14px; }
+  .bd-h1 { font-size: clamp(30px, 8.6vw, 40px); }
+  .bd-lede { width: auto; font-size: 15px; }
+  .bd-ctas { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .bd-calls { left: 0; width: 100%; }
+  .bd-call { background: linear-gradient(90deg, rgba(26,14,14,.86), rgba(42,16,18,.7)); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .bd-call.is-hot { background: linear-gradient(90deg, rgba(90,30,28,.92), rgba(42,16,18,.75)); }
+  .bd-call { height: auto; min-height: 58px; grid-template-columns: 34px 1fr; padding: 6px 0; }
+  .bd-n { padding-left: 6px; font-size: 13px; }
+  .bd-call strong { font-size: 14px; } .bd-call em { font-size: 11px; } .bd-call .am-k { font-size: 8.5px; letter-spacing: .12em; }
+  .bd-info { position: relative; left: auto; top: auto; width: auto; padding: 48px 6vw 72px; pointer-events: auto; }
+  .bd-h2 { font-size: 38px; }
+  .bd-p { font-size: 16px; }
+  .bd-stats dt { font-size: 34px; }
+  .bd-hint { bottom: calc(12vh + env(safe-area-inset-bottom)); font-size: 10px; }
+}
+
+/* ---------- still: reduced motion or no GSAP ---------- */
+.bd.is-static { height: auto; margin-top: 0; }
+.bd.is-static .bd-sticky { position: relative; height: auto; min-height: 100vh; }
+.bd.is-static .bd-view { position: relative; height: 100vh; }
+.bd.is-static .bd-seal, .bd.is-static .bd-flash, .bd.is-static .bd-scan, .bd.is-static .bd-leads, .bd.is-static .bd-calls { display: none; }
+.bd.is-static .bd-info { display: flex; } .bd.is-static .bd-info .am-k, .bd.is-static .bd-stats > div { opacity: 1; }
+
+/* ---------- v33.19: the seal screen — Redefining Luxury Living, an engraved ring, one turn ---------- */
+.bd-tag { position: absolute; left: 0; right: 0; top: max(calc(var(--nav-h, 72px) * .3 + 8px), calc(50% - var(--sw, 420px) * .67 - 92px)); text-align: center; opacity: 0; z-index: 2; }
+.bd-tag-k { display: block; font: 500 11px var(--f-label); letter-spacing: .5em; text-transform: uppercase; color: #c98a2b; margin-bottom: 12px; padding-left: .5em; }
+.bd-tag-l { margin: 0; font: 400 clamp(26px, 3vw, 44px)/1.05 var(--f-main); letter-spacing: .02em; color: #fffdf8;
+  background: linear-gradient(100deg, #e6c98c 0%, #fff6dc 45%, #f4b03e 60%, #e6c98c 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: bd-foil 7s ease-in-out infinite; }
+.bd-tag-l em { font-family: var(--f-alt); font-style: normal; font-size: 1.12em; padding: 0 .06em; }
+@keyframes bd-foil { 0%, 100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+.bd-ring { position: absolute; left: 50%; top: 50%; width: calc(var(--sw, 420px) * 1.34); height: calc(var(--sw, 420px) * 1.34); margin: calc(var(--sw, 420px) * -.67) 0 0 calc(var(--sw, 420px) * -.67); opacity: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.bd-ring circle { fill: none; stroke: rgba(201,138,43,.35); stroke-width: .5; }
+.bd-ring .bd-ring-i { stroke-dasharray: 1 3; stroke: rgba(201,138,43,.5); }
+.bd-ring text { font: 500 7.2px var(--f-label); letter-spacing: .18em; fill: #c98a2b; }
+.bd-ring text, .bd-ring { transform-origin: 50% 50%; }
+.bd-ring { animation: bd-ringspin 60s linear infinite; }
+@keyframes bd-ringspin { to { rotate: 360deg; } }
+.bd-hint { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bd-hint svg { width: 40px; height: 16px; fill: none; stroke: #f4b03e; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; animation: bd-turnhint 2.4s ease-in-out infinite; }
+.bd-hint::after { display: none; }
+@keyframes bd-turnhint { 0%, 100% { transform: rotate(-8deg); opacity: .6; } 50% { transform: rotate(8deg); opacity: 1; } }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd-tag { top: max(calc(var(--nav-h, 64px) + 8px), calc(50% - var(--sw, 300px) * .61 - 84px)); }
+  .bd-tag-l { font-size: 26px; }
+  .bd-ring { width: calc(var(--sw, 300px) * 1.3); height: calc(var(--sw, 300px) * 1.3); margin: calc(var(--sw, 300px) * -.65) 0 0 calc(var(--sw, 300px) * -.65); }
+}
+@media (prefers-reduced-motion: reduce) { .bd-ring, .bd-tag-l, .bd-hint svg { animation: none; } }
+
+/* v34 (GMD): the building seal is removed; only its flash remains as the hand-off */
+.bd-seal { display: none !important; }
+
+/* ---------- v34 (GMD: the information sits on the page, not in boxes) ----------
+   The six floors are set as type on the scene itself: a hairline, the numeral, the words. No panels, no fills.
+   The floor being read glows in gold; legibility comes from a soft shadow in the type, never from a box. */
+.bd-call, .bd-call.is-hot, .bd.is-settled .bd-call:hover { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bd-call { border-top: 1px solid rgba(201,138,43,.28); }
+.bd-call.is-hot { border-top-color: rgba(244,176,62,.85); }
+.bd-call strong, .bd-call em, .bd-call .am-k, .bd-n { text-shadow: 0 1px 14px rgba(18,9,9,.85), 0 0 2px rgba(18,9,9,.6); }
+.bd-call.is-hot strong { color: #fff3dc; text-shadow: 0 0 18px rgba(244,176,62,.45), 0 1px 14px rgba(18,9,9,.85); }
+.bd-call.is-hot .bd-n { color: #ffe2a8; }
+.bd.is-settled .bd-call:hover { border-top-color: rgba(244,176,62,.85); }
+.bd.is-settled .bd-call:hover strong { color: #fff3dc; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd-call strong, .bd-call em, .bd-call .am-k, .bd-n { text-shadow: 0 1px 10px rgba(12,6,6,.95), 0 0 3px rgba(12,6,6,.9); }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* a shade across the right of the scene (not a box) so the six floors read cleanly over the sky */
+  .bd-calls::before { content: ""; position: absolute; top: -40px; bottom: -400px; left: -18vw; right: -6vw; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(20,10,10,0), rgba(20,10,10,.55) 30%, rgba(20,10,10,.72)); opacity: var(--bd-shade, 1); }
+  .bd-h1 { text-shadow: 0 2px 22px rgba(12,6,6,.9), 0 0 3px rgba(12,6,6,.7); }
+}
+
+/* ---------- v37.12: the live world. The 3D canvas covers the whole pinned screen; the flat sky, skyline and glow
+   step aside once it is up, and the text washes reach past the design stage to the screen's edges ---------- */
+.bd-view > canvas.bd-3d { position: absolute; left: 0; top: 0; display: block; opacity: 0; pointer-events: none; }
+.bd.bd-world .bd-view { background: #0a0708; }
+.bd.bd-world .bd-sky, .bd.bd-world .bd-city, .bd.bd-world .bd-glow { visibility: hidden; }
+.bd.bd-world .bd-txtg { left: -1400px; right: 0; width: auto;
+  background: linear-gradient(90deg, rgba(14,7,8,.86) 1400px, rgba(14,7,8,.62) 1746px, rgba(14,7,8,.28) 1976px, rgba(14,7,8,0) 2240px); }
+.bd.bd-world .bd-top { left: -1400px; right: -1400px; width: auto; }
+.bd-kick { display: block; margin: 0 0 16px; color: var(--bd-gold, #c98a2b); letter-spacing: .2em; text-shadow: 0 1px 14px rgba(12,6,6,.8); }
+.bd-hero .bd-h1 { max-width: 11.5em; }
+/* the floors' callouts read on a soft dark wash once the world is behind them */
+.bd.bd-world .bd-calls::before { content: ""; position: absolute; z-index: -1; left: -150px; right: -900px; top: -80px; height: 1060px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(14,7,8,0), rgba(14,7,8,.6) 20%, rgba(14,7,8,.78) 55%); }
+.bd.bd-world .bd-call strong, .bd.bd-world .bd-call em, .bd.bd-world .bd-call .am-k { text-shadow: 0 1px 12px rgba(10,5,6,.85); }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd-kick { margin-bottom: 14px; }
+  .bd.bd-world .bd-calls::before { left: -20px; right: -40px; top: 0; height: 100%; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd.bd-world .bd-txtg { left: 0; right: 0; background: linear-gradient(180deg, rgba(14,7,8,0) 38%, rgba(14,7,8,.72) 58%, rgba(14,7,8,.94) 78%); }
+}
+
+/* v37.13: before the live scene draws (and wherever WebGL is missing), the scene shows stills of the live scene
+   itself: the dusk world as the backdrop, and the master model's tower and its gold blueprint in the tower's box.
+   The stills are wider than the box (the podium and crown reach past the old cut-out), centred on it. */
+.bd .bd-view { background: #0a0708 image-set(url("building/world-1440.webp") 1x, url("building/world-2880.webp") 2x) 50% 100% / cover no-repeat; }
+.bd .bd-sky, .bd .bd-city, .bd .bd-glow { visibility: hidden; }
+.bd-tw img.bd-real, .bd-tw img.bd-bp { left: -28.7%; right: auto; width: 157.4%; filter: none; }
+.bd.bd-world .bd-view { background: #0a0708; }
+
+/* ---------- v38: the seam in (assets/building.js) ----------
+   Straight after the amenities this scene lies under their last screen, which lifts away like a curtain with a gold
+   hem; the scene is one screen longer, so all of it still plays once the curtain is up. The way out is a plain
+   scroll: From Florence to Lagos follows as an ordinary page. */
+html.has-bdc .bd { z-index: 1; margin-top: -100vh; margin-top: -100svh; height: 1060vh; }
+html.has-bdc .am-sticky { box-shadow: 0 2px 0 -1px #e9c27a, 0 0 24px 1px rgba(244,190,110,.35), 0 40px 70px 10px rgba(8,3,4,.6); }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  html.has-bdc .bd { height: auto; }
+  html.has-bdc .bd-pin { height: 920vh; }
+}

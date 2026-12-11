@@ -1,0 +1,300 @@
+/* ==========================================================================
+   v46 (10 Dec) — THE PHONE PASS: Isabella on a phone, end to end
+   Loaded last. Every rule here applies to phones only (and small tablets where noted); the desktop is
+   untouched. Audited section by section at 360×800, 375×667, 390×844 and 430×932.
+     1. Foundations: no text inflation, no blue tap flash, no double-tap zoom delay, no zoom on focusing a field
+     2. Every control at least ~40px to the thumb (visual size unchanged where the design is small on purpose)
+     3. Small labels no smaller than 9.5–10px; text over pictures keeps its contrast
+     4. Rows that slide sideways say so with a soft fade at their edge, and settle on an item
+     5. Section by section: the hero, the building, the heritage, the watch, the map and the House,
+        the letter, Reserve a Unit, the questions, the footer, landscape phones
+   ========================================================================== */
+
+/* ---------- 1. Foundations ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 980px), (pointer: coarse) {
+  a, button, [role="button"], input, select, textarea, label, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* a field under 16px makes iPhone zoom the whole page when it is touched */
+  :where(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: max(16px, 1em); }
+  .fq2-search input { font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+
+  /* ---------- 2. Thumbs ---------- */
+  /* the gold tab that brings the menu bar back: small to the eye, generous to the thumb */
+  .nx-tab::before { content: ""; position: absolute; left: -14px; right: -14px; top: 0; bottom: -18px; }
+  .hg .hg-read { min-height: 44px; }
+  /* the hours on the watch answer a wider touch than their numerals */
+  .cl-mark::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+  .lo .lo-skip, .lo .lo-auto { height: 34px; }
+  .lo .lo-skip { top: -44px; }
+  .lo .lo-auto { top: -44px; width: 34px; }
+  .su .su-auto { width: 34px; height: 34px; }
+  .cl .cl-auto { width: 34px; height: 34px; }
+  .mobile-contact-bar a { min-height: 52px; }
+
+  /* ---------- 3. Small labels and contrast ---------- */
+  .cl-from { font-size: 9px; }
+  .cl-price .cl-cur, .cl-cur { font-size: 8.5px; }
+  .lo-card5 .lo-badge, .lo-card5 .lo-go, .lo-card5.is-isa .lo-badge, .lo-card5.is-isa .lo-go { font-size: 10px; }
+  .lo-card5 .lo-nm em { font-size: 10px; }
+  .rt-l { font-size: 10px; }
+  .lt-addr small { font-size: 9.5px; letter-spacing: .2em; }
+  /* the building's floor list: the line under each floor reads over the sky */
+  .bd-call em { color: rgba(255,253,248,.74); }
+  /* the hero's gold chapter line sits on a soft pool of shade so it reads over the brightest render */
+  html #journey .jr-head small { position: relative; padding: 5px 12px; font-family: var(--f-label); font-weight: 500; font-size: 10px; letter-spacing: .26em; color: #ffd98a;
+    text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.85); }
+  html #journey .jr-head small::after { content: ""; position: absolute; inset: -10px -26px; z-index: -1; border-radius: 999px;
+    background: radial-gradient(closest-side, rgba(10,6,5,.78), rgba(10,6,5,.4) 60%, rgba(10,6,5,0)); pointer-events: none; }
+
+  /* ---------- 4. Rows that slide ---------- */
+  .su .su-tower, .lo-mlist, .fq2-topics {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 34px), transparent);
+    scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+  .su .su-tower > *, .lo-mlist > *, .fq2-topics > * { scroll-snap-align: start; }
+  .su .su-tower { padding-right: 34px; }
+  .lo-mlist { display: flex; overflow-x: auto; padding-right: 30px; scrollbar-width: none; }
+  .lo-mlist::-webkit-scrollbar { display: none; }
+
+  /* ---------- 5. Section by section ---------- */
+
+  /* the map: the five places sit closer under the map, so the page reads as one composition */
+  .lo-mlist { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .lo-mlist button { min-height: 52px; }
+
+  /* the questions: the topic's heading never breaks into stacked fragments; long price lines breathe */
+  .fq2-gt { flex-wrap: wrap; row-gap: 4px; }
+  .fq2-gt small { white-space: nowrap; }
+  .fq2-row { gap: 10px; font-size: 14px; }
+  .fq2-row b { font-size: 16px; }
+  .fq2-a-in { padding: 0 14px 20px 48px; }
+  /* the search pill is all field: the thumb lands in it anywhere */
+  .fq2-search { padding-top: 0; padding-bottom: 0; }
+  .fq2-search input { padding: 13px 0; }
+  .fq2-q button { padding: 16px 10px; }
+
+  /* Reserve a Unit: the film box and the card read as one pair, with the same side margins */
+  #plate .fp-wrap { width: calc(100% - 28px); }
+  .rs-tower.rs-box { margin-bottom: 14px; }
+
+  /* the footer badge never folds its words */
+  footer.ft .ft-badge span, footer.ft .ft-badge b { white-space: nowrap; }
+}
+
+/* the narrowest phones (360 and below): a touch more room for words */
+@media (max-width: 380px) {
+  footer.ft .ft-badge { padding: 14px 12px; }
+  footer.ft .ft-badge span { letter-spacing: .12em; font-size: 8.5px; }
+  footer.ft .ft-badge b { font-size: 16px; letter-spacing: .06em; }
+  .fq2-gt small { display: none; }
+  .fq2-qt { font-size: 16px; }
+  .su-v figcaption { max-width: 60%; }
+}
+
+/* landscape phones: short and wide. The fixed bars take less of the little height there is */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .mobile-contact-bar a { min-height: 42px; }
+}
+
+/* ==========================================================================
+   v47 (10 Dec, Adewale)
+   · the hero on phones offers Reserve a Unit on every screen, Approach to Residences: a gold button between
+     the headline and the chapter pill (it steps aside when the hero's own closing line takes the stage)
+   · the hour card's photograph: the residence's name reads on one line with its size beneath, so nothing
+     is cut at the top of the picture
+   ========================================================================== */
+@media (max-width: 760px) {
+  #journey .jr-res { position: absolute; z-index: 6; left: 50%; transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 12px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 76px); padding: 5px 5px 5px 20px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+    background: linear-gradient(120deg, #f6c56a, #e3a643 45%, #c98a2b); color: #1a0e0e; font: 500 10.5px var(--f-label); letter-spacing: .22em; text-transform: uppercase;
+    box-shadow: 0 12px 28px -10px rgba(0,0,0,.6), 0 0 0 1px rgba(255,230,170,.35) inset; transition: opacity .5s, transform .5s cubic-bezier(.16,1,.3,1); }
+  #journey .jr-res i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #1a0e0e; color: #f4d7a0; font-style: normal; letter-spacing: 0; font-size: 13px; }
+  html:not(.is-immersive) #journey .jr-res { bottom: calc(68px + env(safe-area-inset-bottom) + 76px); }
+  #journey .jr-stage:has(.jr-cta.on) .jr-res { opacity: 0; pointer-events: none; transform: translate(-50%, 10px); }
+  /* the headline rises to make room for the button */
+  html #journey .jr-head { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 132px); }
+  html:not(.is-immersive) #journey .jr-head { bottom: calc(68px + env(safe-area-inset-bottom) + 132px); }
+
+  .cl-ph-name { display: block !important; font-size: 17px !important; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; right: 14px; }
+  .cl-ph-name small { display: block; margin-top: 5px; white-space: nowrap; }
+}
+
+/* ==========================================================================
+   v48 — THE PHONE BUILD, section by section
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* ---------- the hero: a cinema's lower third ----------
+     The pictures are the full-size renders on phones now (sharpened, drawn at 2× — assets/journey25d.js);
+     the words sit on a deep, even fall of shade instead of a pool behind each line. */
+  html #journey .jr-shade { background:
+      linear-gradient(180deg, rgba(10,6,5,.62) 0%, rgba(10,6,5,.18) 13%, rgba(10,6,5,0) 24%, rgba(10,6,5,0) 46%, rgba(10,6,5,.5) 63%, rgba(10,6,5,.86) 82%, rgba(10,6,5,.94) 100%); }
+  html #journey .jr-head small { padding: 0; gap: 12px; display: inline-flex; align-items: center; font-size: 9.5px; letter-spacing: .3em; color: #f2c879; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  html #journey .jr-head small::after, html #journey .jr-head small::before { content: ""; position: static; inset: auto; z-index: auto; flex: none; width: 22px; height: 1px; border-radius: 0; opacity: .7;
+    background: linear-gradient(90deg, rgba(242,200,121,0), #f2c879); }
+  html #journey .jr-head small::after { background: linear-gradient(90deg, #f2c879, rgba(242,200,121,0)); }
+  html #journey .jr-head h2 { margin-top: 14px; font: 400 31px/1.13 var(--f-main); letter-spacing: .003em; color: #fbf3e4; text-shadow: 0 1px 1px rgba(0,0,0,.35), 0 2px 22px rgba(0,0,0,.35); text-wrap: balance; }
+  html #journey .jr-cta p { font: 400 26px/1.22 var(--f-main); color: #fbf3e4; text-wrap: balance; }
+  @media (max-width: 370px) { html #journey .jr-head h2 { font-size: 28px; } html #journey .jr-cta p { font-size: 23px; } }
+  /* the chapter label at the top reads as a caption, not a second headline */
+  html #journey .jr-label { font: 400 16px/1.2 var(--f-main); letter-spacing: .01em; color: #f6eee0; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+  html #journey .jr-kicker { font: 500 9.5px var(--f-label); letter-spacing: .3em; color: rgba(246,238,224,.82); }
+}
+@media (max-width: 760px) {
+  /* ---------- the questions: short on a phone ----------
+     Closed by default (assets/finale.js), one topic at a time; the topic's own heading goes (the chips name it). */
+  #faq.fq2 { padding: 54px 0 40px; }
+  #faq .fq2-wrap { gap: 12px; }
+  #faq .fq2-h { font-size: 30px; line-height: 1.06; }
+  #faq .fq2-tally { display: none; }
+  #faq .fq2-gt { display: none; }
+  #faq .fq2-main { margin-top: 2px; }
+  #faq .fq2-q button { padding: 15px 8px 15px 6px; gap: 8px; grid-template-columns: 26px minmax(0, 1fr) 30px; }
+  #faq .fq2-qt { font-size: 15.5px; line-height: 1.3; }
+  #faq .fq2-pm { width: 28px; height: 28px; }
+  #faq .fq2-a-in { padding: 0 10px 18px 40px; }
+  #faq .fq2-fine { margin-top: 12px; padding: 0 6px; font-size: 10.5px; }
+  #faq .fq2-desk { margin-top: 16px; padding: 16px 16px 14px; }
+  #faq .fq2-desk p { font-size: 15px; line-height: 1.35; margin: 6px 0 12px; }
+  #faq .fq2-desk-go { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* ---------- the footer: one card, no more than a screen ---------- */
+  footer.ft { padding: 10px 10px calc(10px + var(--mbar, 0px)); }
+  footer.ft .ft-card { min-height: 0; }
+  footer.ft .ft-bust { display: none; }
+  footer.ft .ft-body { margin-left: 0; padding: 30px 20px 18px; min-height: 0; }
+  footer.ft .ft-top { flex-direction: column; align-items: flex-start; gap: 14px; }
+  footer.ft .ft-h { font-size: 27px; line-height: 1.06; }
+  footer.ft .ft-social { gap: 6px; flex: none; }
+  footer.ft .ft-social a { width: 34px; height: 34px; }
+  footer.ft .ft-social svg { width: 15px; height: 15px; }
+  footer.ft .ft-about { display: none; }
+  footer.ft .ft-cols { grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 22px; padding-top: 18px; font-size: 12.5px; line-height: 1.5; }
+  footer.ft .ft-cols a { padding: 3px 0; }
+  footer.ft .ft-k { font-size: 9.5px; margin-bottom: 2px; }
+  footer.ft .ft-badge { padding: 12px 12px; align-self: end; }
+  footer.ft .ft-base { margin-top: 16px; gap: 6px; font-size: 10px; line-height: 1.5; }
+}
+@media (max-width: 760px) {
+  /* ---------- the building's ride: the floor being read sits in a soft fall of shade (no box: GMD v34) ---------- */
+  .bd .bd-call.is-hot { isolation: isolate; }
+  .bd .bd-call.is-hot::before { content: ""; position: absolute; z-index: -1; left: -8vw; right: -8vw; top: -46px; bottom: -34px; pointer-events: none;
+    background: radial-gradient(70% 62% at 34% 58%, rgba(14,7,7,.78), rgba(14,7,7,.42) 55%, rgba(14,7,7,0) 100%); }
+  .bd .bd-call.is-hot strong { font-size: 16px; }
+  .bd .bd-call.is-hot em { color: rgba(255,248,236,.86); }
+
+  /* ---------- the site: the kicker over the photograph reads ---------- */
+  #ground .gr-k { text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.7); }
+}
+@media (max-width: 760px) {
+  #faq .fq2-search { box-sizing: border-box; width: 100%; max-width: 100%; }
+  #faq .fq2-search input { min-width: 0; width: 100%; text-overflow: ellipsis; }
+  #ceo .lt-date { font-size: 11px; letter-spacing: .22em; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* ---------- Why invest now on phones: the film takes whatever room the words leave (never hidden, never an empty middle) ---------- */
+  html .cl .cl-why .cl-vis { display: block; height: auto; flex: 1 1 auto; min-height: 104px; }
+  html .cl .cl-why > .cl-body { flex: 0 0 auto; }
+  html .cl .cl-now .cl-ph-now { display: block; height: auto; flex: 1 1 auto; min-height: 78px; }
+  html .cl .cl-now > .cl-body { flex: 0 0 auto; }
+  html .cl .cl-why .cl-facts { margin-top: 2px; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* ---------- the map: "Skip the map" stands on its own, centred in the open space beneath the scroll ---------- */
+  html .lo .lo-skip { left: 50%; right: auto; top: calc(100% + 22px); transform: translateX(-50%); height: 40px; padding: 0 22px; gap: 10px; box-sizing: border-box;
+    font: 500 10px var(--f-label); letter-spacing: .26em; text-transform: uppercase; color: #f6e7c8; border: 1px solid rgba(244,176,62,.5); border-radius: 999px;
+    background: rgba(26,14,18,.58); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 24px -14px rgba(0,0,0,.7); white-space: nowrap; }
+  html .lo .lo-skip i { font-size: 12px; letter-spacing: 0; }
+  html .lo .lo-skip:active { transform: translateX(-50%) scale(.97); }
+}
+@media (max-width: 760px) {
+  /* ---------- the hero on phones: no chapter buttons; it plays itself (assets/journey25d.js) ----------
+     The call to reserve and the headline settle lower, where the chapter pill used to be. */
+  html #journey .jr-pill { display: none; }
+  html #journey .jr-res { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 14px); }
+  html:not(.is-immersive) #journey .jr-res { bottom: calc(68px + env(safe-area-inset-bottom) + 14px); }
+  html #journey .jr-head { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px); }
+  html:not(.is-immersive) #journey .jr-head { bottom: calc(68px + env(safe-area-inset-bottom) + 74px); }
+  html #journey .jr-cta { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 30px); }
+  html:not(.is-immersive) #journey .jr-cta { bottom: calc(68px + env(safe-area-inset-bottom) + 30px); }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* ---------- the building on phones, settled: the tower centred, its floors as a directory (assets/building.js .bd-dir) ---------- */
+  .bd.bd-dir .bd-lead polyline, .bd.bd-dir .bd-lead .bd-dm { display: none; }
+  .bd .bd-lead text { display: none; }
+  .bd.bd-dir .bd-lead text { display: block; font: 500 9.5px var(--f-label); letter-spacing: .06em; fill: #f4c97a; paint-order: stroke; stroke: rgba(20,9,9,.75); stroke-width: 2.5px; }
+  .bd.bd-dir .bd-lead circle { r: 3.2px; }
+  .bd.bd-dir .bd-call { grid-template-columns: 24px minmax(0, 1fr); align-items: start; min-height: 0; padding: 9px 0 0; border-top: 1px solid rgba(201,138,43,.34); }
+  .bd.bd-dir .bd-call .bd-n { padding: 1px 0 0; font-size: 12px; }
+  .bd.bd-dir .bd-call span { gap: 3px; }
+  .bd.bd-dir .bd-call .am-k { font-size: 8.5px; letter-spacing: .14em; }
+  .bd.bd-dir .bd-call strong { font-size: 14px; line-height: 1.22; }
+  .bd.bd-dir .bd-call:not(.is-hot) em { display: none; }
+  /* the riding floor (one at a time, at the foot of the screen) keeps its full line */
+  .bd.bd-dir .bd-call.is-hot { grid-template-columns: 34px minmax(0, 1fr); align-items: center; border-top-color: rgba(244,176,62,.85); }
+  .bd.bd-dir .bd-call.is-hot strong { font-size: 16px; }
+  @media (max-height: 700px) { .bd.bd-dir .bd-call:not(.is-hot) .am-k { display: none; } .bd.bd-dir .bd-call strong { font-size: 13px; } }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  /* short phones: the words come first; the film and the photograph take only the room that is left */
+  html .cl .cl-why .cl-vis { flex: 1 1 0; min-height: 58px; }
+  html .cl .cl-now .cl-ph-now { flex: 1 1 0; min-height: 0; }
+  /* and "Skip the map" sits on the scroll's lower edge, where the open space is too small for it */
+  html .lo .lo-skip { top: calc(100% - 20px); }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  /* the first reason's two-line ledger repeats its own facts: on a short phone the film has that room instead */
+  html .cl .cl-why .cl-rows { display: none; }
+}
+
+/* ==========================================================================
+   v49 — EVERY PAGE HAS THE WHOLE SCREEN (phones)
+   The fixed bar at the foot (Reserve a Unit · WhatsApp) is gone: it sat over every page and pushed each
+   scene up into the space above it. Each page now runs to the foot of the screen, and each one carries its
+   own Reserve a Unit, set where it belongs on that page.
+   ========================================================================== */
+.mobile-contact-bar { display: none !important; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  body.landing { padding-bottom: 0 !important; }
+  .am .am-more { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .am .am-scroll { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .bd .bd-hero { bottom: calc(34px + env(safe-area-inset-bottom)); }
+  .cl .cl-cardwrap { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .hv .hv-hint { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  html .lo .lo-mlist { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  footer.ft { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  #faq.fq2 { padding-bottom: 48px; }
+
+  /* the reservation, page by page */
+  .bd-res-w { display: flex; margin-top: 26px; }
+  .bd-res-w .rl-btn { --h: 48px; --orb: 36px; }
+  .cl .cl-res, .lo .lo-res { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 16px; border-radius: 999px;
+    background: linear-gradient(120deg, #f6c56a, #e3a643 45%, #c98a2b); color: #1a0e0e; font: 500 9.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
+    box-shadow: 0 10px 24px -12px rgba(0,0,0,.65), 0 0 0 1px rgba(255,230,170,.35) inset; }
+  .cl .cl-res i, .lo .lo-res i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1a0e0e; color: #f4d7a0; font-style: normal; letter-spacing: 0; font-size: 12px; }
+  .cl .cl-res { position: absolute; z-index: 6; right: 4vw; top: calc(var(--nav-h, 64px) + 12px); }
+  footer.ft .ft-res { display: inline-flex; --h: 46px; --orb: 34px; margin-top: 2px; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* the map: Skip and Reserve stand side by side beneath the scroll (on the scroll's lower edge on short phones) */
+  html .lo .lo-skip { left: 50%; transform: translateX(calc(-100% - 5px)); padding: 0 16px; letter-spacing: .2em; height: 38px; }
+  html .lo .lo-skip:active { transform: translateX(calc(-100% - 5px)) scale(.97); }
+  .lo .lo-res { position: absolute; z-index: 6; left: calc(50% + 5px); top: calc(100% + 23px); height: 36px; opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .lo.is-open:not(.is-house) .lo-res { opacity: 1; pointer-events: auto; }
+  .lo.is-static .lo-res { opacity: 1; pointer-events: auto; }
+}
+@media (max-width: 860px) and (max-height: 700px) { .lo .lo-res { top: calc(100% - 19px); } }
+@media (max-width: 380px) { html .lo .lo-skip { padding: 0 12px; letter-spacing: .14em; font-size: 9.5px; } .lo .lo-res { padding-left: 12px; letter-spacing: .14em; } }
+@media (max-width: 760px) {
+  /* the hero: no bar to make room for, whether or not the page is in its immersive state */
+  html:not(.is-immersive) #journey .jr-res { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 14px); }
+  html:not(.is-immersive) #journey .jr-head { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px); }
+  html:not(.is-immersive) #journey .jr-cta { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 30px); }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* the building's facts are a page of their own: a full screen, nothing of the tower's directory left above them */
+  .bd .bd-info { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 40px; }
+}
+@media (max-width: 380px) { .cl .cl-res { padding-left: 12px; letter-spacing: .14em; gap: 8px; right: 3vw; } }

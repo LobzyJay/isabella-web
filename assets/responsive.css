@@ -1,0 +1,249 @@
+/* ==========================================================================
+   v33.18 — RESPONSIVE AUDIT FIXES + THE ISABELLA GEM. Loaded last.
+   Works with assets/env.js (html.env-* classes, --app-h).
+   ========================================================================== */
+
+/* ---------- 0. the scroll scenes use the true visible height (mobile address bars) ---------- */
+.lo-sticky, .cl-sticky, .bd-sticky, .am-sticky, .hv-sticky, .hx-sticky { height: var(--app-h, 100svh); }
+
+/* ---------- 1. THE ISABELLA GEM: a gilded diamond that breathes light ----------
+   Used on the reservation frame and as the travelling piece on the Florence line. */
+.isa-gem { --gs: 44px; position: relative; display: block; width: var(--gs); height: var(--gs); transform: rotate(45deg); border-radius: 22%;
+  background: radial-gradient(circle at 32% 28%, #fff8e3 0%, #ffe1a0 18%, #f4b03e 46%, #c98a2b 72%, #7a4a14 100%);
+  box-shadow: 0 0 0 calc(var(--gs) * .14) #140a0b, 0 0 0 calc(var(--gs) * .14 + 1px) rgba(244,176,62,.45), 0 0 calc(var(--gs) * .7) rgba(244,176,62,.5), inset 0 -3px 8px rgba(110,60,15,.45), inset 0 2px 5px rgba(255,255,255,.6);
+  animation: isa-breathe 4.8s ease-in-out infinite; }
+/* the facets: fine cross-lines, like a cut stone */
+.isa-gem::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(45deg, transparent 49.3%, rgba(255,246,220,.55) 50%, transparent 50.7%), linear-gradient(-45deg, transparent 49.3%, rgba(110,60,15,.35) 50%, transparent 50.7%); }
+/* the Midas light: a slow band of white gold sweeping across the stone */
+.isa-gem::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(100deg, transparent 35%, rgba(255,252,236,.95) 50%, transparent 65%) no-repeat; background-size: 300% 100%; background-position: 150% 0;
+  animation: isa-sweep 5.6s cubic-bezier(.65,0,.35,1) infinite 1.2s; }
+.isa-gem-s { position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-45deg); font: 400 calc(var(--gs) * .46)/1 var(--f-main); color: #5c3410; text-shadow: 0 1px 0 rgba(255,240,200,.7); z-index: 1; }
+@keyframes isa-breathe {
+  0%, 100% { box-shadow: 0 0 0 calc(var(--gs) * .14) #140a0b, 0 0 0 calc(var(--gs) * .14 + 1px) rgba(244,176,62,.35), 0 0 calc(var(--gs) * .5) rgba(244,176,62,.35), inset 0 -3px 8px rgba(110,60,15,.45), inset 0 2px 5px rgba(255,255,255,.6); filter: brightness(.96); }
+  50% { box-shadow: 0 0 0 calc(var(--gs) * .14) #140a0b, 0 0 0 calc(var(--gs) * .14 + 1px) rgba(244,176,62,.8), 0 0 calc(var(--gs) * 1.4) rgba(244,176,62,.75), inset 0 -3px 8px rgba(110,60,15,.45), inset 0 2px 5px rgba(255,255,255,.8); filter: brightness(1.1); }
+}
+@keyframes isa-sweep { 0%, 15% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
+/* on the reservation frame: centred on the top edge, replacing the old pseudo-diamond */
+.rs-reg::after { display: none !important; }
+#register .rs-gem { position: absolute; left: 50%; top: 0; margin: -22px 0 0 -22px; z-index: 3; }
+
+/* ---------- 2. Florence to Lagos: a straight gold line; the Isabella gem rides it ---------- */
+.hg-way { min-height: 78px; }
+.hg-rail { position: absolute; left: 10px; right: 10px; bottom: 34px; height: 2px; border-radius: 2px; background: repeating-linear-gradient(90deg, rgba(92,26,26,.28) 0 6px, transparent 6px 11px); }
+.hg-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, #8a5418, #c98a2b 40%, #ffe1a0 75%, #f4b03e); box-shadow: 0 0 10px rgba(244,176,62,.7); }
+.hg-tick { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; transform: rotate(45deg); background: #ede3d0; box-shadow: inset 0 0 0 1.5px #c98a2b; }
+.hg-tick.a { left: 0; background: #c98a2b; } .hg-tick.b { left: 100%; }
+.hg-span.is-arrived .hg-tick.b { background: #f4b03e; box-shadow: 0 0 12px rgba(244,176,62,.9); }
+/* the gem rides the line's centre; its year floats upright above it */
+.hg-rail .hg-gem.isa-gem { --gs: 18px; position: absolute; left: 0; top: 50%; bottom: auto; margin: calc(var(--gs) / -2) 0 0 calc(var(--gs) / -2); z-index: 2; }
+.hg-rail .hg-gem > em { position: absolute; left: 50%; top: 50%; bottom: auto; transform-origin: 0 0; transform: rotate(-45deg) translate(-50%, -175%); white-space: nowrap; }
+.hg-span.is-arrived .hg-rail .hg-gem > em { opacity: 0; transition: opacity .4s; }
+.hg-gap { bottom: 0 !important; }
+
+/* ---------- 3. Where she stands (phones): the detail card was sitting on the tiles; the tiles say it ---------- */
+html.env-phone .lo-card, html.env-tablet.env-portrait .lo-card { display: none !important; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-card { display: none !important; } }
+.lo-mlist button.is-on { box-shadow: inset 0 0 0 1px rgba(244,176,62,.9), 0 0 22px rgba(244,176,62,.18); background: rgba(244,176,62,.08); }
+
+/* ---------- 4. The House cards on phones: the lead card breathes, small cards keep only what fits ---------- */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .lo-card5 .lo-no, .lo-card5 .lo-pl { font-size: 9.5px; letter-spacing: .14em; }
+  .lo-card5 .lo-nm em { font-size: 9px; letter-spacing: .16em; }
+  .lo-card5.is-small .lo-no, .lo-card5.is-small .lo-nm em { display: none; }
+  .lo-card5.is-small .lo-nm { font-size: 15px; }
+  .lo-card5.is-isa .lo-lab { bottom: 38px; }
+  .lo-card5.is-isa .lo-badge { font-size: 9px; }
+}
+
+/* ---------- 5. The clock on phones: a larger dial, numerals you can read, the price clear of the hours ---------- */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .cl-dial { width: min(74vw, 38vh, 340px); height: min(74vw, 38vh, 340px); top: calc(var(--nav-h, 64px) + 84px); }
+  .cl-hand-l { height: calc(min(74vw, 38vh, 340px) * .4); }
+  .cl-mark { width: 34px; height: 34px; margin: -17px 0 0 -17px; font-size: 13.5px; line-height: 34px; color: rgba(237,220,182,.78); }
+  .cl-mark.n { font-size: 17px; }
+  .cl-mark.is-on { transform: scale(1.22); }
+  /* the price sits between the hub and VI, inside the numeral ring, never on top of VII–V */
+  .cl-read-bot { top: 60%; bottom: auto; gap: 2px; }
+  .cl-price { font-size: clamp(15px, 4.6vw, 19px); gap: 3px; }
+  .cl-from { font-size: 9px; letter-spacing: .2em; }
+  .cl-fig { font-size: 16px; top: 2px; }
+  .cl-cardwrap { top: calc(var(--nav-h, 64px) + 98px + min(74vw, 38vh, 340px)); }
+  /* the card never cuts its own bottom line: it scrolls inside, with a soft fade to say so */
+  .cl-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 18px), transparent); }
+  .cl-body::-webkit-scrollbar { display: none; }
+  .cl-ph, .cl-vis { height: 20%; min-height: 84px; }
+  .cl-badge { font-size: 9.5px; }
+  .cl-meta { font-size: 10px; } .cl-own { font-size: 9.5px; }
+  .cl-pick button { font-size: 10px; } .cl-pick button b { font-size: 11px; }
+}
+html.env-short .cl-head .cl-k { display: none; }
+@media (max-width: 860px) and (max-height: 700px) {
+  .cl-dial { width: min(68vw, 34vh); height: min(68vw, 34vh); top: calc(var(--nav-h, 64px) + 70px); }
+  .cl-hand-l { height: calc(min(68vw, 34vh) * .4); }
+  .cl-cardwrap { top: calc(var(--nav-h, 64px) + 80px + min(68vw, 34vh)); }
+  .cl-title { font-size: 22px; }
+}
+
+/* ---------- 6. Common questions on phones: the tab row says it scrolls ---------- */
+@media (max-width: 560px) {
+  .fq-tabs { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .fq-tabs button { font-size: 10px; }
+}
+
+/* ---------- 7. Small legibility lifts on phones (the guard in env.js catches the rest) ---------- */
+@media (max-width: 600px) {
+  .rs-cap, .rs-tag, .rs-pill, .rs .rs-figs dt, .lt-name, .rs .fp-kicker { font-size: 10px; }
+  .am-k { font-size: 9.5px; }
+}
+
+/* ---------- 8. Landscape phones: the scroll scenes keep their heads above the fold ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .cl-sub, .lo-copy p, .rt-sub { display: none; }
+}
+
+/* ---------- 9. Low-power or reduced-motion devices: keep the beauty, drop the continuous work ---------- */
+html.env-lowpower .hg-dust, html.env-lowpower .lo-motes { display: none; }
+html.env-reduced .isa-gem, html.env-reduced .isa-gem::after { animation: none; }
+/* the two years sit apart on one row; the line runs the full width beneath them (every screen) */
+.hg-span { grid-template-columns: 1fr 1fr; grid-template-areas: "a b" "way way"; row-gap: 4px; }
+.hg-end-a { grid-area: a; } .hg-end-b { grid-area: b; } .hg-way { grid-area: way; min-height: 72px; }
+@media (max-width: 860px) { .hg-yr { font-size: 44px; } .hg-yl { font-size: 9.5px; letter-spacing: .18em; } }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .cl-now .cl-badge { display: none; }
+  .cl-ph-now { min-height: 96px; }
+  .cl-ph-name { font-size: 17px; line-height: 1.1; }
+}
+
+/* v33.19 mobile pass */
+@media (max-width: 560px) {
+  .rs-cap.r { display: none; }                       /* the two floor captions ran together on a phone */
+}
+
+/* v33.19 — the phone menu: the page's chapters, in the house's colours; the close button stays above it */
+#mmenu.mm { z-index: 105; justify-content: flex-start; gap: 0; padding: calc(var(--nav-h, 64px) + 4vh) 28px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto;
+  background: radial-gradient(120% 70% at 50% 0%, rgba(47,138,104,.16), transparent 60%), linear-gradient(180deg, #120b0a, #1a0e0e 60%, #100808); backdrop-filter: none; visibility: hidden; transition: opacity .5s cubic-bezier(.16,1,.3,1), visibility 0s .5s; }
+#mmenu.mm.open { visibility: visible; transition: opacity .5s cubic-bezier(.16,1,.3,1), visibility 0s; }
+.mm-k { display: flex; align-items: center; gap: 12px; margin: 0 0 3vh; font: 500 10.5px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: #cdbfa6; }
+.mm-k em { font-style: normal; color: #f4b03e; }
+.mm-k .isa-gem { --gs: 16px; flex: 0 0 auto; }
+.mm-list { display: flex; flex-direction: column; }
+#mmenu.mm .mm-list a { display: flex; align-items: baseline; gap: 16px; padding: 1.55vh 0; border-bottom: 1px solid rgba(201,138,43,.18); opacity: 1;
+  font: 400 clamp(24px, 7vw, 32px)/1.15 var(--f-main); color: #fffdf8; transform: translateY(14px); opacity: 0; transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .6s, color .3s; }
+#mmenu.mm .mm-list a i { width: 30px; flex: 0 0 auto; font: 400 12px var(--f-main); font-style: normal; color: rgba(244,176,62,.7); letter-spacing: .06em; }
+#mmenu.mm .mm-list a em { font-family: var(--f-alt); font-style: normal; color: #f4b03e; }
+#mmenu.mm .mm-list a:active { color: #f4b03e; }
+#mmenu.mm.open .mm-list a { transform: none; opacity: 1; }
+#mmenu.mm.open .mm-list a:nth-child(2) { transition-delay: .04s; } #mmenu.mm.open .mm-list a:nth-child(3) { transition-delay: .08s; }
+#mmenu.mm.open .mm-list a:nth-child(4) { transition-delay: .12s; } #mmenu.mm.open .mm-list a:nth-child(5) { transition-delay: .16s; }
+#mmenu.mm.open .mm-list a:nth-child(6) { transition-delay: .2s; } #mmenu.mm.open .mm-list a:nth-child(7) { transition-delay: .24s; }
+#mmenu.mm .mm-cta { align-self: flex-start; margin-top: 3.4vh; border-bottom: 0; opacity: 1; font-family: var(--f-text); font-size: 12px; }
+.mm-c { margin: 2.4vh 0 0; font: 300 12.5px var(--f-text); color: #cdbfa6; }
+#mmenu.mm .mm-c a { font: inherit; color: #f4b03e; border: 0; padding: 0; opacity: 1; display: inline; }
+@media (max-height: 640px) { #mmenu.mm .mm-list a { padding: 9px 0; font-size: 22px; } .mm-k { margin-bottom: 14px; } }
+.mm-gem { width: 9px; height: 9px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe2a8, #c98a2b 60%, #8a5a1a); box-shadow: 0 0 10px rgba(244,176,62,.6); flex: 0 0 auto; }
+#nav.nx #burger.open i:nth-child(2) { opacity: 1; }   /* v33.19: the close mark is an X, both strokes */
+#mmenu.mm .mm-cta .rl-btn-label { font: 500 11.5px var(--f-label); letter-spacing: .18em; }
+#mmenu.mm .mm-cta.rl-btn { padding: 0 var(--gap, 6px) 0 24px; }
+
+/* v33.19 — touch targets: every control a thumb can reach is at least ~44px to the touch (the look is unchanged) */
+@media (pointer: coarse), (max-width: 860px) {
+  .cl-mark::after, .fp-mark::after, .fp-tools > button::after, .fp-step button::after,
+  .hx-path ol button::after, .nx-tab::after { content: ""; position: absolute; inset: -12px; }
+  .fp-tools > button, .fp-step button, .hx-path ol button { position: relative; }
+  .fp-mark::after { inset: -8px; }
+  .su-next, .hv-more, .hg-read, .fp-cmpbtn { padding-top: 10px; padding-bottom: 10px; }
+  .ft-cols a { display: inline-block; padding: 7px 0; }
+  .ft-cols a::after { bottom: 6px; }
+  [data-fq-search] { min-height: 40px; }
+  .rs-trig { min-height: 44px; }
+}
+
+/* v33.25 — the narrowest screens (folded phones, ~280–340px): nothing crowds, nothing is cut */
+@media (max-width: 340px) {
+  /* hero: the side read-outs give the wordmark the whole width */
+  .hx-alt, .hx-geo div, .hx-cue { display: none !important; }
+  .hx-geo .hx-compass { width: 30px; height: 30px; }
+  .hx-chapter { max-width: 60%; }
+  /* Florence to Lagos: the two years fit side by side */
+  .hg-yr { font-size: 34px !important; }
+  .hg-yl { font-size: 8.5px !important; letter-spacing: .14em !important; }
+  .hg-span { gap: 6px !important; grid-template-columns: auto minmax(40px, 1fr) auto !important; }
+  /* the Collection card: figures stacked, Reserve takes the row, the tabs move between residences */
+  .su-sticky { padding-left: 10px !important; padding-right: 10px !important; }
+  .su-c { padding: 12px 12px 10px !important; }
+  .su-fig { grid-template-columns: 1fr !important; gap: 4px !important; }
+  .su-fig-b { text-align: left !important; }
+  .su-next { display: none !important; }
+  .su-acts .rl-btn { flex: 1 1 auto !important; }
+  .su-acts .rl-btn .rl-btn-label { font-size: 9.5px !important; letter-spacing: .12em !important; }
+  .su-kind { font-size: 8.5px !important; }
+}
+
+/* ==========================================================================
+   v45 (10 Dec, Adewale) — THE CLOCK STEPS BACK ON PHONES
+   The card below was too short and made the reader scroll inside it. The dial is smaller, the gaps are
+   tighter, and the card takes the room: every hour's card shows whole. (Overflow stays as a fallback.)
+   ========================================================================== */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .cl { --cl-d: min(54vw, 25vh, 230px); }
+  .cl-dial { width: var(--cl-d); height: var(--cl-d); top: calc(var(--nav-h, 64px) + 72px); }
+  .cl-hand-l { height: calc(var(--cl-d) * .4); }
+  .cl-cardwrap { top: calc(var(--nav-h, 64px) + 84px + var(--cl-d)); }
+  .cl-mark { width: 26px; height: 26px; margin: -13px 0 0 -13px; font-size: 10.5px; line-height: 26px; }
+  .cl-mark.n { font-size: 13px; }
+  .cl-hub { width: 40px; height: 40px; margin: -20px 0 0 -20px; } .cl-hub img { width: 34px; height: 34px; }
+  .cl-read-bot { top: 61%; }
+  .cl-price { font-size: clamp(13px, 3.9vw, 16px); } .cl-from { font-size: 7.5px; }
+  .cl-fig { font-size: 13px; }
+  .cl-ph, .cl-vis { height: 17%; min-height: 72px; }
+  .cl-ph-now { height: 17%; }
+  .cl-body { gap: 7px; padding: 12px 14px 12px; }
+  .cl-now .cl-body { gap: 8px; padding-top: 12px; }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  .cl { --cl-d: min(48vw, 22vh); }
+  .cl-dial { top: calc(var(--nav-h, 64px) + 62px); }
+  .cl-cardwrap { top: calc(var(--nav-h, 64px) + 72px + var(--cl-d)); }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .cl-rows li { padding: 5px 10px; }
+  .cl-facts { padding-top: 6px; }
+  .cl-sum { padding: 9px 12px; gap: 6px 12px; }
+}
+/* the shortest phones keep the words and the choice whole and let the photograph go */
+@media (max-width: 860px) and (max-height: 700px) {
+  .cl-ph, .cl-vis, .cl-ph-now { display: none; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .cl-c > .cl-body { padding-bottom: 8px; }
+  .cl-body { -webkit-mask-image: none; mask-image: none; }   /* the card now shows whole: no fade over its last line */
+}
+
+/* v45 (10 Dec, Adewale): the footer on phones is half as long: Ownership beside Explore,
+   "A product of Sujimoto" beside Contact */
+@media (max-width: 560px) {
+  footer.ft .ft-cols { grid-template-columns: 1fr 1fr; gap: 26px 18px; align-items: start; }
+  footer.ft .ft-badge { grid-column: auto; align-self: center; justify-self: start; height: auto; padding: 16px 16px; border-radius: 14px; }
+  footer.ft .ft-badge span { font-size: 9px; letter-spacing: .18em; }
+  footer.ft .ft-badge b { font-size: 18px; }
+  footer.ft .ft-cols a { padding: 5px 0; }
+  footer.ft .ft-cols > div > span:not(.ft-k) { font-size: 12px; line-height: 1.5; padding-top: 4px; }
+  footer.ft .ft-cols a[href^="mailto"] { font-size: 12px; word-break: break-all; }
+}
+
+/* v45 (10 Dec, Adewale) — THE HERO ON PHONES
+   The compass stays; the coordinates and the level rail on the left go (they could not be read over the
+   tower); the chapter's gold line gets a shade so it reads; the headline sits just above the chapter
+   pill instead of floating high with an empty band beneath it. */
+@media (max-width: 760px) {
+  html #journey .jr-level { display: none; }
+  html #journey .jr-geo > div:first-child { display: none; }
+  html #journey .jr-head small { color: #f4b03e; font-size: 10px; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); }
+  html #journey .jr-head { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 90px); }
+  html:not(.is-immersive) #journey .jr-head { bottom: calc(68px + env(safe-area-inset-bottom) + 90px); }
+  html #journey .jr-cta { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px); }
+  html:not(.is-immersive) #journey .jr-cta { bottom: calc(68px + env(safe-area-inset-bottom) + 84px); }
+}

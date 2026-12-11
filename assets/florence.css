@@ -1,0 +1,167 @@
+/* ==========================================================================
+   SCENE 01B (v33) — FROM FLORENCE TO LAGOS: "one face, two cities".
+   After Picasso: one subject seen from several viewpoints at once. Isabella's
+   marble relief (Florence) and the tower's glass (Lagos) are cut into planes
+   that assemble in 3D into a single cubist portrait, over a gold sketch of her
+   face, on a cream canvas that swings in out of the hero's darkness.
+   Site type only: Cinzel Decorative, Cormorant Garamond, Jost.
+   Every moving part is driven by assets/florence.js (GSAP ScrollTrigger, scrubbed).
+   ========================================================================== */
+.fl { --fl-ink: #0d0b09; --fl-wine: #1a0e0e; --fl-wine-2: #4a1a1e; --fl-gold: #c9a463; --fl-gold-hi: #f3dfb3;
+  --fl-cream: #f4ecdb; --fl-ochre: #c98a2b; --fl-emerald: #1f4a3c;
+  --fl-display: var(--display, "Cinzel Decorative", "Cormorant Garamond", Georgia, serif); --fl-serif: "Cormorant Garamond", var(--serif, Georgia), serif; --fl-sans: var(--sans, "Jost", system-ui, sans-serif);
+  position: relative; z-index: 3; height: 660vh; color: var(--fl-wine); font-family: var(--fl-sans); }
+/* the hand-off: lie over the hero's last screen, invisible and untouchable until the scene pins */
+html.has-fl .fl { margin-top: -100vh; margin-top: -100svh; }
+html.has-fl .fl:not(.fl-on) .fl-sticky { visibility: hidden; pointer-events: none; }
+.fl::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 100vh; background: var(--fl-ink); z-index: -1; }   /* the ground under the scene once the hero has gone */
+.fl *, .fl *::before, .fl *::after { box-sizing: border-box; }
+.fl-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; perspective: 1800px; }
+
+/* the ground: the hero's night, then the canvas */
+.fl-night { position: absolute; inset: 0; z-index: 0; background: radial-gradient(ellipse 60% 70% at 34% 52%, #1c1210 0%, var(--fl-ink) 70%); }
+.fl-canvas { position: absolute; inset: -2% -1%; z-index: 1; transform-origin: 0% 50%; transform: rotateY(86deg); opacity: 0; will-change: transform, opacity;
+  background:
+    radial-gradient(ellipse 55% 60% at 30% 50%, rgba(255,250,238,.9), rgba(255,250,238,0) 70%),
+    radial-gradient(ellipse 80% 70% at 85% 20%, rgba(201,138,43,.10), rgba(201,138,43,0) 60%),
+    radial-gradient(ellipse 70% 80% at 80% 95%, rgba(74,26,30,.10), rgba(74,26,30,0) 60%),
+    var(--fl-cream);
+  box-shadow: inset 0 0 160px rgba(120,80,30,.18); }
+/* the painter's ground: faint hatching and a gold rule down the fold */
+.fl-canvas::before { content: ""; position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(115deg, rgba(26,14,14,.025) 0 1px, transparent 1px 7px); }
+.fl-canvas i { position: absolute; top: 9%; bottom: 9%; left: 52.5%; width: 1px; background: linear-gradient(180deg, transparent, rgba(201,164,99,.55) 20%, rgba(201,164,99,.55) 80%, transparent); }
+
+/* ---------- the portrait ---------- */
+.fl-stage { position: absolute; z-index: 2; left: 5vw; top: calc(var(--nav-h, 104px) + 2vh); bottom: 5vh; width: 47vw; display: grid; place-items: center; perspective: 1500px; pointer-events: none; }
+.fl-port { position: relative; width: min(44vw, calc((100vh - var(--nav-h, 104px) - 9vh) * 1.104)); aspect-ratio: 954 / 864; transform-style: preserve-3d; will-change: transform; }
+.fl-planes { position: absolute; inset: 0; transform-style: preserve-3d; z-index: 2; }
+/* a plane is a card with two faces: Lagos (the hero's crown) in front, Florence (her portrait) behind.
+   No clip, overflow or opacity on the card itself — any of them would flatten the 3D flip. */
+.fl-pl { position: absolute; transform-style: preserve-3d; will-change: transform; pointer-events: none; }
+.fl-f { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fl-back { transform: rotateY(180deg); }
+.fl-front img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fl-pl i { position: absolute; display: block; background-repeat: no-repeat; background-size: cover; background-position: 50% 50%; }
+/* the copied frame and its cracks */
+.fl-cover { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.fl:not(.fl-ready) .fl-cover { opacity: 1 !important; }   /* until the shards' image is decoded, the copy itself holds the screen */
+.fl-cracks { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; overflow: visible; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255,214,140,.8)); }
+.fl-cracks path { fill: none; stroke: #f6dca0; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.fl-pl i.relief { background-image: url("florence/relief.webp"); }
+.fl-pl i.tower { background-image: url("florence/tower.webp"); background-position: 50% 0%; }
+.fl-pl i.bust { background-image: url("florence/bust-face.webp"); background-position: 50% 38%; }
+.fl-pl i.ochre { background: repeating-linear-gradient(-32deg, rgba(26,14,14,.22) 0 1px, transparent 1px 6px), linear-gradient(160deg, #dba24a, var(--fl-ochre) 60%, #9c6420); }
+.fl-pl i.wine { background: repeating-linear-gradient(58deg, rgba(243,223,179,.10) 0 1px, transparent 1px 8px), linear-gradient(200deg, #5a2026, var(--fl-wine-2) 50%, #26100f); }
+.fl-pl i.emerald { background: linear-gradient(135deg, #2c6450, var(--fl-emerald) 70%, #10291f); }
+.fl-pl i.gold { background: linear-gradient(90deg, #7f5c2a, #e6c587 35%, #fbefd0 55%, #c39a55 80%, #7f5c2a); }
+.fl-pl i.lagoon { background: linear-gradient(180deg, #e7b46a 0%, #d0875a 35%, #2d5866 70%, #173540 100%); }
+/* the glass planes are Lagos at dusk; a little warmth ties them to the marble */
+.fl-pl i.tower::after, .fl-pl i.relief::after { content: ""; position: absolute; inset: 0; }
+.fl-pl i.tower::after { background: linear-gradient(200deg, rgba(201,138,43,.18), rgba(26,14,14,.12)); mix-blend-mode: multiply; }
+.fl-pl i.relief::after { background: linear-gradient(160deg, rgba(255,247,230,.0), rgba(120,80,30,.12)); }
+
+/* the gold sketch she is painted over: an engraving of the relief (gold on transparent) */
+.fl-etch { position: absolute; inset: -3%; width: 106%; height: 106%; z-index: 1; object-fit: cover; opacity: 0; transform: translateZ(-30px); clip-path: inset(0 0 100% 0); will-change: clip-path, opacity; filter: sepia(.2) saturate(1.2); }
+/* the drawn contours: ink and gold, over the paint */
+.fl-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; overflow: visible; transform: translateZ(40px); }
+.fl-lines path, .fl-lines ellipse { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.fl-lines .ink { stroke: var(--fl-wine); stroke-width: .26; opacity: .82; }
+.fl-lines .au { stroke: var(--fl-gold); stroke-width: .18; }
+.fl-lines .au-hi { stroke: #e6c587; stroke-width: .34; }
+.fl-tag { position: absolute; z-index: 4; margin: 0; font-family: var(--fl-sans); font-size: 10.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--fl-gold); white-space: nowrap; opacity: 0; transform: translateZ(60px); }
+.fl-tag b { font-weight: 400; color: var(--fl-wine-2); }
+.fl-tag-a { left: 0; top: -26px; }
+.fl-tag-b { right: 0; bottom: -26px; }
+
+/* ---------- the words ---------- */
+.fl-copy { position: absolute; z-index: 6; right: 6vw; top: calc(var(--nav-h, 104px) + 4vh); bottom: 6vh; width: min(40vw, 560px); display: flex; flex-direction: column; justify-content: center; }
+.fl-years { display: flex; align-items: center; gap: 16px; margin: 0 0 26px; font-family: var(--fl-serif); font-style: italic; font-size: 19px; color: var(--fl-wine-2); opacity: 0; }
+.fl-years i { position: relative; flex: 0 0 120px; height: 1px; background: rgba(26,14,14,.14); }
+.fl-years b { position: absolute; inset: 0; background: linear-gradient(90deg, var(--fl-gold), var(--fl-ochre)); transform-origin: 0 50%; transform: scaleX(0); }
+.fl-years i::after { content: ""; position: absolute; right: -4px; top: -3.5px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--fl-gold); }
+.fl-title { margin: 0 0 30px; font-weight: 400; line-height: .96; }
+.fl-ln { display: block; white-space: nowrap; }
+.fl-w { position: relative; display: inline-block; vertical-align: baseline; }
+.fl-sm { font-family: var(--fl-serif); font-style: italic; font-size: clamp(26px, 2.6vw, 44px); color: var(--fl-wine-2); margin-right: .12em; }
+.fl-big { font-family: var(--fl-display); font-size: clamp(44px, 5.6vw, 96px); letter-spacing: .01em; }
+.fl-ln:first-child .fl-big { color: var(--fl-wine); }
+.fl-ln:last-child { padding-left: .9em; }
+.fl-ln:last-child .fl-big { color: transparent; background: linear-gradient(180deg, #e6c587 0%, #c39a55 45%, #8a5f26 100%); -webkit-background-clip: text; background-clip: text; }
+/* the fracture: each word is two halves (JS clones), cut along a slanted line, that snap together */
+.fl-w .fl-half { display: block; will-change: transform, opacity; }
+.fl-w .fl-half + .fl-half { position: absolute; inset: 0; }
+.fl-w .fl-top { clip-path: polygon(-5% -10%, 105% -10%, 105% 46%, -5% 58%); }
+.fl-w .fl-bot { clip-path: polygon(-5% 58%, 105% 46%, 105% 110%, -5% 110%); }
+.fl-ln:last-child .fl-big.is-split { background: none; }
+.fl-ln:last-child .fl-big .fl-half { color: transparent; background: linear-gradient(180deg, #e6c587 0%, #c39a55 45%, #8a5f26 100%); -webkit-background-clip: text; background-clip: text; }
+
+.fl-body { display: grid; max-width: 470px; }
+.fl-p { margin: 0 0 14px; font-family: var(--fl-serif); font-size: clamp(17px, 1.32vw, 21px); line-height: 1.5; color: #3b2a26; opacity: 0; }
+.fl-p:first-child { font-size: clamp(19px, 1.5vw, 24px); color: var(--fl-wine); }
+.fl-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s cubic-bezier(.7,0,.2,1); }
+.fl-more > div { overflow: hidden; }
+.fl-more p { margin: 0 0 12px; font-family: var(--fl-serif); font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; color: #3b2a26; opacity: 0; transform: translateY(10px); transition: opacity .5s .15s, transform .5s .15s; }
+.fl-more p:first-child { padding-top: 8px; border-top: 1px solid rgba(201,164,99,.5); }
+.fl.is-open .fl-more { grid-template-rows: 1fr; }
+.fl.is-open .fl-more p { opacity: 1; transform: none; }
+.fl-read { justify-self: start; display: inline-flex; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  font-family: var(--fl-sans); font-size: 11.5px; letter-spacing: .3em; text-transform: uppercase; color: var(--fl-wine); opacity: 0; }
+.fl-read i { position: relative; width: 26px; height: 26px; border: 1px solid var(--fl-gold); border-radius: 50%; transition: transform .5s cubic-bezier(.7,0,.2,1), background .3s; }
+.fl-read i::before, .fl-read i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1px; margin: -.5px 0 0 -5px; background: var(--fl-wine); }
+.fl-read i::after { transform: rotate(90deg); transition: transform .5s cubic-bezier(.7,0,.2,1); }
+.fl-read:hover i { background: rgba(201,164,99,.18); }
+.fl.is-open .fl-read i { transform: rotate(180deg); }
+.fl.is-open .fl-read i::after { transform: rotate(0deg); }
+.fl-read:focus-visible { outline: 1px solid var(--fl-gold); outline-offset: 4px; }
+
+/* ---------- phones and narrow tablets: the portrait above, the words below ---------- */
+@media (max-width: 860px) {
+  .fl { height: 540vh; }
+  .fl-canvas i { display: none; }
+  .fl-stage { left: 0; right: 0; width: auto; top: calc(var(--nav-h, 64px) + 3.2vh); bottom: auto; height: 40svh; }
+  .fl-port { width: min(82vw, calc(40svh * 1.104)); }
+  .fl-tag { font-size: 9px; letter-spacing: .28em; }
+  .fl-tag-a { top: -18px; } .fl-tag-b { bottom: -18px; }
+  .fl-copy { left: 7vw; right: 7vw; width: auto; top: calc(var(--nav-h, 64px) + 3.2vh + 40svh + 26px); bottom: 2.5svh; justify-content: flex-start; }
+  .fl-years { margin-bottom: 12px; font-size: 15px; }
+  .fl-years i { flex-basis: 70px; }
+  .fl-title { margin-bottom: 14px; }
+  .fl-sm { font-size: 22px; }
+  .fl-big { font-size: clamp(34px, 10.4vw, 52px); }
+  .fl-p { font-size: 15.5px; line-height: 1.45; margin-bottom: 8px; }
+  .fl-p:first-child { font-size: 16.5px; }
+  .fl-more p { font-size: 14.5px; line-height: 1.42; margin-bottom: 8px; }
+  .fl-more p:first-child { padding-top: 6px; }
+  .fl-read { margin-top: 2px; padding: 6px 0; }
+  /* on a phone the story replaces the two lines instead of pushing them down */
+  .fl-body { grid-template-areas: "s" "b"; }
+  .fl-intro, .fl-more { grid-area: s; }
+  .fl-read { grid-area: b; }
+  .fl-more { align-self: start; background: transparent; }
+  .fl.is-open .fl-p { opacity: 0 !important; transition: opacity .3s; }
+  /* the story needs the room: the portrait steps back to a miniature, the words rise to meet it */
+  .fl-stage { transform-origin: 50% 0; transition: transform .7s cubic-bezier(.7,0,.2,1); }
+  .fl-copy { transition: top .7s cubic-bezier(.7,0,.2,1); }
+  .fl.is-open .fl-stage { transform: scale(.52); }
+  .fl.is-open .fl-copy { top: calc(var(--nav-h, 64px) + 3.2vh + 21svh + 26px); }
+}
+@media (max-width: 860px) and (max-height: 700px) {
+  .fl-stage { height: 34svh; }
+  .fl-port { width: min(78vw, calc(34svh * 1.104)); }
+  .fl-copy { top: calc(var(--nav-h, 64px) + 3.2vh + 34svh + 22px); }
+  .fl-p:nth-child(2) { display: none; }
+  .fl.is-open .fl-copy { top: calc(var(--nav-h, 64px) + 3.2vh + 18svh + 22px); }
+}
+
+/* ---------- still: reduced motion or no GSAP — the finished painting ---------- */
+.fl.is-static { height: auto; margin-top: 0; }
+.fl.is-static .fl-cover, .fl.is-static .fl-cracks { display: none; }
+.fl.is-static .fl-sticky { position: relative; height: auto; min-height: 100vh; padding: calc(var(--nav-h, 104px) + 40px) 0 60px; }
+.fl.is-static .fl-canvas { transform: none; opacity: 1; }
+.fl.is-static .fl-tag, .fl.is-static .fl-years, .fl.is-static .fl-p, .fl.is-static .fl-read { opacity: 1; }
+.fl.is-static .fl-years b { transform: none; }
+.fl.is-static .fl-etch { opacity: .5; clip-path: none; }
+.fl.is-static .fl-lines path, .fl.is-static .fl-lines ellipse { stroke-dashoffset: 0; }
+@media (min-width: 861px) { .fl.is-static .fl-stage, .fl.is-static .fl-copy { top: calc(var(--nav-h, 104px) + 40px); } .fl.is-static .fl-sticky { min-height: 100vh; } }
+@media (max-width: 860px) { .fl.is-static .fl-sticky { min-height: 0; padding: 0; } .fl.is-static .fl-stage { position: relative; top: 0; height: auto; padding: calc(var(--nav-h, 64px) + 40px) 0 20px; } .fl.is-static .fl-copy { position: relative; top: 0; left: auto; right: auto; margin: 0 7vw; padding: 20px 0 60px; } .fl.is-static .fl-intro, .fl.is-static .fl-more, .fl.is-static .fl-read { grid-area: auto; } .fl.is-static .fl-body { grid-template-areas: none; } }

@@ -1,0 +1,72 @@
+/* ==========================================================================
+   v33.20 — ISABELLA TYPE: the house's premium typefaces on every page.
+   Marcellus   — display, headings, figures (the Roman capitals of the brand)
+   MC          — the blackletter accent: one gilded word per line, never more
+   Poppins     — text, labels, buttons (300 / 400 / 500)
+   Cinzel Decorative stays for the wordmark only.
+   Loaded by the home page (after theme.css) and by every inner page (after site.css), where it
+   replaces EB Garamond and Jost. The motion that makes the type respond (gilded accents that catch
+   the light as they arrive and follow a finger or cursor, headings that settle into place) lives in
+   assets/isabella-type.js.
+   ========================================================================== */
+@font-face { font-family: "Marcellus"; src: url("amenities/fonts/marcellus.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "MC"; src: url("amenities/fonts/mc.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Poppins"; font-weight: 300; src: url("amenities/fonts/poppins-300.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Poppins"; font-weight: 400; src: url("amenities/fonts/poppins-400.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("amenities/fonts/poppins-500.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("amenities/fonts/poppins-500.woff") format("woff"); font-display: swap; }
+
+/* ---------- the inner pages (body.sub): same faces and palette as the home page ---------- */
+body.sub {
+  --serif: var(--f-main); --sans: var(--f-text); --accent: var(--f-alt);
+  --emerald: #1a0e0e; --emerald-2: #22120f; --emerald-3: #2c1814;
+  --ivory: #fffdf8; --ivory-dim: rgba(255,253,248,.66); --ivory-faint: rgba(255,253,248,.38);
+  --gold: #c98a2b; --gold-soft: #f4b03e; --gold-line: rgba(201,138,43,.38);
+  --leaf: #2f8a68; --leaf-soft: #a7e3c7;
+  font-family: var(--sans); font-weight: 300; letter-spacing: .005em;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; font-kerning: normal;
+}
+body.sub h1, body.sub h2, body.sub h3, body.sub h4, body.sub .serif { font-family: var(--serif); font-weight: 400; letter-spacing: -.005em; }
+body.sub h1 { line-height: 1.02; } body.sub h2 { line-height: 1.06; }
+/* the accent word: blackletter, upright, gold — never the Garamond italic it replaces */
+body.sub h1 em, body.sub h2 em, body.sub h3 em, body.sub h4 em, body.sub .sec-title em, body.sub .story-quote em, body.sub .ceo-quote em,
+body.sub #mmenu a em, body.sub .amen-closing em, body.sub .hstat .n em, body.sub .num-cell .n em {
+  font-family: var(--accent); font-style: normal; font-weight: 400; color: var(--gold-soft); font-size: 1.06em; letter-spacing: 0; }
+/* italics that were Garamond's become Marcellus, upright, set a little lighter */
+body.sub .story-quote, body.sub .ceo-quote { font-style: normal; }
+body.sub [style*="italic"], body.sub i:not([class]), body.sub cite { font-style: normal; }
+/* small capitals labels: Poppins with the house's spacing */
+body.sub .mini, body.sub .tag, body.sub .soon, body.sub .jt-k, body.sub .jc-no, body.sub .chip, body.sub .cl { font-family: var(--sans); font-weight: 500; letter-spacing: .2em; }
+body.sub .lead { font-weight: 300; line-height: 1.7; }
+/* figures and prices in Marcellus with lining, even numerals */
+body.sub .num, body.sub .price, body.sub .n, body.sub .sc-p, body.sub .iv-n, body.sub .ev { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+body.sub nav .brand span { font-family: var(--serif); }
+body.sub #mmenu a { font-family: var(--serif); }
+body.sub input, body.sub select, body.sub textarea, body.sub button { font-family: var(--sans); }
+body.sub .fld input, body.sub .fld select, body.sub .fld textarea { font-family: var(--serif); font-size: 18px; }
+body.sub ::selection { background: rgba(244,176,62,.35); color: #fffdf8; }
+
+/* ---------- gilded accents (every page): set by isabella-type.js on blackletter words ---------- */
+.ix-gild {
+  --gx-x: 0%;   /* 0% parks the light off the right edge, 100% off the left; the word is fully gilded at every point between */
+  background-image: linear-gradient(100deg, var(--gx-c, #f4b03e) 0%, var(--gx-c, #f4b03e) 38%, var(--gx-hi, #fff1cf) 49%, #ffffff 50%, var(--gx-hi, #fff1cf) 51%, var(--gx-c, #f4b03e) 62%, var(--gx-c, #f4b03e) 100%);
+  background-size: 260% 100%; background-repeat: no-repeat; background-position: var(--gx-x) 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  padding: 0 .07em; margin: 0 -.07em;    /* room for the blackletter's swashes, so none is clipped */
+  transition: background-position 1.6s cubic-bezier(.22,.7,.2,1), filter .4s;
+}
+.ix-gild.is-lit { --gx-x: 100%; }
+.ix-gild.is-touch { transition: background-position .18s linear, filter .4s; filter: drop-shadow(0 0 10px rgba(244,176,62,.45)); }
+
+/* ---------- headings that settle (inner pages; the home page has its own reveals) ---------- */
+body.sub .ix-settle { opacity: 0; transform: translateY(.35em); letter-spacing: .04em; transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1.1s cubic-bezier(.16,1,.3,1), letter-spacing 1.4s cubic-bezier(.16,1,.3,1); }
+body.sub .ix-settle.is-in { opacity: 1; transform: none; letter-spacing: -.005em; }
+body.sub .ix-w { display: inline-block; opacity: 0; transform: translateY(.5em) rotate(1.5deg); transform-origin: 0 100%; transition: opacity .9s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 55ms); }
+body.sub .is-in > .ix-w, body.sub .is-in .ix-w { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ix-gild, .ix-gild.is-touch { transition: none; }
+  body.sub .ix-settle, body.sub .ix-w { opacity: 1 !important; transform: none !important; transition: none !important; letter-spacing: inherit; }
+}
+body.sub .faq-actions { margin-top: 24px; }

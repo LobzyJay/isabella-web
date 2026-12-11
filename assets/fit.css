@@ -1,0 +1,223 @@
+/* ==========================================================================
+   FIT — the responsive layer, loaded last on every page.
+   Organised by screen SHAPE (see assets/fit.js: html[data-fit]) as well as width:
+   phone · phone-land · tablet · tablet-land · laptop-short · desktop · wide · ultrawide.
+   Nothing here changes content; it only makes the existing design sit right.
+   ========================================================================== */
+
+/* ---------- 1. The top bar: one line, always ---------- */
+#nav .brand, #nav .links a, #nav .nav-cta, nav .links a, .nav-cta { white-space: nowrap; }
+@media (max-width: 1240px) {
+  #nav .links { display: none; }
+  #burger { display: block; margin-left: 14px; }
+  #nav .nav-cta { margin-left: auto; }
+}
+@media (min-width: 1241px) and (max-width: 1440px) {
+  #nav .links { gap: 18px; }
+  #nav .links a { font-size: 10.5px; letter-spacing: .16em; }
+  #nav .brand { font-size: 15.5px; letter-spacing: .11em; }
+}
+@media (max-width: 380px) {
+  #nav .nav-cta { padding: 9px 14px; font-size: 9.5px; letter-spacing: .14em; }
+  #nav .brand img { height: 28px; }
+}
+/* the bar tucks away while scrolling down on short screens, and returns on the way up */
+#nav { transition: transform .5s cubic-bezier(.2,.8,.2,1), background .4s, padding .4s, border-color .4s; }
+html.nav-tucked #nav { transform: translateY(-105%); }
+
+/* ---------- 2. Finger-sized controls on touch screens ---------- */
+@media (pointer: coarse) {
+  #burger { min-width: 44px; min-height: 44px; }
+  #nav .links a { padding: 14px 0; }
+  #nav .brand { min-height: 44px; }
+  .tl-rail button { position: relative; min-height: 44px; min-width: 44px; }
+  @media (max-width: 860px) and (max-aspect-ratio: 1/1), (max-width: 560px) { .tl-rail button { min-width: 0; } }
+  .tl-rail button::before { content: ""; position: absolute; inset: -6px -4px; }
+  .vw-also button { min-height: 40px; padding-left: 12px; padding-right: 12px; }
+  .vw-actions .vw-reserve { display: inline-flex; align-items: center; min-height: 44px; }
+  .reg-contact a { display: inline-block; padding: 10px 0; }
+  footer a { display: inline-block; padding: 8px 0; }
+  .rl-why-crown { position: relative; } .rl-why-crown::before { content: ""; position: absolute; inset: -14px -16px; }
+  .rl-why-mark::before { content: ""; position: absolute; inset: -8px; }
+}
+
+/* ---------- 3. Small print stays readable ---------- */
+/* the watch numerals never shrink below legibility, however small the dial gets */
+.rl .rl-why-mark { font-size: max(10px, calc(var(--dial, 400px) * .052)); }
+@media (max-width: 860px) {
+  .tl-ms-chip { font-size: 10px; letter-spacing: .16em; }
+  .fp-caption { font-size: 10px; letter-spacing: .14em; }
+  .tl-dial-lab { font-size: 9.5px; }
+}
+
+/* ---------- 4. The contact bar: portrait phones only, and it steps aside for full-screen scenes ---------- */
+.mobile-contact-bar { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+html.is-immersive .mobile-contact-bar { transform: translateY(110%); }
+html.is-immersive body.landing .rl { --rl-mbar: 0px; }
+html.is-immersive body.landing .vw { --vw-bar: 0px; }
+@media (max-width: 640px) and (orientation: landscape) {
+  .mobile-contact-bar { display: none !important; }
+  body.landing { padding-bottom: 0 !important; }
+}
+
+/* ---------- 5. Narrow phones (Android 360, older iPhones, folded Galaxy Fold) ---------- */
+@media (max-width: 400px) {
+  /* chapter bar: numbers for every chapter, the name only for the one you are in */
+  .rl-actbar button:not(.is-on) span { display: none; }
+  .rl-actbar button { padding-left: 8px; padding-right: 8px; }
+  /* The Collection: the figures fit two to a row, buttons stack */
+  .rl-gal-figs dt { font-size: 9px; letter-spacing: .1em; white-space: normal; line-height: 1.25; }
+  .rl-gal-figs dd { font-size: 17px; white-space: normal; }
+  .rl-gal-figs > div { min-width: 0; padding-right: 8px; }
+  .rl-gal-figs > div:nth-child(even) { padding-left: 10px; }
+  .rl-gal-actions { flex-wrap: wrap; }
+  .rl-gal-actions .rl-btn { flex: 1 1 100%; }
+  /* the floor plate console */
+  .fp-console { padding: 18px 16px; }
+  .fp-list li { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; }
+  .fp-list .t { font-size: 15.5px; } .fp-list .p { min-width: 0; font-size: 14px; }
+  .fp-listhead { flex-wrap: wrap; gap: 10px; }
+  .fp-figs { grid-template-columns: 1fr 1fr; } .fp-figs > div { min-width: 0; } .fp-figs dd { font-size: 16px; white-space: normal; }
+  .fp-kicker { letter-spacing: .14em; }
+  .fp-caption span:last-child { display: none; }
+  /* hero flight path: numbers only */
+  .rl .hx-path ol button { padding: 0 10px; }
+  .hx-path [data-hx-autolabel] { display: none; }
+  .hx-path { gap: 8px; }
+  /* countdown */
+  .tl-dials { gap: 14px 18px; }
+  .tl-clock-title { font-size: 25px; }
+  /* gold buttons keep their whole label */
+  .rl .rl-btn { letter-spacing: .14em; }
+}
+@media (max-width: 330px) {
+  footer .f-grid { grid-template-columns: 1fr !important; }
+  .rl .hx-path ol button { padding: 0 8px; } .hx-path ol button i { font-size: 12px; }
+  .rl-gal-figs { grid-template-columns: 1fr; } .rl-gal-figs > div:nth-child(even) { padding-left: 0; border-left: 0; }
+  .fp-figs { grid-template-columns: 1fr; }
+  .tl-dial { width: 40vw; }
+  .hx-title { font-size: 46px; }
+}
+
+/* ---------- 6. Phones held sideways: the page is laid out on a 980–1280px stage (fit.js),
+   so these rules only tidy what a short stage still needs ---------- */
+html[data-fit="phone-land"] #waFab { transform: scale(.85); transform-origin: 100% 100%; }
+html[data-fit="phone-land"] .hx-hud .hx-geo, html[data-fit="phone-land"] .hx-cue { display: none; }
+
+/* ---------- 7. Short screens (laptops with browser bars, landscape tablets, landscape phones) ---------- */
+@media (max-height: 700px) and (min-width: 700px) {
+  .hx-path { bottom: 14px; }
+  .tl-stage { padding-top: calc(var(--rl-head, 64px) + 6px); padding-bottom: 12px; }
+  .tl-tower { max-height: 74svh; }
+  .tl-copy { height: min(380px, 64svh); }
+  .tl-ms-title { font-size: clamp(32px, 4.4vw, 60px); }
+  .tl-ms-num { font-size: clamp(80px, 10vw, 160px); }
+  .tl-rail { height: min(440px, 66svh); }
+  .tl-clock { padding-top: 56px; padding-bottom: 70px; }
+  .tl-clock-title { margin-bottom: 26px; }
+  .tl-dial { width: clamp(74px, min(13vw, 26svh), 180px); }
+  .tl-intro { padding-top: 80px; }
+}
+@media (max-height: 520px) and (min-width: 700px) {
+  .tl-ms-say { display: none; }
+  .tl-clock-say { display: none; }
+  .tl-date { margin-top: 18px; }
+  .tl-stage-head { display: none; }
+}
+
+/* ---------- 8. Very wide and ultrawide screens: keep compositions centred and calm ---------- */
+@media (min-width: 1900px) {
+  .tl-intro, .tl-clock { max-width: 1480px; }
+  .tl-stage { padding-left: max(var(--rl-pad, 40px), calc((100vw - 1800px) / 2)); padding-right: max(var(--rl-pad, 40px), calc((100vw - 1800px) / 2)); }
+}
+@media (min-aspect-ratio: 21/10) {
+  .hx-beat { width: min(1040px, 60vw); }
+  .tl-tower { height: min(80svh, 100%); }
+}
+
+/* ---------- 9. The reservation form never runs off the side ---------- */
+.reg-grid > *, .reg-form, .rf-row.two > *, .rf-field { min-width: 0; }
+.rf-field input, .rf-field select, .rf-field textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 420px) { .rf-row.two { grid-template-columns: 1fr; } }
+
+/* ---------- 10. The watch's "Now" pill keeps a readable size on small dials ---------- */
+.rl .rl-why-mark.is-now { --nw: max(46px, calc(var(--dial, 400px) * .16)); --nh: max(22px, calc(var(--dial, 400px) * .07));
+  width: var(--nw); height: var(--nh); margin: calc(var(--nh) / -2) 0 0 calc(var(--nw) / -2); font-size: max(8.5px, calc(var(--dial, 400px) * .026)); }
+
+/* ---------- 11. Everywhere: no sideways drift, media never wider than the screen ---------- */
+html, body { overflow-x: clip; }
+
+/* ---------- 12. Timeline: landscape-shaped windows keep the side-by-side layout, titles sized to fit ---------- */
+@media (min-aspect-ratio: 1/1) and (max-width: 1100px) { .tl-ms-title { font-size: clamp(28px, 4.4vw, 64px); } .tl-ms-num { font-size: clamp(70px, 10vw, 160px); } .tl-stage { grid-template-columns: minmax(0, 40%) minmax(0, 1fr) 88px; } }
+
+/* ---------- 13. The WhatsApp button glides up when a button sits beneath it (fit.js) ---------- */
+#waFab { translate: 0 var(--dodge, 0px); transition: translate .5s cubic-bezier(.2,.8,.2,1), transform .3s, opacity .3s; }
+
+/* 14 · A WAY HOME FROM EVERY PAGE
+   Inner pages carry a "Home" pill at the start of the top bar, and a small home key
+   that stays in the lower-left corner at every scroll position (the WhatsApp button
+   keeps the right). The bar itself can never stay hidden on an inner page. */
+body.sub #nav { transform: none; }
+html.nav-tucked body.sub #nav { transform: translateY(-105%); }
+body.sub #waFab { transform: scale(1); }
+.nav-home { display: inline-flex; align-items: center; gap: 10px; flex: none; height: 40px; padding: 0 16px 0 12px; margin-right: clamp(10px, 1.6vw, 22px); border-radius: 999px;
+  border: 1px solid rgba(214,180,118,.45); background: rgba(10,9,7,.35); color: #f3e7cc; text-decoration: none; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .35s, border-color .35s, color .35s; }
+.nav-home svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.nav-home:hover, .nav-home:focus-visible { background: #c9a463; border-color: #c9a463; color: #17110a; }
+.nav-home:hover svg { transform: translateX(-3px); }
+.nav-home:focus-visible { outline: 1px solid #f6e2b4; outline-offset: 3px; }
+#nav .brand { margin-right: auto; }
+@media (max-width: 760px) {
+  .nav-home { width: 40px; padding: 0; justify-content: center; margin-right: 10px; }
+  .nav-home span { display: none; }
+  body.sub #nav .brand span { display: none; }
+}
+.home-fab { position: fixed; left: 22px; bottom: 26px; z-index: 800; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px 0 16px; border-radius: 999px;
+  border: 1px solid rgba(214,180,118,.5); background: rgba(12,10,8,.72); color: #f3e7cc; text-decoration: none; font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1), background .35s, color .35s; }
+.home-fab svg { width: 20px; height: 20px; fill: none; stroke: #e6c587; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.home-fab:hover, .home-fab:focus-visible { background: #c9a463; color: #17110a; } .home-fab:hover svg, .home-fab:focus-visible svg { stroke: #17110a; }
+html.is-away .home-fab { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 760px) { .home-fab { left: 16px; bottom: 20px; width: 52px; padding: 0; justify-content: center; } .home-fab span { display: none; } }
+@media print { .home-fab, .nav-home { display: none; } }
+
+/* 15 · SLOW CONNECTIONS: quieter effects, same design (set by fit.js from the browser's network hints) */
+html[data-net="slow"] .fx-caustic { animation: none; }
+html[data-net="slow"] .nav-home, html[data-net="slow"] .home-fab { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12,10,8,.9); }
+.f-media > picture { display: block; width: 100%; height: 100%; }
+/* the Home pill replaces the plain "Home" text link on inner pages, which gives the menu room */
+body.sub #nav .links a[href="index.html"] { display: none; }
+@media (min-width: 1100px) and (max-width: 1360px) { body.sub #nav .brand span { letter-spacing: .14em; } body.sub #nav .links { gap: 16px; } }
+#nav .links + .nav-cta { margin-left: clamp(14px, 1.6vw, 26px); }
+
+/* 16 · TOUCH PACING
+   Desktop scenes are paced for a mouse wheel; a thumb flick travels further and
+   expects the story to move with it. On touch screens every scroll-driven scene
+   keeps all of its beats but needs about two thirds of the distance, so the page
+   never feels as if it has to be pushed. (The film, the residences and the
+   amenities journey are paced the same way in landing.js.) */
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html .hx:not(.is-static) { height: 400vh; }
+  html .vw-track { height: 340vh; }
+  html .rl-cine { height: 150vh; }
+  html .rl-fly { height: 300vh; }
+  html .rl-gal { height: 300vh; }
+  html .rl-journey { height: 360vh; }
+  html .rl-why { height: 470vh; }
+  html .tl-run { height: 420vh; }
+}
+/* the watch lets vertical swipes through to the page on touch screens; a sideways turn still winds it */
+@media (pointer: coarse) { .rl .rl-why-dial { touch-action: pan-y; } }
+.scene-skip { position: fixed; z-index: 850; left: 10px; top: 58%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(214,180,118,.4); border-radius: 50%; background: rgba(12,10,8,.55); color: #f3e7cc;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transform: translateX(-12px); pointer-events: none; transition: opacity .45s, transform .55s cubic-bezier(.2,.8,.2,1); }
+.scene-skip span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.scene-skip.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.scene-skip svg { width: 38px; height: 38px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene-skip circle { stroke: rgba(214,180,118,.25); stroke-width: 1.5; }
+.scene-skip circle.p { stroke: #e6c587; stroke-dasharray: 100.5; stroke-dashoffset: 100.5; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset .2s linear; }
+.scene-skip path { stroke: #f3e7cc; stroke-width: 1.5; }
+html[data-net="slow"] .scene-skip { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12,10,8,.9); }
+@media (prefers-reduced-motion: reduce) { .scene-skip { display: none; } }

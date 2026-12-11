@@ -1,0 +1,173 @@
+/* ==========================================================================
+   SCENE 03b (v38) — CHOOSE YOUR FLOOR: "THE TOWER TELLS YOU" (approved from the prototype, 8 Dec)
+   One screen. The live tower at dusk fills it; the headline and "Show me" sit top left, the brass lift dial
+   bottom right; at a floor the headline steps back to "Floor 35", the plan floats beside the tower with its homes
+   as gold seals, and "Your seals" gathers bottom left. Phones: the headline on top, the dial at the foot.
+   ========================================================================== */
+.ch { --ch-gold: #f4b03e; --ch-gold-hi: #ffd88a; --ch-ink: #0a0708; --ch-cream: #fff7ea; --ch-soft: rgba(246,234,214,.86); --ch-mute: rgba(205,191,166,.72);
+  --ch-top: calc(var(--nav-h, 72px) + clamp(26px, 6vh, 64px)); --ch-x: clamp(22px, 5vw, 80px);
+  position: relative; z-index: 3; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden;
+  background: var(--ch-ink); color: var(--ch-cream); font-family: var(--f-text); isolation: isolate; }
+.ch *, .ch *::before, .ch *::after { box-sizing: border-box; }
+.ch button { font: inherit; color: inherit; }
+
+/* the stage: the still of the first frame, then the live tower underneath it */
+.ch-stage { position: absolute; inset: 0; background: #0a0708; }
+.ch-3d { position: absolute; inset: 0; cursor: grab; }
+.ch-3d:active { cursor: grabbing; }
+.ch.is-floor .ch-3d { cursor: default; }
+.ch-3d canvas { display: block; }
+.ch-still { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; min-width: 100%; object-fit: cover; transform: translateX(-50%); pointer-events: none;
+  transition: opacity .6s ease .15s; }
+.ch.is-3d .ch-still { opacity: 0; }
+.ch-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10,6,7,.78) 0%, rgba(10,6,7,.38) 26%, rgba(10,6,7,0) 44%),
+              linear-gradient(0deg, rgba(10,6,7,.7) 0%, rgba(10,6,7,0) 22%),
+              linear-gradient(180deg, rgba(10,6,7,.55) 0%, rgba(10,6,7,0) 18%); }
+
+/* the headline, and "Show me" */
+.ch-head { position: absolute; left: var(--ch-x); top: var(--ch-top); max-width: 540px; transition: opacity .6s ease, transform .6s ease; }
+.ch.is-floor .ch-head { opacity: 0; transform: translateY(-12px); pointer-events: none; visibility: hidden; transition: opacity .6s ease, transform .6s ease, visibility 0s .6s; }
+.ch-k { display: block; font: 600 11px/1 var(--f-label); letter-spacing: .32em; text-transform: uppercase; color: var(--ch-gold); }
+.ch-h { margin: 18px 0 0; font: 400 clamp(34px, 3.6vw, 56px)/1.04 var(--f-main); letter-spacing: .01em; color: var(--ch-cream); }
+.ch-h em { display: block; font-style: normal; color: var(--ch-gold); }
+.ch-p { margin: 18px 0 0; font: 500 clamp(17px, 1.35vw, 21px)/1.45 var(--f-text); color: var(--ch-soft); }
+.ch-show { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin-top: 26px; font: 600 11px/1 var(--f-label); letter-spacing: .22em; text-transform: uppercase; }
+.ch-show span { color: rgba(205,191,166,.6); }
+.ch-show button { appearance: none; background: none; border: 0; border-bottom: 1px solid transparent; padding: 4px 0 6px; margin: 0; cursor: pointer;
+  font: inherit; letter-spacing: inherit; text-transform: inherit; color: rgba(246,234,214,.8); transition: color .3s, border-color .3s; }
+.ch-show button:hover { color: var(--ch-cream); }
+.ch-show button[aria-pressed="true"] { color: var(--ch-gold-hi); border-color: var(--ch-gold); }
+
+/* at a floor: the headline steps back to the floor's own name */
+.ch-at { position: absolute; left: var(--ch-x); top: var(--ch-top); max-width: min(30vw, 360px); opacity: 0; transform: translateY(8px); visibility: hidden; pointer-events: none;
+  transition: opacity .6s ease .2s, transform .6s ease .2s, visibility 0s .8s; }
+.ch.is-floor .ch-at { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity .6s ease .2s, transform .6s ease .2s, visibility 0s; }
+.ch-all { appearance: none; background: none; border: 0; padding: 6px 0; margin: 0; cursor: pointer; font: 600 10px/1 var(--f-label) !important; letter-spacing: .26em; text-transform: uppercase; color: var(--ch-mute) !important; transition: color .3s; }
+.ch-all:hover { color: var(--ch-gold-hi) !important; }
+.ch-fh { margin: 10px 0 0; font: 400 clamp(30px, 2.8vw, 44px)/1.05 var(--f-main); color: var(--ch-cream); }
+.ch-fh em { font-style: normal; color: var(--ch-gold); }
+.ch-fs { margin: 10px 0 0; font: 500 18px/1.4 var(--f-text); color: rgba(246,234,214,.82); }
+.ch-fs span { display: block; margin-top: 8px; font: 600 10px/1.4 var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--ch-gold-hi); }
+.ch-fs .ch-badge { display: inline-block; margin-top: 12px; padding: 6px 10px 5px; border: 1px solid rgba(244,176,62,.5); border-radius: 999px; font: 600 9px/1 var(--f-label); letter-spacing: .24em; text-transform: uppercase; color: var(--ch-gold-hi); }
+
+/* the lift dial: an art-deco floor indicator in brass */
+.ch-dial { position: absolute; right: clamp(96px, 7vw, 124px); bottom: clamp(26px, 6vh, 56px); width: 250px; text-align: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; border-radius: 16px; }
+.ch-dial:active { cursor: grabbing; }
+.ch-dial:focus-visible { box-shadow: 0 0 0 1px rgba(244,176,62,.45), 0 0 24px rgba(244,176,62,.12); border-radius: 20px; }
+.ch-dial svg { width: 250px; height: 150px; display: block; overflow: visible; }
+.ch-dial [data-ch-needle] { transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.ch-dial.is-drag [data-ch-needle] { transition: none; }
+.ch-dfl { margin-top: 4px; font: 400 15px/1 var(--f-main); letter-spacing: .16em; text-transform: uppercase; color: #fff3dc; }
+.ch-dfl b { font-weight: 400; color: var(--ch-gold-hi); }
+.ch-dsub { margin-top: 8px; min-height: 10px; font: 600 10px/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--ch-mute); }
+
+/* the homes on the floating plan: gold seals; sold ones are blind impressions; yours in the house's wax */
+.ch-pins { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.ch-pins.is-on { opacity: 1; }
+.ch-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ch-pin[hidden] { display: none; }
+.ch-pins.is-on .ch-pin { pointer-events: auto; }
+.ch-seal { appearance: none; position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; padding: 0; margin: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font: 600 13px/1 var(--f-label) !important; color: #2a1208 !important;
+  background: radial-gradient(circle at 35% 30%, #ffe7a6, #f4b03e 45%, #b9741e 80%, #7a4612);
+  box-shadow: 0 0 0 2px rgba(255,232,170,.35), 0 0 0 7px rgba(244,176,62,.14), 0 8px 18px rgba(0,0,0,.5);
+  transition: transform .3s ease, box-shadow .3s ease, opacity .3s ease; }
+.ch-seal:focus-visible { outline: 2px solid #fff3dc; outline-offset: 3px; }
+.ch-pin.is-sold .ch-seal { background: radial-gradient(circle at 35% 30%, #6b5f57, #4a3f39 60%, #2d2522); color: rgba(233,220,200,.55) !important; box-shadow: 0 0 0 1px rgba(233,220,200,.18), 0 6px 14px rgba(0,0,0,.45); }
+.ch-pin.is-mine .ch-seal { background: radial-gradient(circle at 38% 32%, #c4373a, #8e1a22 55%, #5c0d14); color: #ffd9a8 !important; box-shadow: 0 0 0 2px rgba(255,200,150,.25), 0 0 22px rgba(244,120,60,.45), 0 8px 18px rgba(0,0,0,.55); }
+.ch-pin.is-dim .ch-seal { opacity: .35; }
+.ch-pin.is-ph .ch-seal { font-size: 11px !important; letter-spacing: .04em; }
+.ch-pin.is-focus { z-index: 2; }
+.ch-pin.is-focus .ch-seal { transform: scale(1.14); box-shadow: 0 0 0 2px #ffe7a6, 0 0 0 9px rgba(244,176,62,.28), 0 0 26px rgba(244,176,62,.55), 0 8px 18px rgba(0,0,0,.5); }
+.ch-pin.is-mine.is-focus .ch-seal { box-shadow: 0 0 0 2px #ffd9a8, 0 0 0 9px rgba(196,55,58,.3), 0 0 26px rgba(244,120,60,.55), 0 8px 18px rgba(0,0,0,.55); }
+
+/* a home's card: beside the plan, never over it */
+.ch-card { position: absolute; left: var(--cx, 26px); top: var(--cy, -30px); white-space: nowrap; padding: 13px 17px 14px; border-radius: 10px;
+  background: rgba(16,8,9,.88); border: 1px solid rgba(244,176,62,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 18px 40px rgba(0,0,0,.45); opacity: 0; visibility: hidden; transform: translate(-6px, -50%); pointer-events: none;
+  transition: opacity .35s, transform .35s, visibility 0s .35s; }
+.ch-pin.is-below .ch-card { transform: translate(-50%, -6px); }
+.ch-pin.is-focus .ch-card { opacity: 1; visibility: visible; transform: translate(0, -50%); pointer-events: auto; transition: opacity .35s, transform .35s, visibility 0s; }
+.ch-pin.is-below.is-focus .ch-card { transform: translate(-50%, 0); }
+.ch-pin.is-above .ch-card { transform: translate(-50%, calc(-100% + 6px)); }
+.ch-pin.is-above.is-focus .ch-card { transform: translate(-50%, -100%); }
+.ch-ck { display: block; margin-bottom: 7px; font: 600 9px/1 var(--f-label); letter-spacing: .24em; text-transform: uppercase; color: var(--ch-mute); }
+.ch-card strong { display: block; font: 400 19px/1.1 var(--f-main); color: #fff6e6; }
+.ch-card small { display: block; margin-top: 6px; font: 500 15px/1.2 var(--f-text); color: rgba(246,234,214,.82); }
+.ch-acts { display: flex; align-items: baseline; gap: 16px; margin-top: 11px; }
+.ch-act { appearance: none; background: none; border: 0; border-bottom: 1px solid var(--ch-gold); padding: 0 0 4px; margin: 0; cursor: pointer; text-decoration: none;
+  font: 600 10px/1 var(--f-label) !important; letter-spacing: .24em; text-transform: uppercase; color: var(--ch-gold-hi) !important; transition: color .25s, border-color .25s; }
+.ch-act:hover { color: #fff3dc !important; border-color: #fff3dc; }
+.ch-act.is-quiet { border-color: transparent; color: var(--ch-mute) !important; }
+.ch-act.is-quiet:hover { color: var(--ch-cream) !important; }
+.ch-act.is-sold { cursor: default; border-color: transparent; color: var(--ch-mute) !important; }
+
+/* without WebGL: the floor's plan as a card in the same place */
+.ch-flat { position: absolute; right: clamp(22px, 4vw, 64px); top: 50%; width: min(560px, 46vw); transform: translateY(-58%); padding: 14px; border-radius: 12px;
+  background: rgba(16,8,9,.88); border: 1px solid rgba(244,176,62,.35); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+.ch-flat[hidden] { display: none; }
+.ch-flat .fp3-tag, .ch-flat .fp3-u { cursor: pointer; }
+.ch-flat-card { margin-top: 12px; padding: 4px 4px 2px; }
+.ch-flat-card strong { display: block; font: 400 19px/1.1 var(--f-main); color: #fff6e6; }
+.ch-flat-card small { display: block; margin-top: 6px; font: 500 15px/1.2 var(--f-text); color: rgba(246,234,214,.82); }
+.ch-flat-hint { margin: 12px 4px 2px; font: 600 10px/1.4 var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--ch-mute); }
+
+/* the claim: the house seal pressed onto the home */
+.ch-stamp { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; opacity: 0; z-index: 4; }
+.ch-stamp img { width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+.ch-stamp::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(244,176,62,.7); opacity: var(--ring, 0); transform: scale(var(--rs, 1)); }
+
+/* your seals: what you have claimed, on its way to the form */
+.ch-ribbon { position: absolute; left: var(--ch-x); bottom: clamp(44px, 8vh, 74px); display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 2 * var(--ch-x) - 290px);
+  padding: 10px 10px 10px 22px; border-radius: 999px; background: rgba(16,8,9,.84); border: 1px solid rgba(244,176,62,.4);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .5s; }
+.ch-ribbon[hidden] { display: none; }
+.ch-ribbon.is-on { opacity: 1; transform: none; }
+.ch-ribbon > span { flex: none; font: 600 10px/1 var(--f-label); letter-spacing: .24em; text-transform: uppercase; color: var(--ch-mute); }
+.ch-rseals { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.ch-rseals::-webkit-scrollbar { display: none; }
+.ch-rseal { appearance: none; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font: 600 10px/1 var(--f-label) !important; color: #ffd9a8 !important;
+  background: radial-gradient(circle at 38% 32%, #c4373a, #8e1a22 55%, #5c0d14); box-shadow: 0 4px 10px rgba(0,0,0,.4); transition: transform .25s; }
+.ch-rseal:hover { transform: scale(1.08); }
+.ch-go { flex: none; font: 600 11px/1 var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: #1a0d0f !important; text-decoration: none;
+  padding: 13px 20px; border-radius: 999px; background: linear-gradient(135deg, #ffe0a0, #f4b03e 55%, #c98a2b); transition: filter .25s; }
+.ch-go:hover { filter: brightness(1.08); }
+.ch-note { position: absolute; left: var(--ch-x); bottom: 18px; margin: 0; font: 600 9px/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: rgba(205,191,166,.5); pointer-events: none; }
+
+/* laptops with short screens: everything a step smaller */
+@media (min-width: 861px) and (max-height: 760px) {
+  .ch-h { font-size: clamp(30px, 3.2vw, 46px); }
+  .ch-p { margin-top: 12px; }
+  .ch-show { margin-top: 18px; }
+  .ch-dial { transform: scale(.86); transform-origin: 100% 100%; }
+}
+
+/* phones and narrow windows: headline on top, the tower in the middle, the dial at the foot */
+@media (max-width: 860px) {
+  .ch { --ch-x: 22px; --ch-top: calc(var(--nav-h, 64px) + 18px); min-height: 640px; }
+  .ch-dial { right: 50%; }
+  .ch-shade { background: linear-gradient(180deg, rgba(10,6,7,.85) 0%, rgba(10,6,7,.35) 30%, rgba(10,6,7,0) 46%), linear-gradient(0deg, rgba(10,6,7,.82) 0%, rgba(10,6,7,0) 32%); }
+  .ch-head { right: var(--ch-x); max-width: none; }
+  .ch-h { font-size: 30px; } .ch-h em { display: inline; }
+  .ch-p { font-size: 16px; margin-top: 10px; }
+  .ch-show { gap: 8px 14px; margin-top: 14px; font-size: 10px; letter-spacing: .16em; }
+  .ch-at { max-width: none; right: var(--ch-x); }
+  .ch-fh { font-size: 30px; }
+  .ch-fs { font-size: 16px; }
+  .ch-dial { transform: translateX(50%) scale(.82); transform-origin: 50% 100%; bottom: calc(var(--ch-bar, 0px) + 8px); }
+  .ch-ribbon { left: 50%; right: auto; max-width: calc(100vw - 32px); transform: translate(-50%, 20px); bottom: calc(var(--ch-bar, 0px) + 170px); padding-left: 16px; gap: 10px; }
+  .ch-ribbon.is-on { transform: translate(-50%, 0); }
+  .ch-ribbon > span { display: none; }
+  .ch-card { white-space: normal; width: max-content; max-width: calc(100vw - 40px); }
+  .ch-flat { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--ch-bar, 0px) + 180px); transform: none; padding: 10px; }
+  .ch-note { display: none; }
+}
+
+/* portrait phones: the contact bar sits over the foot of the screen */
+@media (max-width: 640px) and (orientation: portrait) { .ch { --ch-bar: calc(58px + env(safe-area-inset-bottom, 0px)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-head, .ch-at, .ch-card, .ch-ribbon, .ch-pins, .ch-still, .ch-seal, .ch-dial [data-ch-needle] { transition: none !important; }
+}

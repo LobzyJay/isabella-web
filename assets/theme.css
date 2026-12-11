@@ -1,0 +1,38 @@
+/* ==========================================================================
+   v33.16 — ONE HOUSE STYLE. Loaded last.
+   Type: the Isabella faces only — Marcellus (display and figures), MC (the gilt
+   accent word), Poppins (text). Cinzel Decorative is kept for the ISABELLA
+   wordmark alone, as on the logo.
+   ========================================================================== */
+:root {
+  --serif: var(--f-main);
+  --sans: var(--f-text);
+  --accent-face: var(--f-alt);
+  /* the palette, end to end */
+  --isa-wine: #1a0e0e; --isa-wine-2: #140a0b; --isa-ink: #100f0d; --isa-cream: #ede3d0; --isa-crimson: #5c1a1a;
+  --isa-gold: #c98a2b; --isa-gold-hi: #f4b03e; --isa-emerald: #0b3a2d; --isa-emerald-lt: #1f6b52; --isa-emerald-glow: rgba(74,160,122,.18);
+}
+.rl, .rl-seal, .vw, .hx { --rl-serif: var(--f-main); --rl-sans: var(--f-text); --vw-serif: var(--f-main); --vw-sans: var(--f-text);
+  --hx-serif: var(--f-main); --hx-sans: var(--f-text); }
+body { font-family: var(--sans); }
+/* the gilt word in every headline is MC, upright, gold */
+.sec-title em, .lo-house-t em, .hs-head .sec-title em { font-family: var(--accent-face); font-style: normal; color: var(--isa-gold-hi); }
+.lo-house-t em { font-size: 1.04em; }
+/* figures and prices read in Marcellus with lining numerals everywhere */
+.fp-figs dd, .fp-list .p, .fp-list .t, .fp-list .n, .fp-step b, .case-study h3, .case-study b { font-family: var(--f-main); font-variant-numeric: lining-nums; }
+.hc-n { font-family: var(--f-main); }
+
+/* ---------- colour flow: every chapter hands its ground to the next ---------- */
+/* a hairline of gold and a breath of emerald light where two chapters meet */
+#collection, #location, #house, #ceo, #ground, #plate, #faq { position: relative; }
+#location::before, #ceo::before, #ground::before, #faq::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 5; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(201,138,43,.45) 30%, rgba(244,176,62,.7) 50%, rgba(201,138,43,.45) 70%, transparent); }
+/* the ground of each chapter melts into the next (no hard bands) */
+#house.hs { background: radial-gradient(60% 40% at 50% 0%, rgba(31,107,82,.20), transparent 70%), linear-gradient(180deg, #191714 0%, #141410 45%, #1a0e0e 100%) !important; }
+#plate.rs { border-top: 0; background: radial-gradient(45% 35% at 92% 6%, rgba(31,107,82,.16), transparent 70%), radial-gradient(50% 40% at 20% 60%, rgba(201,138,43,.06), transparent 70%),
+  linear-gradient(180deg, #1a0e0e 0%, #140a0b 16%, #140a0b 84%, #1a0e0e 100%); }
+#faq.fq { border-top: 0; }
+#ground.gr { background: linear-gradient(180deg, #1a0e0e, #1a0e0e); }
+/* emerald light: the hairlines and quiet labels in the dark chapters take a lighter, living emerald */
+.rs-cap, .fq-desk-k, .lo-pl { color: #9fd2b8; }
+.rs .fp-tools { box-shadow: 0 0 0 1px rgba(31,107,82,.35), 0 10px 30px rgba(0,0,0,.35); }

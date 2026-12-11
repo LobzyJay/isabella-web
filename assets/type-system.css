@@ -1,0 +1,121 @@
+/* ==========================================================================
+   ISABELLA TYPE SYSTEM (v42, 10 Dec) — the brand's own three faces, as the brochure sets them.
+   Decided with the creative director (WhatsApp, 10 Dec): "Brochure has already approved Marcellus as the
+   main font. No need to complicate the brand." The GMD likes the Old English accent and not the serif that
+   replaced the house type (Cinzel / Cormorant Garamond), so those are retired everywhere.
+
+   MAIN       Marcellus         Headings, names, figures and prices. Sentence case, never forced to capitals.
+   TEXT       Poppins 300/400   Every sentence: leads, body copy, answers, form fields.
+   LABEL      Poppins 500       Kickers, tags, buttons: small, tracked capitals, always on a line of their own.
+   ALTERNATE  MC (blackletter)  The gilded accent: one word or phrase per heading, in gold.
+
+   THE CASE RULE: a line is either all capitals (a label or a button) or sentence case (a heading, a sentence),
+   never both. Headings carry no text-transform; capitals only come from the label style.
+
+   Every stylesheet names the type only through these tokens:
+     var(--f-main)  var(--f-text)  var(--f-alt)  var(--f-label)
+   The ISABELLA wordmark and the opening seal keep their own artwork and type.
+   ========================================================================== */
+
+/* the faces: the brand's own files, served with the site */
+@font-face { font-family: "Isabella Main"; font-style: normal; font-weight: 400; font-display: swap; src: url("amenities/fonts/marcellus.woff") format("woff"); }
+@font-face { font-family: "Isabella Text"; font-style: normal; font-weight: 300; font-display: swap; src: url("amenities/fonts/poppins-300.woff") format("woff"); }
+@font-face { font-family: "Isabella Text"; font-style: normal; font-weight: 400; font-display: swap; src: url("amenities/fonts/poppins-400.woff") format("woff"); }
+@font-face { font-family: "Isabella Text"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("amenities/fonts/poppins-500.woff") format("woff"); }
+@font-face { font-family: "Isabella Label"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("amenities/fonts/poppins-500.woff") format("woff"); }
+@font-face { font-family: "Isabella Accent"; font-display: swap; src: url("amenities/fonts/mc.woff") format("woff"); }
+
+:root {
+  --f-main:  "Isabella Main", "Marcellus", Georgia, serif;
+  --f-text:  "Isabella Text", "Poppins", system-ui, sans-serif;
+  --f-alt:   "Isabella Accent", "MC", "Marcellus", serif;
+  --f-label: "Isabella Label", "Poppins", system-ui, sans-serif;
+  /* the older display tokens point at the main face too, so nothing falls back to the retired faces */
+  --display: var(--f-main); --serif: var(--f-main); --sans: var(--f-text);
+
+  /* the scale: fluid between 360px and 1440px */
+  --t-display: clamp(40px, 2.6rem + 3.4vw, 92px);
+  --t-h1:      clamp(32px, 1.7rem + 2.6vw, 68px);
+  --t-h2:      clamp(28px, 1.45rem + 1.9vw, 54px);
+  --t-h3:      clamp(22px, 1.15rem + 1vw, 34px);
+  --t-h4:      clamp(18px, 1rem + .45vw, 23px);
+  --t-lead:    clamp(18px, 1.02rem + .38vw, 22px);
+  --t-body:    clamp(16px, .96rem + .14vw, 18px);
+  --t-small:   clamp(14px, .86rem + .08vw, 15px);
+  --t-label:   clamp(10.5px, .62rem + .1vw, 12px);
+  --t-micro:   10px;
+  --lh-tight: 1.04; --lh-head: 1.12; --lh-text: 1.6; --lh-label: 1.3;
+  --tr-label: .2em; --tr-head: .02em; --tr-main: .01em;
+}
+
+/* ---------- base ---------- */
+html { font-family: var(--f-text); font-weight: 300; font-kerning: normal; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--f-text); }
+h1, h2, h3, h4 { font-weight: 400; }
+em, i, cite { font-synthesis: none; }
+
+/* ---------- the scale, applied to every scene's own classes ---------- */
+/* section titles */
+/* every title is set in the main face; the scenes that are pinned to the screen keep their own tuned
+   sizes (they are fitted to the viewport), the open sections take the scale */
+.su-h, .cl-title, .rs-h, .hs-pt, .lo-house-t, .bd-h2, .hg-h, .am-h, .gr-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 {
+  font-family: var(--f-main); letter-spacing: var(--tr-head); }
+.rs-h, .gr-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 { font-size: var(--t-h2); line-height: var(--lh-head); }
+.hs-pt { font-size: var(--t-h3); }
+/* the accent inside any title: blackletter, a touch larger, no tracking */
+.su-h em, .cl-title em, .rs-h em, .hs-pt em, .lo-title em, .lo-house-t em, .bd-h2 em, .hg-h em, .am-h em, .gr-h em, .ceo-t em, .ft-h em, .fp-h em,
+body.sub h1 em, body.sub h2 em, body.sub h3 em { font-family: var(--f-alt); letter-spacing: 0; font-size: 1.08em; }
+/* leads and body copy */
+.su-sub, .cl-sub, .lo-p, .lo-house-p, .rt-sub, .bd-p, .rs-lead, .am-p, .gr-p, .su-line, .cl-say, .fq-a, .fq-inline p, .hv-sm,
+body.sub .lead { font-family: var(--f-text); font-weight: 300; line-height: var(--lh-text); }
+.rt-sub, .rs-lead, body.sub .lead { font-size: var(--t-lead); }
+/* the quotations read in the main face, upright (Poppins has no true italic, and a slanted one is never used) */
+.cl-quote, .ceo-q, .now-quote, blockquote, body.sub .story-quote, body.sub .ceo-quote { font-family: var(--f-main); font-style: normal; }
+/* kickers and tags */
+.su-k, .cl-k, .hs-k, .lo-k, .rs-k, .am-k, .gr-k, .hx-eyebrow, .fq-desk-k, .su-kind, .su-p-tag, body.sub .mini, body.sub .tag {
+  font-family: var(--f-label); font-weight: 500; letter-spacing: var(--tr-label); text-transform: uppercase; }
+/* buttons */
+.rl-btn-label, .btn, .nx-cta, .su-next, .mobile-contact-bar a, #mmenu.mm .mm-cta .rl-btn-label { font-family: var(--f-label); font-weight: 500; text-transform: uppercase; }
+/* figures and prices: the main capitals, lining and even */
+.su-fig-a b, .su-fig-b b, .fq-v, .rt-card b, .cl-price, .pk-o-p, .su-fl-t small, .hv-n, .bd-stat b, body.sub .num, body.sub .price {
+  font-family: var(--f-main); font-variant-numeric: lining-nums tabular-nums; }
+/* form fields */
+input, select, textarea, button { font-family: var(--f-text); }
+
+/* ---------- the inner pages take the same system ---------- */
+body.sub { --serif: var(--f-main); --sans: var(--f-text); --accent: var(--f-alt); font-family: var(--f-text); font-weight: 300; }
+body.sub h1, body.sub h2, body.sub h3, body.sub h4, body.sub .serif, body.sub nav .brand span, body.sub #mmenu a { font-family: var(--f-main); letter-spacing: var(--tr-head); }
+body.sub h1 { font-size: var(--t-h1); line-height: var(--lh-tight); }
+body.sub h3 { font-size: var(--t-h3); }
+body.sub p, body.sub li, body.sub dd { font-family: var(--f-text); }
+body.sub .mini, body.sub .tag, body.sub .soon, body.sub .jt-k, body.sub .jc-no, body.sub .chip, body.sub nav a, body.sub .btn { font-family: var(--f-label); font-weight: 500; }
+
+/* ---------- v42: the case rule and the retired faces ---------- */
+/* headings are never forced to capitals; the gilded word is always the blackletter */
+h1, h2, h3, .su-h, .cl-title, .rs-h, .hs-pt, .lo-title, .lo-house-t, .bd-h1, .bd-h2, .hg-h, .am-h, .gr-h, .ceo-t, .ft-h, .fp-h, .lt-to, .fq2-h { text-transform: none; font-variant: normal; }
+.bd-acc { font-family: var(--f-alt) !important; letter-spacing: 0 !important; font-size: 1.06em; }
+.fl-big { font-family: var(--f-main); }
+
+/* ---------- the opening seal keeps its own type, exactly as it was (not to be touched) ---------- */
+@font-face { font-family: "Opening Main"; font-style: normal; font-weight: 400 900; font-display: swap; size-adjust: 88%;
+  src: url("https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Opening Label"; font-style: normal; font-weight: 500 900; font-display: swap; size-adjust: 86%;
+  src: url("https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Opening Text"; font-style: normal; font-weight: 500 700; font-display: swap; size-adjust: 118%;
+  src: url("https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Opening Text"; font-style: italic; font-weight: 500 700; font-display: swap; size-adjust: 118%;
+  src: url("https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSqn7B6D.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.op { --f-main: "Opening Main", "Cinzel", "Marcellus", "Trajan Pro", Georgia, serif; --f-text: "Opening Text", "Cormorant Garamond", "Poppins", Georgia, serif;
+  --f-label: "Opening Label", "Cinzel", "Poppins", Georgia, serif; --f-alt: "Isabella Accent", "MC", "Marcellus", serif; --sans: var(--f-text); --serif: var(--f-main); }
+
+/* v42 — one case per line: the label's note is in capitals with the label; the "Also within" list
+   (vertical world) keeps its capitals label on a line of its own */
+.rf-field label small { text-transform: uppercase; font-size: .82em; letter-spacing: inherit; opacity: .7; }
+.vw-also span { display: block; margin: 0 0 4px; }
+
+/* v42 · the case rule reaches the hero: small capitals read as UPPER + lower in one line, so the journey's label and closing line are plain sentence case */
+#journey .jr-label, #journey .jr-cta p, #journey .jr-after h3 { font-variant: normal; }

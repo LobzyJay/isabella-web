@@ -1,0 +1,207 @@
+/* ==========================================================================
+   SCENE 02 (v33) — THE HANDOVER: "Ready to rewrite history again?"
+   The product designer's scene. On screens wider than tall it is laid out on the
+   designer's own 1440 × 900 canvas (their measurements, to the pixel) and scaled
+   to fit under the header by assets/handover.js. Phones get their own layout:
+   the seal and the hands pinned, the six tiles following.
+   Type: the designer's Marcellus · MC · Poppins (faces declared in amenities.css).
+   ========================================================================== */
+.hv { --hv-wine: #1a0e0e; --hv-gold: #c98a2b; --hv-gold-hi: #f4b03e; --hv-cream: #fffdf8;
+  position: relative; height: 300vh; background: var(--hv-wine); color: var(--hv-cream); font-family: var(--f-text); }
+.hv *, .hv *::before, .hv *::after { box-sizing: border-box; }
+.hv-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: var(--hv-wine); }
+
+/* the designer's canvas */
+.hv-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
+.hv-comp { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.hv-cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.hv-world { position: absolute; left: -1022.1px; top: -492.3px; width: 1440px; height: 900px; }
+.hv-photo { position: absolute; left: 540px; top: -90px; width: 940px; max-width: none; height: auto; opacity: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 66%, transparent 80%), linear-gradient(90deg, #000 90%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 66%, transparent 80%), linear-gradient(90deg, #000 90%, transparent 100%); mask-composite: intersect; }
+.hv-cs { position: absolute; left: 964px; top: 428px; width: 104px; height: 104px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, rgba(20,6,6,.55), rgba(20,6,6,0) 68%); transform: translate(3px, 5px); }
+.hv-seal { position: absolute; left: 971px; top: 441.2px; width: 102.1px; height: 102.1px; max-width: none; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)); will-change: transform; }
+/* the impact: one gold ring as the seal lands */
+.hv-ring { position: absolute; left: 1022.1px; top: 492.3px; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 1px solid rgba(255,226,160,.95);
+  box-shadow: 0 0 18px rgba(244,176,62,.55), inset 0 0 12px rgba(244,176,62,.35); opacity: 0; pointer-events: none; }
+.hv-text { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, #1a0e0e 36%, rgba(26,14,14,0) 56%); pointer-events: none; }
+.hv-hint { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; }
+
+/* the six tiles */
+.hv-bento { position: absolute; left: 112px; top: 118px; width: 600px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hv-tile { position: relative; padding: 20px 22px; border: 1px solid rgba(201,138,43,.32); background: rgba(36,20,20,.72); border-radius: 6px; opacity: 0; overflow: hidden;
+  transition: border-color .5s, background .5s, box-shadow .5s; }
+.hv-tile::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 0% 0%, rgba(244,176,62,.09), rgba(244,176,62,0) 50%); }
+.hv-tile:hover { border-color: rgba(244,176,62,.62); background: rgba(44,22,22,.8); box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.hv-t1, .hv-t6 { grid-column: span 2; }
+.hv-h { margin: 12px 0 0; font: 400 38px/1.06 var(--f-main); color: var(--hv-cream); }
+.hv-big { margin-top: 14px; font: 400 54px/1 var(--f-main); color: var(--hv-gold-hi); letter-spacing: -.01em; font-variant-numeric: lining-nums; }
+.hv-big sup { font-size: .5em; vertical-align: top; position: relative; top: .05em; }
+.hv-sm { margin: 8px 0 0; font: 300 13px/1.5 var(--f-text); color: #d8cbb4; }
+.hv-t4 .hv-rule { position: absolute; left: 22px; right: 22px; top: 52px; height: 1px; background: linear-gradient(90deg, rgba(201,138,43,.6), rgba(201,138,43,0)); transform-origin: 0 50%; }
+.hv-t4 .hv-dia { position: absolute; left: 19px; top: 49px; width: 7px; height: 7px; background: var(--hv-gold); transform: rotate(45deg); }
+.hv-roi { margin: 8px 0 0; font: 400 15px/1.3 var(--f-main); color: var(--hv-cream); }
+.hv-fine { margin: 8px 0 0; font: 300 10px/1.5 var(--f-text); color: #a8987e; }
+.hv-am { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.hv-am li { display: flex; align-items: center; gap: 10px; }
+.hv-am i { flex: none; width: 36px; height: 36px; border-radius: 10px; background: rgba(201,138,43,.14); display: flex; align-items: center; justify-content: center; transition: background .4s, transform .5s cubic-bezier(.16,1,.3,1); }
+.hv-am i img { width: 18px; height: 18px; object-fit: contain; }
+.hv-am li:hover i { background: rgba(244,176,62,.28); transform: rotate(-6deg) scale(1.06); }
+.hv-am b { display: block; font: 400 15px/1.15 var(--f-main); color: var(--hv-cream); }
+.hv-am em { display: block; font: 400 9px/1.4 var(--f-label); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: #bfae92; }
+/* "See every amenity": a gilt underline that runs, an arrow that leans in */
+.hv-more { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding-bottom: 6px; min-height: 20px;
+  font: 400 10px/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: var(--hv-gold); }
+.hv-more::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, var(--hv-gold-hi), var(--hv-gold) 60%, rgba(201,138,43,.2)); transform-origin: 100% 50%; transition: transform .6s cubic-bezier(.7,0,.2,1); }
+.hv-more::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #fff3d4; transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s .15s cubic-bezier(.7,0,.2,1); box-shadow: 0 0 8px rgba(244,176,62,.8); }
+.hv-more svg { width: 18px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.hv-more:hover { color: var(--hv-gold-hi); }
+.hv-more:hover::after { transform: scaleX(0); }
+.hv-more:hover::before { transform: scaleX(1); }
+.hv-more:hover svg { transform: translateX(5px); }
+.hv-more:focus-visible { outline: 1px solid var(--hv-gold-hi); outline-offset: 4px; }
+.hv-t6 { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.hv-price { margin: 6px 0 0; font: 400 34px/1.1 var(--f-main); color: var(--hv-cream); }
+/* the jewel button (release.css: gilt rim, glint, ink flood, orb arrow) */
+.hv-cta { flex: none; }
+
+/* ---------- phones and narrow tablets: the seal and the hands pinned, the tiles following ---------- */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .hv { height: auto; }
+  .hv-pin { position: relative; height: 260vh; }
+  .hv-sticky { height: 100svh; }
+  .hv-stage { width: 100%; height: 100%; }
+  .hv-world { left: calc(var(--sx) * -1); top: calc(var(--sy) * -1); width: 100vw; height: 100svh; }   /* the camera turns about the seal */
+  .hv-photo { left: var(--pl); top: var(--pt); width: var(--pw); -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 70%, transparent 86%); mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 70%, transparent 86%); }
+  .hv-cs { left: calc(var(--sx) - var(--sw) * .51); top: calc(var(--sy) - var(--sw) * .63); width: var(--sw); height: var(--sw); }
+  .hv-seal { left: calc(var(--sx) - var(--sw) / 2); top: calc(var(--sy) - var(--sw) / 2); width: var(--sw); height: var(--sw); }
+  .hv-ring { left: var(--sx); top: var(--sy); width: calc(var(--sw) * 1.08); height: calc(var(--sw) * 1.08); margin: calc(var(--sw) * -.54) 0 0 calc(var(--sw) * -.54); }
+  .hv-text { display: none; }
+  .hv-hint { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .hv-bento { position: relative; left: auto; top: auto; width: auto; margin: 0; padding: 8px 5vw 72px; gap: 10px; }
+  .hv-tile { padding: 16px 16px; opacity: 1; }
+  .hv-h { font-size: 27px; }
+  .hv-big { font-size: 42px; }
+  .hv-sm { font-size: 12px; }
+  .hv-am { grid-template-columns: 1fr; gap: 10px; }
+  .hv-t6 { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .hv-price { font-size: 28px; }
+}
+@media (max-width: 380px) { .hv-t2, .hv-t3, .hv-t4, .hv-t5 { grid-column: span 2; } }
+
+/* ---------- still: reduced motion or no GSAP — the closing composition ---------- */
+.hv.is-static .hv-photo, .hv.is-static .hv-cs, .hv.is-static .hv-text, .hv.is-static .hv-tile { opacity: 1; }
+.hv.is-static .hv-hint { display: none; }
+.hv.is-static { height: auto; }
+.hv.is-static .hv-sticky { position: relative; height: 100vh; }
+
+/* ---------- the scene breathes: quiet, continuous motion while it is on screen ---------- */
+/* gold that moves through "again?" and the figures */
+.hv-h .am-acc, .hv-big, .hv-roi .am-acc { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #c98a2b 0%, #f4b03e 30%, #fff0c8 45%, #f4b03e 60%, #c98a2b 100%); background-size: 260% 100%; background-position: 100% 0; }
+.hv.is-live .hv-h .am-acc, .hv.is-live .hv-big, .hv.is-live .hv-roi .am-acc { animation: hv-gild 7s ease-in-out infinite; }
+.hv.is-live .hv-t2 .hv-big { animation-delay: 1.2s; } .hv.is-live .hv-t3 .hv-big { animation-delay: 2.4s; } .hv.is-live .hv-t4 .hv-big { animation-delay: 3.6s; }
+@keyframes hv-gild { 0%, 35% { background-position: 100% 0; } 75%, 100% { background-position: 0% 0; } }
+/* a bead of light that runs along the Return rule */
+.hv-bead { position: absolute; top: -1px; left: 0; width: 46px; height: 3px; border-radius: 3px; opacity: 0;
+  background: radial-gradient(closest-side, #fff3d4, rgba(244,176,62,.6) 60%, rgba(244,176,62,0)); box-shadow: 0 0 10px rgba(244,176,62,.8); }
+.hv.is-live .hv-bead { animation: hv-bead 4.6s 1s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes hv-bead { 0% { left: 0; opacity: 0; } 10% { opacity: 1; } 70% { opacity: 1; } 80%, 100% { left: calc(100% - 46px); opacity: 0; } }
+/* a glint that crosses each tile in turn */
+.hv-tile::after { content: ""; position: absolute; top: -30%; bottom: -30%; left: -50%; width: 30%; pointer-events: none; transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(255,233,184,0), rgba(255,233,184,.07) 45%, rgba(255,246,222,.13) 50%, rgba(255,233,184,.07) 55%, rgba(255,233,184,0)); }
+.hv.is-live .hv-tile::after { animation: hv-glint 12s ease-in-out infinite; }
+.hv.is-live .hv-t2::after { animation-delay: 1.4s; } .hv.is-live .hv-t3::after { animation-delay: 2.8s; } .hv.is-live .hv-t4::after { animation-delay: 4.2s; }
+.hv.is-live .hv-t5::after { animation-delay: 5.6s; } .hv.is-live .hv-t6::after { animation-delay: 7s; }
+@keyframes hv-glint { 0%, 78% { left: -50%; } 100% { left: 130%; } }
+/* the Within icons float, out of step */
+.hv.is-live .hv-am i img { animation: hv-float 4.8s ease-in-out infinite; }
+.hv.is-live .hv-am li:nth-child(2) i img { animation-delay: -1.2s; } .hv.is-live .hv-am li:nth-child(3) i img { animation-delay: -2.4s; } .hv.is-live .hv-am li:nth-child(4) i img { animation-delay: -3.6s; }
+@keyframes hv-float { 50% { transform: translateY(-2.5px) rotate(-3deg); } }
+/* the seal breathes light; the hands hold the card out, almost still */
+.hv.is-live .hv-seal { animation: hv-glow 5.2s ease-in-out infinite; }
+@keyframes hv-glow { 50% { filter: drop-shadow(0 10px 14px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(244,176,62,.45)); } }
+.hv.is-live .hv-world { animation: hv-breathe 7s ease-in-out infinite; }
+@keyframes hv-breathe { 50% { transform: translate(0, -5px); } }
+.hv-bloom { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,226,160,.55), rgba(244,176,62,.22) 35%, rgba(26,14,14,0) 70%); }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .hv { height: auto; } .hv-bloom { display: none; } }
+.hv.is-diving .hv-world, .hv.is-diving .hv-seal { animation: none; }
+
+/* ---------- v34 (GMD, 2 Dec): one quiet panel instead of six boxes; the amenity tile removed ----------
+   The figures sit on a single sheet of smoked glass, divided by hairlines, so the photograph still reads behind it. */
+.hv-bento { grid-template-columns: repeat(3, 1fr); gap: 0; padding: 6px 0; border-radius: 4px;
+  background: linear-gradient(160deg, rgba(20,10,10,.58), rgba(20,10,10,.38) 60%, rgba(20,10,10,.5));
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  border: 1px solid rgba(201,138,43,.22); box-shadow: 0 30px 70px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,236,200,.06); }
+.hv-tile { background: transparent; border: 0; border-radius: 0; padding: 22px 26px; }
+.hv-tile:hover { background: rgba(244,176,62,.04); box-shadow: none; }
+.hv-tile::before { background: none; }
+.hv-t1, .hv-t6 { grid-column: 1 / -1; }
+.hv-t2, .hv-t3, .hv-t4 { border-top: 1px solid rgba(201,138,43,.18); }
+.hv-t3, .hv-t4 { border-left: 1px solid rgba(201,138,43,.18); }
+.hv-t6 { border-top: 1px solid rgba(201,138,43,.18); }
+.hv-t2 .hv-big, .hv-t3 .hv-big, .hv-t4 .hv-big { font-size: 46px; }
+.hv-t4 .hv-rule { left: 26px; right: 26px; } .hv-t4 .hv-dia { left: 23px; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .hv-bento { grid-template-columns: 1fr 1fr; margin: 0 5vw 72px; padding: 0; }
+  .hv-tile { padding: 18px 18px; }
+  .hv-t4 { grid-column: 1 / -1; border-left: 0; }
+  .hv-t2 .hv-big, .hv-t3 .hv-big, .hv-t4 .hv-big { font-size: 40px; }
+}
+@media (max-width: 380px) { .hv-t2, .hv-t3, .hv-t4 { grid-column: 1 / -1; border-left: 0; } }
+
+/* v34: the panel waits for its figures (set by the timeline); the bloom of the old dive never shows */
+.hv-bloom { display: none !important; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .hv-bento { opacity: 1 !important; transform: none !important; } }
+
+/* ---------- v37.10 (7 Dec): no boxes. The words are set on the scene itself ----------
+   The panel, its glass, borders and sheen are gone: the type sits straight on the wine ground in the site's
+   Marcellus / Poppins, held together by gold hairlines that fade out at their ends (never a frame). A deeper
+   wine wash under the left third keeps every line legible where the photograph runs behind. */
+.hv-text { background: linear-gradient(90deg, #1a0e0e 40%, rgba(26,14,14,.86) 50%, rgba(26,14,14,0) 66%); }
+.hv-bento { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  left: 112px; top: 132px; width: 600px; padding: 0 !important; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.hv-tile, .hv-tile:hover { background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; overflow: visible; }
+.hv-tile::before, .hv-tile::after { display: none !important; }
+.hv-bento .am-k { color: var(--hv-gold); letter-spacing: .2em; }
+.hv-bento p, .hv-bento .hv-h, .hv-bento .hv-price { text-shadow: 0 1px 18px rgba(18,8,8,.65); }
+/* the title */
+.hv-t1 { padding: 0 0 38px !important; }
+.hv-t1 .hv-h { margin-top: 18px; font-size: 54px; line-height: 1.04; letter-spacing: -.005em; max-width: 9.5em; }
+/* the three figures: one line of gold above them, hairlines between them that fade at both ends */
+.hv-t2, .hv-t3, .hv-t4 { padding: 26px 26px 6px 0 !important; position: relative; }
+.hv-t3, .hv-t4 { padding-left: 26px !important; }
+.hv-t2::before, .hv-t3::before, .hv-t4::before { display: none; }
+.hv-t3, .hv-t4 { background: linear-gradient(180deg, rgba(201,138,43,0), rgba(201,138,43,.38) 30%, rgba(201,138,43,.38) 70%, rgba(201,138,43,0)) 0 0 / 1px 100% no-repeat !important; }
+.hv-t2 { background: linear-gradient(90deg, rgba(201,138,43,.55), rgba(201,138,43,.2)) 0 0 / 100% 1px no-repeat !important; }
+.hv-t3 { background: linear-gradient(180deg, rgba(201,138,43,0), rgba(201,138,43,.38) 30%, rgba(201,138,43,.38) 70%, rgba(201,138,43,0)) 0 0 / 1px 100% no-repeat,
+  linear-gradient(90deg, rgba(201,138,43,.2), rgba(201,138,43,.2)) 0 0 / 100% 1px no-repeat !important; }
+.hv-t4 { background: linear-gradient(180deg, rgba(201,138,43,0), rgba(201,138,43,.38) 30%, rgba(201,138,43,.38) 70%, rgba(201,138,43,0)) 0 0 / 1px 100% no-repeat,
+  linear-gradient(90deg, rgba(201,138,43,.2), rgba(201,138,43,0)) 0 0 / 100% 1px no-repeat !important; }
+.hv-t2 .hv-big, .hv-t3 .hv-big, .hv-t4 .hv-big { font-size: 56px; margin-top: 16px; }
+.hv-sm { font-size: 13px; line-height: 1.55; color: #d9ccb5; max-width: 16em; }
+.hv-t4 .hv-rule { display: none; } .hv-t4 .hv-dia { left: -4px; top: -4px; }
+.hv-roi { font-size: 15px; } .hv-fine { color: #9c8b72; }
+/* the entry line: price and the gold button under one hairline that fades out */
+.hv-t6 { padding: 30px 0 0 !important; margin-top: 30px; background: linear-gradient(90deg, rgba(201,138,43,.5), rgba(201,138,43,0) 85%) 0 0 / 100% 1px no-repeat !important; }
+.hv-price { font-size: 36px; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .hv-bento { left: auto; top: auto; width: auto; margin: 0 6vw 80px !important; grid-template-columns: 1fr 1fr; }
+  .hv-t1 { padding-bottom: 26px !important; }
+  .hv-t1 .hv-h { font-size: 34px; }
+  .hv-t2, .hv-t3 { padding: 20px 14px 18px 0 !important; }
+  .hv-t3 { padding-left: 16px !important; }
+  .hv-t4 { grid-column: 1 / -1; padding: 20px 0 6px !important;
+    background: linear-gradient(90deg, rgba(201,138,43,.38), rgba(201,138,43,0) 90%) 0 0 / 100% 1px no-repeat !important; }
+  .hv-t2 .hv-big, .hv-t3 .hv-big, .hv-t4 .hv-big { font-size: 44px; }
+  .hv-sm { font-size: 12.5px; }
+  .hv-t6 { margin-top: 22px; padding-top: 22px !important; }
+  .hv-price { font-size: 30px; }
+}
+@media (max-width: 380px) { .hv-t2, .hv-t3 { grid-column: auto; } .hv-t1 .hv-h { font-size: 30px; } }
+
+/* v39 (9 Dec): on phones the last block's bottom margin escaped the section and showed the page's own
+   near-black as an 80px strip before the collection; the section now holds it, so the wine runs to its edge */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .hv { display: flow-root; } }

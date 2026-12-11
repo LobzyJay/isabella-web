@@ -1,0 +1,79 @@
+/* ==========================================================================
+   THE OPENING (v33): the product designer's seal loader, on its exact timing,
+   opening straight onto the v32 hero. 3.3 seconds, from the first paint:
+     0.10–1.90s  the gold ring draws around the seal (cubic-bezier(.4,0,.2,1));
+                 the seal warms from 35% / greyed to full gold (ease-out)
+     0.35–1.35s  Hotel · Residence · Lifestyle, word by word
+     1.80–2.40s  a gleam of light crosses the wax
+     2.10–3.00s  the seal flies up into the header wordmark and shrinks to .24 (cubic-bezier(.7,0,.2,1))
+     2.10–2.60s  the words leave
+     2.30–3.10s  the wine-dark ground fades; the hero is underneath, writing itself in
+     3.30s       gone
+   Pure CSS from the first paint; assets/opening.js only aims the seal at the wordmark,
+   hands over to the hero at 2.3s and tidies up at 3.3s.
+   ========================================================================== */
+.op { position: fixed; inset: 0; z-index: 1000; pointer-events: none; display: none;
+  animation: op-out .8s 3.5s cubic-bezier(.6,0,.2,1) both; }
+html.op-play .op { display: block; }
+.op-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, #2a0f12, #1a0e0e 75%);
+  animation: op-fade .8s 3.3s ease both; }
+
+.op-seal { position: absolute; left: 50%; top: 50%; width: 180px; height: 180px; margin: -90px 0 0 -90px;
+  animation: op-move .9s 3.1s cubic-bezier(.7,0,.2,1) both; }
+.op-ring { position: absolute; inset: 0; width: 180px; height: 180px; transform: rotate(-90deg); }
+.op-ring circle { fill: none; }
+.op-ring .t { stroke: rgba(201,138,43,.18); stroke-width: 1; }
+.op-ring .f { stroke: #c98a2b; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: op-ring 1.8s .1s cubic-bezier(.4,0,.2,1) both; }
+.op-wax { position: absolute; inset: 22px; width: 136px; height: 136px; object-fit: contain; opacity: .35; filter: grayscale(.6);
+  animation: op-seal 1.8s .1s ease-out both; }
+.op-gleam { position: absolute; inset: 22px; border-radius: 50%; opacity: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,226,168,.55) 50%, transparent 65%); background-size: 300% 100%; background-position: 100% 0;
+  animation: op-gleam .6s 2.0s ease both; }
+
+.op-words { position: absolute; left: 0; right: 0; top: calc(50% + 122px); display: flex; justify-content: center; align-items: center; gap: 18px;
+  font: 400 11px/1 var(--sans, "Jost", system-ui, sans-serif); letter-spacing: .32em; text-transform: uppercase; color: #c98a2b; padding-left: .32em;
+  animation: op-fade .5s 3.1s ease both; }
+.op-words span { opacity: 0; transform: translateY(6px); animation: op-word .7s cubic-bezier(.23,1,.32,1) both; }
+.op-words i { width: 4px; height: 4px; background: #c98a2b; transform: rotate(45deg); opacity: 0; animation: op-dot .5s ease both; }
+.op-words > :nth-child(1) { animation-delay: .35s; } .op-words > :nth-child(2) { animation-delay: .7s; } .op-words > :nth-child(3) { animation-delay: .85s; }
+.op-words > :nth-child(4) { animation-delay: 1.2s; } .op-words > :nth-child(5) { animation-delay: 1.35s; }
+
+@keyframes op-ring { to { stroke-dashoffset: 0; } }
+@keyframes op-seal { to { opacity: 1; filter: none; } }
+@keyframes op-gleam { 0% { opacity: 1; background-position: 100% 0; } 100% { opacity: 0; background-position: 0 0; } }
+/* --op-x / --op-y: from the seal's centre to the wordmark's (set by opening.js; the default is the top centre, where the wordmark sits) */
+@keyframes op-move { to { transform: translate(var(--op-x, 0px), var(--op-y, calc(-50vh + 42px))) scale(.24); opacity: 0; } }
+@keyframes op-fade { to { opacity: 0; } }
+@keyframes op-word { to { opacity: 1; transform: none; } }
+@keyframes op-dot { to { opacity: .7; } }
+@keyframes op-out { to { visibility: hidden; } }
+
+/* while it plays the page waits: no scrolling, and the bar appears as the seal arrives in it */
+html.op-on, html.op-on body { overflow: hidden; }
+html.op-on .hx-boot { display: none !important; }
+html.op-on #nav, html.op-on #waFab, html.op-on .mobile-contact-bar, html.op-on #scrollbar-progress { opacity: 0; pointer-events: none; }
+#nav, #waFab, .mobile-contact-bar, #scrollbar-progress { transition: opacity .9s cubic-bezier(.16,1,.3,1); }
+
+@media (max-width: 600px) {
+  .op-seal { transform-origin: 50% 50%; }
+  .op-words { gap: 12px; font-size: 9.5px; letter-spacing: .28em; }
+}
+@media (prefers-reduced-motion: reduce) { .op { display: none !important; } }
+
+/* v33: held on the first frame until the page is loaded and visible (the head script adds .op-go) */
+html.op-play:not(.op-go) .op, html.op-play:not(.op-go) .op * { animation-play-state: paused !important; }
+.op-probe { position: absolute; left: 0; top: 0; z-index: 5; width: 10px; height: 10px; background: #1a0e0e; }   /* the visibility probe (index.html) */
+/* v33.19: Sujimoto's line, in the Isabella faces */
+.op-words { gap: 14px !important; }
+.op-words span { font: 400 clamp(17px, 2.1vw, 24px)/1 var(--f-main) !important; letter-spacing: .08em !important; text-transform: none !important; color: #ecd9b0 !important; }
+.op-words span.op-acc { font-family: var(--f-alt) !important; font-size: clamp(20px, 2.5vw, 29px) !important; letter-spacing: .02em !important; color: #f4b03e !important; }
+
+/* v33.25 — under the house line, what the tower holds: Hotel · Residences · Apartments */
+.op-kinds { position: absolute; left: 0; right: 0; top: calc(50% + 122px + clamp(38px, 4.2vw, 50px)); display: flex; justify-content: center; align-items: center; gap: 14px;
+  font: 600 clamp(10px, .9vw, 12px)/1 var(--f-label); letter-spacing: .34em; text-transform: uppercase; color: #c98a2b; padding-left: .34em;
+  animation: op-fade .5s 3.1s ease both; }
+.op-kinds span { opacity: 0; transform: translateY(6px); animation: op-word .7s cubic-bezier(.23,1,.32,1) both; }
+.op-kinds i { width: 3px; height: 3px; background: #c98a2b; transform: rotate(45deg); opacity: 0; animation: op-dot .5s ease both; }
+.op-kinds > :nth-child(1) { animation-delay: 1.45s; } .op-kinds > :nth-child(2) { animation-delay: 1.55s; } .op-kinds > :nth-child(3) { animation-delay: 1.6s; }
+.op-kinds > :nth-child(4) { animation-delay: 1.7s; } .op-kinds > :nth-child(5) { animation-delay: 1.75s; }
+@media (max-width: 560px) { .op-kinds { gap: 9px; letter-spacing: .26em; font-size: 9.5px; } }
