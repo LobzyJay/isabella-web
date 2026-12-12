@@ -24,15 +24,14 @@ body { font-family: var(--sans); }
 
 /* ---------- colour flow: every chapter hands its ground to the next ---------- */
 /* a hairline of gold and a breath of emerald light where two chapters meet */
-#collection, #location, #house, #ceo, #ground, #plate, #faq { position: relative; }
-#location::before, #ceo::before, #ground::before, #faq::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 5; pointer-events: none;
+#collection, #location, #house, #ceo, #plate, #faq { position: relative; }
+#location::before, #ceo::before, #faq::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 5; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(201,138,43,.45) 30%, rgba(244,176,62,.7) 50%, rgba(201,138,43,.45) 70%, transparent); }
 /* the ground of each chapter melts into the next (no hard bands) */
 #house.hs { background: radial-gradient(60% 40% at 50% 0%, rgba(31,107,82,.20), transparent 70%), linear-gradient(180deg, #191714 0%, #141410 45%, #1a0e0e 100%) !important; }
 #plate.rs { border-top: 0; background: radial-gradient(45% 35% at 92% 6%, rgba(31,107,82,.16), transparent 70%), radial-gradient(50% 40% at 20% 60%, rgba(201,138,43,.06), transparent 70%),
   linear-gradient(180deg, #1a0e0e 0%, #140a0b 16%, #140a0b 84%, #1a0e0e 100%); }
 #faq.fq { border-top: 0; }
-#ground.gr { background: linear-gradient(180deg, #1a0e0e, #1a0e0e); }
 /* emerald light: the hairlines and quiet labels in the dark chapters take a lighter, living emerald */
 .rs-cap, .fq-desk-k, .lo-pl { color: #9fd2b8; }
 .rs .fp-tools { box-shadow: 0 0 0 1px rgba(31,107,82,.35), 0 10px 30px rgba(0,0,0,.35); }

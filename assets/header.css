@@ -110,3 +110,20 @@ html.nx-away .nx-tab { transform: none; }
 /* v45 (10 Dec, Adewale): on phones the Isabella wordmark sits in the middle of the bar.
    (fit.css's old "#nav .brand { margin-right: auto }" had been pushing it to the left.) */
 @media (max-width: 860px) { #nav.nx .brand { margin: 0; justify-self: center; align-self: center; } }
+
+/* v66 (12 Dec, Adewale): desktop header stays balanced at every width 861-1920. Three columns (minmax(0,1fr) auto minmax(0,1fr)) keep the
+   wordmark truly centred; the side groups shrink with the screen (gap, tracking, size, jewel padding); under 1100px "House of Sujimoto" steps out of the bar. */
+@media (min-width: 861px) {
+  #nav.nx { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(12px, 2vw, 24px); }
+  #nav.nx .nx-side { gap: clamp(14px, 2.2vw, 32px); }
+  #nav.nx .nx-l { justify-content: flex-start; }
+  #nav.nx .nx-side a:not(.nav-cta) { font-size: clamp(10.5px, .9vw + 1px, 12px); letter-spacing: clamp(.08em, .6vw - .1em, .16em); }
+  #nav.nx .nav-cta.rl-btn { font-size: clamp(10px, .6vw + 4px, 11px); letter-spacing: clamp(.1em, .6vw - .05em, .2em); gap: clamp(8px, 1vw, 14px); padding-left: clamp(14px, 1.6vw, 22px); }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  #nav.nx .brand img { width: clamp(104px, 12vw, 140px); }
+  #nav.nx .nav-cta.rl-btn { --h: 42px; --orb: 32px; }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  #nav.nx .nx-r a[href="#house"] { display: none; }
+}

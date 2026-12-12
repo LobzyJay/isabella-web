@@ -134,6 +134,20 @@
       "</div></div>";
   }
   var FILM = ["name", "price", "place", "income", "engines", "wellness"];
+  // v53 (12 Dec, Adewale): all eighteen film frames are fetched and decoded before the section is reached, so a card change never waits on the network
+  var FILMSRC = []; FILM.forEach(function (f) { [1, 2, 3].forEach(function (n) { FILMSRC.push("assets/why-film/" + f + "-" + n + ".webp"); }); });
+  var KEEP = [], preloaded = false;
+  function preloadFilm() {
+    if (preloaded) return; preloaded = true;
+    FILMSRC.forEach(function (src) { var im = new Image(); im.decoding = "async"; im.src = src; KEEP.push(im); if (im.decode) im.decode().catch(function () {}); });
+  }
+  if ("IntersectionObserver" in window) { var pio = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { preloadFilm(); pio.disconnect(); } }, { rootMargin: "2500px 0px" }); pio.observe(sec); }
+  else preloadFilm();
+  window.addEventListener("load", function () { setTimeout(preloadFilm, 1200); });
+  function decoded(root) {   // resolves when every picture in the card is decoded (or after a short wait)
+    var ps = $$(".cl-vis img, .cl-ph img", root).map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); });
+    return Promise.race([Promise.all(ps), new Promise(function (r) { setTimeout(r, 700); })]);
+  }
   function whyHTML(j) {
     var r = WHY[j], vis = "";
     // v48: each reason plays as a short film: three frames that take turns by themselves, each pushing in slowly,
@@ -197,18 +211,51 @@
     if (HOT(h) && prev >= 6 && prev <= 11) return;
     if (HOT(h)) h = 6;
     var html = h <= 6 ? whyHTML(h - 1) : nowHTML();
-    // only the card on show leaves gracefully; anything older (a fast scroll passes several hours) goes at once
+    // v62 (12 Dec, Adewale): card morph. One continuous card: the outgoing words lift away, the picture's frame grows or shrinks
+    // from its old height to its new one (the words beneath ride along), the new picture dissolves in with a slow settle, then the new words rise in.
+    function killCard(c) { if (!gsap) return; c.__dead = true; gsap.killTweensOf(c); gsap.killTweensOf($$("*", c)); }
+    // a card still mid-arrival is brought to rest (never left half-faded) before it is measured and handed on
+    function settle(c) { if (!gsap) return; c.__dead = true; killCard(c);
+      gsap.set($$(".cl-vis, .cl-ph, .cl-body, .cl-body > *, .cl-facts li, .cl-holds li, .cl-chipring span, .cl-pick button, .cl-bar i, .cl-film, .cl-vw, .cl-kb", c), { clearProps: "opacity,transform,clipPath,height,flexGrow,flexShrink,flexBasis,minHeight" }); }
     var olds = $$(".cl-c", card), old = olds.pop() || null;
-    olds.forEach(function (o) { if (gsap) gsap.killTweensOf(o); o.remove(); });
+    olds.forEach(function (o) { killCard(o); o.remove(); });
+    if (old) settle(old);
+    var oVis = old ? old.querySelector(".cl-vis, .cl-ph") : null;
+    var ho = oVis ? oVis.offsetHeight : 0;   // measured live: if the last morph is still running, this one starts from where it stands
     var tmp = document.createElement("div"); tmp.innerHTML = html; var nu = tmp.firstChild;
     card.appendChild(nu); flood(nu);
-    if (!gsap || instant) { if (old) old.remove(); return; }
-    if (old) gsap.killTweensOf(old);
-    if (old) gsap.to(old, { yPercent: -8 * dir, opacity: 0, duration: .5 * K, ease: "power2.in", onComplete: function () { old.remove(); } });
-    gsap.fromTo(nu, { clipPath: dir > 0 ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)", yPercent: 6 * dir }, { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: .9 * K, delay: .12 * K, ease: "expo.out" });
-    gsap.fromTo($$(".cl-body > *", nu), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .7 * K, stagger: .05 * K, delay: .3 * K, ease: "power3.out" });
-    var bars = $$(".cl-bar i", nu); if (bars.length) gsap.fromTo(bars, { scaleX: 0 }, { scaleX: 1, duration: 1.2 * K, stagger: .2 * K, delay: .5 * K, ease: "power3.out" });
-    gsap.fromTo($$(".cl-facts li, .cl-holds li, .cl-chipring span, .cl-pick button", nu), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .6 * K, stagger: .05 * K, delay: .55 * K, ease: "power3.out" });
+    var nVis = nu.querySelector(".cl-vis, .cl-ph"), nBody = nu.querySelector(".cl-body");
+    if (!gsap || instant) { if (old) { killCard(old); old.remove(); } return; }
+    var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (REDUCE || !old || !oVis || !nVis) {   // a simple, clean crossfade
+      gsap.set(nu, { opacity: 0 }); gsap.to(nu, { opacity: 1, duration: .35, ease: "sine.inOut" });
+      if (old) { gsap.to(old, { opacity: 0, duration: .35, ease: "sine.inOut", onComplete: function () { old.remove(); } }); }
+      countUp(nu); return;
+    }
+    var hn = nVis.offsetHeight, MORPH = .95, T0 = .28, EASE = "power3.inOut";
+    // the outgoing words fade and lift away
+    gsap.to($$(".cl-body", old), { yPercent: -5 * dir, opacity: 0, duration: .35, ease: "power2.in" });
+    // the frame morphs: both pictures keep one shared height so they dissolve in the same box
+    [oVis, nVis].forEach(function (v) { gsap.set(v, { height: ho, flexGrow: 0, flexShrink: 0, flexBasis: "auto", minHeight: 0 }); });
+    gsap.to(oVis, { height: hn, duration: MORPH, delay: T0, ease: EASE, overwrite: "auto" });
+    gsap.to(nVis, { height: hn, duration: MORPH, delay: T0, ease: EASE, overwrite: "auto",
+      onComplete: function () { gsap.set(nVis, { clearProps: "height,flexGrow,flexShrink,flexBasis,minHeight,opacity" }); } });
+    gsap.set(nVis, { opacity: 0 });
+    gsap.set(nBody, { opacity: 1, clipPath: "none", yPercent: 0 });
+    var kids = $$(".cl-body > *", nu); gsap.set(kids, { opacity: 0, y: 14 });
+    var go = function () {
+      if (!nu.parentNode || nu.__dead) return;
+      gsap.to(nVis, { opacity: 1, duration: MORPH * .9, delay: T0, ease: "sine.inOut" });
+      var inner = $$(":scope > .cl-film, :scope > img, :scope > .cl-vw", nVis);
+      if (inner.length) gsap.fromTo(inner, { scale: 1.07 }, { scale: 1, duration: 1.3, delay: T0, ease: "expo.out", clearProps: "scale" });
+      // kicker, headline, body, chips and figures, call to action: one gentle stagger as the frame arrives
+      gsap.to(kids, { opacity: 1, y: 0, duration: .6, stagger: .07, delay: T0 + MORPH * .55, ease: "power3.out", onComplete: function () { gsap.set(kids, { clearProps: "opacity,transform" }); } });
+      gsap.fromTo($$(".cl-facts li, .cl-holds li, .cl-chipring span, .cl-pick button", nu), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .55, stagger: .05, delay: T0 + MORPH * .55 + .25, ease: "power3.out" });
+      var bars = $$(".cl-bar i", nu); if (bars.length) gsap.fromTo(bars, { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: .2, delay: T0 + MORPH * .6, ease: "power3.out" });
+    };
+    // the old card leaves once the new one has fully arrived
+    gsap.delayedCall(T0 + MORPH + .25, function () { if (old.parentNode) old.remove(); });
+    decoded(nu).then(go);
     countUp(nu);
   }
   // the photographs of a residence take turns while it is on show

@@ -1,0 +1,12 @@
+# Files that are not part of the public website (never uploaded as static assets)
+.git
+.gitattributes
+.gstack
+.claude
+.assetsignore
+src
+functions
+wrangler.jsonc
+netlify.toml
+node_modules
+.gitignore

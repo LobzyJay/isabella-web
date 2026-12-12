@@ -63,14 +63,27 @@
   }
   function photoHTML(i) {
     var u = U[i];
+    /* v53 (12 Dec, Adewale) — the room's name is ONE caption per residence (.su-p-cap), not one per photograph: the
+       photographs cross-fade over 1.4 s, so per-photo captions drew on top of each other ("BATHROOM"/"BEDROOM").
+       The label lives on the figure (data-label) and the caption is swapped in sequence: old out, then new in. */
     return '<div class="su-p"><div class="su-pi">' + (u.views || []).map(function (v, k) {
-      return '<figure class="su-v' + (k ? "" : " on") + '"><img src="' + esc(v.src) + '" alt="' + esc(u.name + ", " + v.label) + '" decoding="async"' + (v.pos ? ' style="object-position:' + esc(v.pos) + '"' : "") + "><figcaption>" + esc(v.label) + "</figcaption></figure>";
-    }).join("") + '<span class="su-p-tag">' + esc(u.kind) + '</span><span class="su-p-dots">' + (u.views || []).map(function (s, k) { return "<i" + (k ? "" : ' class="on"') + "></i>"; }).join("") + '</span></div><i class="su-p-shade" aria-hidden="true"></i></div>';
+      return '<figure class="su-v' + (k ? "" : " on") + '" data-label="' + esc(v.label) + '"><img src="' + esc(v.src) + '" alt="' + esc(u.name + ", " + v.label) + '" decoding="async"' + (v.pos ? ' style="object-position:' + esc(v.pos) + '"' : "") + "></figure>";
+    }).join("") + '<span class="su-p-cap" aria-hidden="true">' + esc(((u.views || [])[0] || {}).label || "") + '</span><span class="su-p-tag">' + esc(u.kind) + '</span><span class="su-p-dots">' + (u.views || []).map(function (s, k) { return "<i" + (k ? "" : ' class="on"') + "></i>"; }).join("") + '</span></div><i class="su-p-shade" aria-hidden="true"></i></div>';
   }
   function flood(root) { $$(".rl-btn", root).forEach(function (b) { var o = b.querySelector(".rl-btn-orb"); if (o && o.offsetWidth) b.style.setProperty("--flood", (2.3 * b.offsetWidth / o.offsetWidth).toFixed(2)); }); }
 
-  // warm the photographs so a change of floor never waits on the network
-  U.forEach(function (u) { (u.views || []).forEach(function (v) { var im = new Image(); im.decoding = "async"; im.src = v.src; }); });
+  /* v53 (12 Dec, Adewale) — the photographs are fetched and decoded when the section nears the viewport (not at page
+     load), and kept in PRE, so the first frame of a crossfade is never an undecoded image. */
+  var PRE = {}, warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    U.forEach(function (u) { (u.views || []).forEach(function (v) {
+      var im = new Image(); im.decoding = "async"; im.src = v.src; PRE[v.src] = im;
+      if (im.decode) im.decode().catch(function () {});
+    }); });
+  }
+  if ("IntersectionObserver" in window) { var wio = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { warm(); wio.disconnect(); } }, { rootMargin: "1500px 0px" }); wio.observe(sec); }
+  else warm();
 
   var cur = -1;
   function show(i, instant) {
@@ -83,37 +96,49 @@
     // the gem climbs to the floor
     var f = floors[i]; gem.style.transform = "translate(-50%, " + (f.offsetTop + f.offsetHeight / 2) + "px) rotate(45deg)";
     if (tower.scrollWidth > tower.clientWidth + 4) tower.scrollTo({ left: Math.max(0, f.offsetLeft - 16), behavior: instant ? "auto" : "smooth" });
-    var oldP = $$(".su-p", photo), oldC = $$(".su-c", card);
-    var tp = document.createElement("div"); tp.innerHTML = photoHTML(i); var nP = tp.firstChild;
-    var tc = document.createElement("div"); tc.innerHTML = cardHTML(i); var nC = tc.firstChild;
-    photo.appendChild(nP); card.appendChild(nC); flood(nC);
-    if (!gsap || instant) { oldP.concat(oldC).forEach(function (o) { o.remove(); }); return; }
-    oldP.concat(oldC).forEach(function (o) { gsap.killTweensOf(o); gsap.killTweensOf($$(".su-pi, .su-p-shade", o)); });
-    oldC.forEach(function (o) { gsap.to(o, { opacity: 0, y: -14 * dir, duration: .35, ease: "power2.in", onComplete: function () { o.remove(); } }); });
-    /* v45 (Adewale: no black flash, no lag) — the curtain moves by transforms only (the layer and its sheet travel
-       in opposite directions, so the window grows while the picture holds still); it waits until the new
-       photograph is decoded, so the old room is never uncovered onto an empty frame; the room being left
-       dims a little under a shade instead of a filter on the whole picture. */
-    var sheet = $(".su-pi", nP), from = dir > 0 ? 100 : -100;
-    gsap.set(nP, { yPercent: from }); gsap.set(sheet, { yPercent: -from });
-    var firstImg = $(".su-v.on img", nP), started = false;
+    var oldP = $$(".su-p", photo), tp = document.createElement("div"); tp.innerHTML = photoHTML(i); var nP = tp.firstChild;
+    photo.appendChild(nP);
+    var oldC = $(".su-c", card), tc = document.createElement("div"); tc.innerHTML = cardHTML(i); var nC = tc.firstChild;
+    if (!oldC || !gsap || instant) { card.innerHTML = ""; card.appendChild(nC); flood(nC); oldP.forEach(function (o) { o.remove(); }); return; }
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    oldP.forEach(function (o) { gsap.killTweensOf(o); gsap.killTweensOf($$(".su-pi, .su-p-tag, .su-p-cap, .su-p-dots", o)); });
+
+    /* v53 (12 Dec, Adewale) — THE PHOTOGRAPH: no wipe. The new residence is stacked above the old one and develops
+       in place: it fades up while it settles from a slight scale (1.06 → 1) and a soft blur (6px → 0); the old room
+       holds, drifts a touch (1 → 1.02) and fades out underneath once the new one is mostly in. Nothing slides.
+       It waits until the new photograph is decoded, so there is never an empty frame. The old tag, caption and
+       dashes leave first (.25 s) so two labels are never on screen together; the new ones arrive after. Triggered at
+       the residence boundary by show(), never scrubbed. */
+    var sheet = $(".su-pi", nP), firstImg = $(".su-v.on img", nP), started = false, lab = $$(".su-p-tag, .su-p-cap, .su-p-dots", nP);
+    gsap.set(nP, { opacity: 0 });
+    if (!calm) gsap.set(sheet, { scale: 1.06, filter: "blur(6px)", transformOrigin: "50% 50%" });
+    gsap.set(lab, { opacity: 0 });
     var begin = function () {
       if (started) return; started = true;
       if (nP !== photo.lastElementChild) return;   // a later residence has already taken its place
       oldP.forEach(function (o) {
-        var sh = $(".su-p-shade", o);
-        if (sh) gsap.to(sh, { opacity: .38, duration: 1, ease: "power2.inOut" });
-        gsap.to(o, { scale: 1.03, duration: 1, ease: "power2.inOut", onComplete: function () { o.remove(); } });
+        gsap.to($$(".su-p-tag, .su-p-cap, .su-p-dots", o), { opacity: 0, duration: .25, ease: "power1.out" });
+        if (!calm) gsap.to(o, { scale: 1.02, duration: 1, ease: "power2.out" });
+        gsap.to(o, { opacity: 0, duration: calm ? .3 : .5, delay: calm ? 0 : .5, ease: "power1.inOut", onComplete: function () { o.remove(); } });
       });
-      gsap.to(nP, { yPercent: 0, duration: 1, ease: "expo.inOut" });
-      gsap.to(sheet, { yPercent: 0, duration: 1, ease: "expo.inOut" });
-      if (firstImg) gsap.fromTo(firstImg, { scale: 1.16 }, { scale: 1.04, duration: 2.2, ease: "power3.out" });
+      gsap.to(nP, { opacity: 1, duration: calm ? .3 : .75, ease: "power1.inOut" });
+      if (!calm) gsap.to(sheet, { scale: 1, filter: "blur(0px)", duration: 1, ease: "power3.out", onComplete: function () { gsap.set(sheet, { clearProps: "filter,transform" }); } });
+      gsap.to(lab, { opacity: 1, duration: .4, delay: calm ? .15 : .45, ease: "power1.out", stagger: .05, onComplete: function () { gsap.set(lab, { clearProps: "opacity" }); } });
     };
     var ready = firstImg && firstImg.decode ? firstImg.decode() : null;
-    if (ready && ready.then) { ready.then(begin, begin); setTimeout(begin, 280); } else begin();
-    gsap.fromTo($$(".su-c > *", nC), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, stagger: .06, delay: .25, ease: "power3.out" });
-    gsap.fromTo($$(".su-holds li", nC), { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: .5, stagger: .05, delay: .55, ease: "power3.out" });
-    $$("[data-su-count]", nC).forEach(function (b) { var to = +b.getAttribute("data-su-count"), o = { v: to * .6 }; gsap.to(o, { v: to, duration: 1.3, delay: .35, ease: "power3.out", onUpdate: function () { b.textContent = usd(Math.round(o.v / 1000) * 1000); } }); });
+    if (ready && ready.then) { ready.then(begin, begin); setTimeout(begin, 320); } else begin();
+
+    /* v53 (12 Dec, Adewale) — THE CARD: the frame never moves. Its content fades up and out (.3 s), the new content is
+       written into the same frame, then rises in from 14px below with a short stagger (numeral and kicker → name →
+       line → chips → price block → buttons → note). Reduced motion: a plain fade, no rise, no stagger. */
+    gsap.killTweensOf(oldC); gsap.killTweensOf(oldC.children);
+    gsap.to(oldC.children, { opacity: 0, y: calm ? 0 : -10, duration: .3, ease: "power2.in", overwrite: true, onComplete: function () {
+      if (i !== cur) return;   // a later residence will do its own swap
+      oldC.className = nC.className; oldC.innerHTML = nC.innerHTML; flood(oldC);
+      var kids = $$(".su-c > *", card);
+      gsap.fromTo(kids, { opacity: 0, y: calm ? 0 : 14 }, { opacity: 1, y: 0, duration: calm ? .25 : .6, stagger: calm ? 0 : .07, delay: calm ? 0 : .08, ease: "power3.out", clearProps: "opacity,transform" });
+      if (!calm) $$("[data-su-count]", oldC).forEach(function (b) { var to = +b.getAttribute("data-su-count"), o = { v: to * .85 }; gsap.to(o, { v: to, duration: .9, delay: .35, ease: "power3.out", onUpdate: function () { b.textContent = usd(Math.round(o.v / 1000) * 1000); } }); });
+    } });
   }
   // the photographs of a residence take turns while it is on show
   var VIEW = 3400, DWELL = 6800, IDLE = 900, viewT = 0, autoT = 0;
@@ -122,6 +147,11 @@
     var v = $$(".su-v", p); if (v.length < 2) return;
     var k = v.findIndex(function (x) { return x.classList.contains("on"); }), n = (k + 1) % v.length;
     var was = v[k]; was.classList.remove("on"); was.classList.add("was"); v[n].classList.add("on");
+    /* v53 (12 Dec, Adewale) — the caption swaps in sequence: the old name fades out completely, then the new one fades in */
+    var cap = $(".su-p-cap", p);
+    if (cap) { gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? gsap.timeline().to(cap, { opacity: 0, duration: .25, ease: "power1.out", overwrite: true }).add(function () { cap.textContent = v[n].getAttribute("data-label") || ""; }).to(cap, { opacity: 1, duration: .4, ease: "power1.out" })
+      : (cap.textContent = v[n].getAttribute("data-label") || ""); }
     clearTimeout(was._t); was._t = setTimeout(function () { was.classList.remove("was"); }, 1600);
     $$(".su-p-dots i", p).forEach(function (d, j) { d.classList.toggle("on", j === n); });
   }

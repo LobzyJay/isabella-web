@@ -1,26 +1,22 @@
 /* ==========================================================================
-   SCENE 06 (v33) — WHERE SHE STANDS: the scroll that opens.
-   One timeline scrubbed while the scene is pinned (units 0 → 100):
-     0–8      the rolled map rises toward you, tied with the crimson ribbon and the gold seal
-     8–15     the seal lifts and breaks in a burst of gold; the ribbon falls away
-     13–36    the rollers part and the parchment opens from its centre, lying back onto the table
-     36–40    Isabella's crest begins to pulse
-     40–80    the routes draw out from her one by one; each journey counts its distance (v39: five, as rivers)
-     37–84    the camera flies: Isabella → Ikoyi → back → the embassies → back → the airport → the whole island
-     84–102   it holds; every place answers a tap (map or list): the camera flies there, the detail opens
-   v39 (9 Dec): five places only (copy document: Silverbird Galleria, the U.S. Consulate General, Standard
-   Chartered; and Ikoyi and the airport as before), set at 40 + 8.4k. Each route is a river: a channel that
-   widens as it flows from her, with a gold current running along it, revealed as the journey is made.
-   The map tours itself (assets/tour.js): the seal breaks, the map opens, and each place is visited in turn
-   until the reader scrolls or chooses a place; it rests on the whole island.
-     102–118  the map withdraws; Isabella's mark rolls out of it and becomes the House's coin
-     118–128  the coin turns in the light: THE HOUSE OF SUJIMOTO
-     128–150  the coin lifts away, the iris opens, and the House receives you
-   v40 (9 Dec): THE MIDAS TOUCH, and half the length. The House now takes 100–137.5 (it took 102–187):
-     100–108.5  the map withdraws as the coin rolls out of her mark   108.5–111  the coin turns in the light
-     111–118.5  the coin lifts in a bloom of molten gold and a burst of gold dust; the iris opens on a ring of gold
-     116.5–126  the title rises and steps up   122–131.5  the five signatures fly straight to their places,
-     each gilded by a passing gleam as it lands; Isabella's card is the new aerial render. The tour plays it.
+   SCENE 06 (v33) — WHERE SHE STANDS: the map.
+   v59 (12 Dec, Adewale): optional map. Nothing pins the page and nothing is forced:
+     look and leave   the section is one screen. The first time it comes into view the opening plays once on a short
+                      timer (about 2 s): the seal breaks, the rollers part, the parchment opens, the five places arrive.
+                      It rests on the whole island, every pin named. Scrolling passes straight through.
+     explore (opt-in) "Explore the map", or a tap on a place (pin, list row, tile): the page is held still (lenis
+                      stopped) with the map in view, and each wheel notch, swipe or arrow key steps one place (the
+                      camera flies there, its detail opens). "2 / 5" says where you are; Exit, the ×, or Esc leaves.
+                      Stepping past the last place, or before the first, leaves too: the whole island again, and the
+                      next gesture scrolls the page on. No timers, no autoplay: the reader drives every step.
+     the House        v60 (12 Dec, Adewale): House reveal restored. The House of Sujimoto (v40, as it was) has its own
+                      pinned screen below the map, scrubbed by scroll: the coin, the iris opening, the title, the five
+                      cards (about 2.6 screens of scroll). The map itself still never pins.
+   Pins carry only the name; the detail shows on hover or focus, and for the place on show. Labels and details are
+   placed so they never cover the Isabella crest, each other, or the paper's edge (placePins).
+   v52/v53 gone: the pinned scrub (five viewports), the timed tour, assets/tour.js and assets/steps.js hooks for this
+   scene, "Skip the map" and its veil, the big detail card.
+   v39 (9 Dec): five places only (copy document). Each route is a river: a channel that widens as it flows from her.
    ========================================================================== */
 (function () {
   "use strict";
@@ -28,10 +24,12 @@
   if (!sec) return;
   var $ = function (s, r) { return (r || sec).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || sec).querySelectorAll(s)); };
   var sticky = $(".lo-sticky"), stage = $("[data-lo-stage]"), map = $("[data-lo-map]"), lean = $("[data-lo-lean]"), paper = $("[data-lo-paper]"), zoom = $("[data-lo-zoom]");
-  var rl = $("[data-lo-rl]"), rr = $("[data-lo-rr]"), band = $("[data-lo-band]"), seal = $("[data-lo-seal]"), ribbon = $("[data-lo-ribbon]"), burst = $$("[data-lo-burst] i"), cue = $("[data-lo-cue]");
-  var deck = $$("[data-lo-deck] .lo-card5"), motes = $("[data-lo-motes]"), crest = $(".lo-crest"), houseT = $(".lo-house-t"), coinBox = $("[data-lo-coin]"), hint2 = $("[data-lo-hint2]"), iris = $("[data-lo-iris]"), irisIn = $("[data-lo-irisin]"), copy = $(".lo-copy");
-  var ISA = { x: 37.9, y: 63.3 }, OVER = { x: 50, y: 50, s: 1 };
-  var routesSvg = $("[data-lo-routes]"), pins = $$("[data-lo-pin]"), rows = $$("[data-lo-go]"), card = $("[data-lo-card]");
+  var rl = $("[data-lo-rl]"), rr = $("[data-lo-rr]"), band = $("[data-lo-band]"), seal = $("[data-lo-seal]"), ribbon = $("[data-lo-ribbon]"), burst = $$("[data-lo-burst] i");
+  var hpin = $("[data-lo-house-pin]"), hbox = $("[data-lo-house]"), deck = $$("[data-lo-deck] .lo-card5"), motes = $("[data-lo-motes]"), crest = $(".lo-crest"), houseT = $(".lo-house-t"), coinBox = $("[data-lo-coin]"), hint2 = $("[data-lo-hint2]"), iris = $("[data-lo-iris]"), irisIn = $("[data-lo-irisin]");
+  var exBtn = $("[data-lo-explore]"), exBox = $("[data-lo-ex]"), exN = $("[data-lo-exn]"), exX = $("[data-lo-exx]");
+  var OVER = { x: 50, y: 50, s: 1 };
+  var CREST = { x0: .31, x1: .45, y0: .51, y1: .73 };   // the Isabella crest, its rings and its label, as a share of the map: nothing of the pins may cover it
+  var routesSvg = $("[data-lo-routes]"), pins = $$("[data-lo-pin]"), rows = $$("[data-lo-go]");
   // the places, as the copy document names them (category and distance as supplied)
   var PLACES = [
     { name: "Silverbird Galleria", cat: "Mall", d: "3 min drive", x: 28, y: 74.5, w: .9 },
@@ -39,13 +37,17 @@
     { name: "Standard Chartered Nigeria HQ", cat: "International bank", d: "~1.6 km", x: 20, y: 55, w: 1 },
     { name: "Ikoyi", cat: "", d: "7 min", x: 45.9, y: 19.7, w: 1.4 },
     { name: "The airport", cat: "", d: "18 min", x: 9.2, y: 13, w: 1.8 }];
-  var N = PLACES.length, AT = function (k) { return 40 + 8.4 * k; };
+  var N = PLACES.length;
   var phoneMQ = window.matchMedia("(max-width: 860px), (max-aspect-ratio: 4/5)");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // phones: the places as three tiles under the map
+  // phones: the places as tiles under the map
   var mlist = document.createElement("div"); mlist.className = "lo-mlist";
   PLACES.forEach(function (p, k) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-lo-go", k); b.innerHTML = "<b>" + p.d + "</b>" + (k === 2 ? "Standard Chartered" : p.name); mlist.appendChild(b); });
   stage.appendChild(mlist);
+  // a soft fade at an edge of the strip only where more tiles continue
+  function fadeTiles() { mlist.style.setProperty("--fl", mlist.scrollLeft > 2 ? "22px" : "0px"); mlist.style.setProperty("--fr", mlist.scrollLeft + mlist.clientWidth < mlist.scrollWidth - 2 ? "28px" : "0px"); }
+  mlist.addEventListener("scroll", fadeTiles, { passive: true }); window.addEventListener("resize", fadeTiles); window.addEventListener("load", fadeTiles); setTimeout(fadeTiles, 0);
   rows = $$("[data-lo-go]");
 
   /* ---------- the rivers ----------
@@ -99,10 +101,8 @@
   var head = sv("g", { "class": "lo-head" }, riversG);
   sv("circle", { "class": "h1", r: 26 }, head); sv("circle", { "class": "h2", r: 9.5 }, head); sv("circle", { "class": "h3", r: 3.8 }, head);
 
-  /* ---------- the camera ----------
-     CAM is where the scroll wants the eye; VIEW is what is shown. Without a chosen place VIEW follows CAM;
-     a chosen place flies VIEW there along an arc (out, across, in), and scrolling on hands it back. */
-  var CAM = { x: 50, y: 50, s: 1 }, VIEW = { x: 50, y: 50, s: 1 }, flight = null, handing = false;
+  /* ---------- the camera: VIEW is what is shown; a place flies it there along an arc (out, across, in) ---------- */
+  var VIEW = { x: 50, y: 50, s: 1 }, flight = null;
   function W() { return M; } function H() { return M * 1125 / 2020; }
   function render() {
     var w = W(), h = H(), s = Math.max(1, VIEW.s);
@@ -111,28 +111,16 @@
     zoom.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + s.toFixed(4) + ")";
     zoom.style.setProperty("--cs", s.toFixed(4));
   }
-  function fly(to, dur, done) {
+  function fly(to, dur) {
     if (flight) flight.kill();
+    if (reduced || !window.gsap) { flight = null; VIEW.x = to.x; VIEW.y = to.y; VIEW.s = to.s; render(); return; }
     var from = { x: VIEW.x, y: VIEW.y, s: VIEW.s }, dist = Math.hypot(to.x - from.x, to.y - from.y), dip = Math.min(from.s, to.s) - Math.min(.55, dist / 110);
     var o = { p: 0 };
     flight = window.gsap.to(o, { p: 1, duration: dur || 1.5, ease: "power2.inOut", onUpdate: function () {
-      var p = o.p, e = p; VIEW.x = from.x + (to.x - from.x) * e; VIEW.y = from.y + (to.y - from.y) * e;
-      // the arc: rise out of the map mid-flight, settle into the place
+      var p = o.p; VIEW.x = from.x + (to.x - from.x) * p; VIEW.y = from.y + (to.y - from.y) * p;
       var lin = from.s + (to.s - from.s) * p; VIEW.s = Math.max(1, lin - (lin - Math.max(1, dip)) * Math.sin(Math.PI * p));
       render();
-    }, onComplete: function () { flight = null; if (done) done(); } });
-  }
-
-  /* ---------- the detail card ---------- */
-  var cardK = -2;
-  function showCard(k) {
-    if (k === cardK) return; cardK = k;
-    if (k < 0) { card.classList.remove("is-on"); return; }
-    var p = PLACES[k];
-    card.classList.remove("is-on"); void card.offsetWidth;
-    card.classList.toggle("is-top", p.y > 60);
-    card.innerHTML = "<b>" + p.name + "</b><span>" + (p.cat ? p.cat + " · " : "") + "<em>" + p.d + "</em> from Isabella, Victoria Island</span>";
-    card.classList.add("is-on");
+    }, onComplete: function () { flight = null; } });
   }
   var markK = -9;
   function mark(k) {
@@ -140,49 +128,106 @@
     routesSvg.classList.toggle("is-focus", k >= 0);
     pins.forEach(function (p, j) { p.classList.toggle("is-on", j === k); });
     rows.forEach(function (b) { b.classList.toggle("is-on", +b.getAttribute("data-lo-go") === k); });
-    // phones: the row of tiles slides to the place on show
-    if (k !== markK) { markK = k; var mb = k >= 0 ? mlist.querySelector('[data-lo-go="' + k + '"]') : null; if (mb && mlist.scrollWidth > mlist.clientWidth + 2) mlist.scrollTo({ left: Math.max(0, mb.offsetLeft - 12), behavior: "smooth" }); }
+    // phones: the row of tiles slides so the place on show is the first whole tile (tiles snap to the strip's left edge)
+    if (k !== markK) { markK = k; var mb = k >= 0 ? mlist.querySelector('[data-lo-go="' + k + '"]') : null; if (mb && mlist.scrollWidth > mlist.clientWidth + 2) mlist.scrollTo({ left: Math.max(0, mb.offsetLeft), behavior: "smooth" }); }
   }
 
-  /* ---------- focus a place (tap) ---------- */
-  var focus = -1, focusT = 0;
-  function setFocus(k) {
-    focus = focus === k ? -1 : k;
-    focusT = window.__loT || 0;
-    if (focus >= 0) { var p = PLACES[focus]; handing = false; mark(focus); showCard(focus); rvKick(); fly({ x: p.x, y: p.y, s: 2.1 }, 1.6); }
-    else release();
+
+  /* ---------- explore: opt-in, one place per gesture, the reader drives every step ---------- */
+  var exploring = false, engaged = false, exK = -1, focus = -1, lenisHeld = false, htmlHeld = false, lockUntil = 0, tY = null, tDone = false;
+  function setShown(k) { focus = k; mark(k); rvKick(); }
+  function holdPage(on) {
+    var l = window.lenis;
+    if (on) { if (l && l.stop) { l.stop(); lenisHeld = true; } else { document.documentElement.style.overflow = "hidden"; htmlHeld = true; } }
+    else { if (lenisHeld && l && l.start) l.start(); lenisHeld = false; if (htmlHeld) { document.documentElement.style.overflow = ""; htmlHeld = false; } }
   }
-  function release() {
-    focus = -1; mark(-1); showCard(-1); handing = true; rvKick();
-    if (window.gsap) fly({ x: CAM.x, y: CAM.y, s: CAM.s }, 1.1, function () { handing = false; });
-    else { handing = false; VIEW.x = CAM.x; VIEW.y = CAM.y; VIEW.s = CAM.s; render(); }
+  function exShow(k) {
+    exK = k; setShown(k); var p = PLACES[k];
+    fly({ x: p.x, y: p.y, s: 2.1 }, 1.6);
+    if (exN) exN.textContent = (k + 1) + " / " + N;
   }
-  rows.concat(pins).forEach(function (b) { b.addEventListener("click", function () { if (!sec.classList.contains("is-open")) return; setFocus(+(b.getAttribute("data-lo-go") || b.getAttribute("data-lo-pin"))); }); });
+  function exStep(dir) {
+    if (!engaged) return;
+    var nk = exK + dir;
+    if (nk < 0 || nk >= N) exitExplore(); else exShow(nk);
+  }
+  function onWheel(e) {
+    e.preventDefault();
+    if (!engaged || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 4) return;
+    var now = performance.now(), d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (now < lockUntil) { lockUntil = Math.max(lockUntil, now + 140); return; }   // one place per gesture: the lock holds until the wheel has been quiet
+    lockUntil = now + 650; exStep(d > 0 ? 1 : -1);
+  }
+  function onTouchStart(e) { tY = e.touches.length === 1 ? e.touches[0].clientY : null; tDone = false; }
+  function onTouchMove(e) {
+    if (e.cancelable) e.preventDefault();
+    if (!engaged || tY === null || tDone) return;
+    var dy = e.touches[0].clientY - tY;
+    if (Math.abs(dy) > 36) { tDone = true; exStep(dy < 0 ? 1 : -1); }
+  }
+  function onKey(e) {
+    var k = e.key;
+    if (k === "Escape") { e.preventDefault(); exitExplore(); return; }
+    var inBar = e.target && e.target.closest && e.target.closest(".lo-bar") && (k === " " || k === "Enter");
+    if (inBar) return;
+    if (/^(ArrowDown|ArrowRight|PageDown| |Spacebar)$/.test(k)) { e.preventDefault(); if (engaged) exStep(1); }
+    else if (/^(ArrowUp|ArrowLeft|PageUp)$/.test(k)) { e.preventDefault(); if (engaged) exStep(-1); }
+    else if (/^(Home|End)$/.test(k)) { e.preventDefault(); exitExplore(); }
+  }
+  function enterExplore(k) {
+    if (reduced || !window.gsap) { setShown(focus === k ? -1 : k); var p0 = PLACES[k]; fly(focus === k ? { x: p0.x, y: p0.y, s: 2.1 } : OVER, 0); return; }   // still page: a tap just shows the place
+    if (exploring) { exShow(k); lockUntil = performance.now() + 500; return; }
+    if (tl && tl.progress() < 1) { played = true; if (openST) openST.kill(); tl.progress(1); }   // a tap before the opening has finished: it finishes
+    exploring = true; engaged = false; sec.classList.add("is-exploring");
+    if (exBox) exBox.hidden = false; if (exBtn) exBtn.hidden = true;
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false, capture: true });
+    window.addEventListener("keydown", onKey, true);
+    var engage = function () { if (!exploring) return; holdPage(true); engaged = true; lockUntil = performance.now() + 500; exShow(k); if (exX) exX.focus({ preventScroll: true }); };
+    var top = sticky.getBoundingClientRect().top + (window.scrollY || window.pageYOffset), here = window.scrollY || window.pageYOffset, l = window.lenis;
+    if (Math.abs(top - here) < 8) engage();
+    else if (l && l.scrollTo) l.scrollTo(top, { duration: .9, onComplete: engage });
+    else { window.scrollTo({ top: top, behavior: "smooth" }); setTimeout(engage, 800); }
+  }
+  function exitExplore() {
+    if (!exploring) return;
+    exploring = false; engaged = false; exK = -1;
+    window.removeEventListener("wheel", onWheel, true); window.removeEventListener("touchstart", onTouchStart, true); window.removeEventListener("touchmove", onTouchMove, true); window.removeEventListener("keydown", onKey, true);
+    holdPage(false); sec.classList.remove("is-exploring");
+    if (exBox) exBox.hidden = true; if (exBtn) { exBtn.hidden = false; if (sec.contains(document.activeElement) || document.activeElement === document.body) exBtn.focus({ preventScroll: true }); }
+    setShown(-1); fly(OVER, 1.2);
+  }
+  rows.forEach(function (b) { b.addEventListener("click", function () { enterExplore(+b.getAttribute("data-lo-go")); }); });
+  pins.forEach(function (b) { b.addEventListener("click", function () { enterExplore(+b.getAttribute("data-lo-pin")); }); });
+  if (exBtn) exBtn.addEventListener("click", function () { enterExplore(0); });
+  if (exX) exX.addEventListener("click", exitExplore);
 
   /* ---------- layout ---------- */
-  var pinWrap = null, M = 840;
+  var M = 840, GEO = { ix: 0, iy: 0, cy: 0, f: 1 }, deckWarm = false;
   function navH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 72; }
+  var copy = sec.querySelector(".lo-copy");
   function layout() {
-    var phone = phoneMQ.matches;
-    if (phone && !pinWrap) { pinWrap = document.createElement("div"); pinWrap.className = "lo-pin-wrap"; sec.insertBefore(pinWrap, sticky); pinWrap.appendChild(sticky); }
-    else if (!phone && pinWrap) { sec.insertBefore(sticky, pinWrap); pinWrap.remove(); pinWrap = null; }
     var vw = sticky.clientWidth, vh = sticky.clientHeight, nh = navH();
-    if (!phone) {
-      var k = Math.min(vw / 1440, (vh - nh) / (900 - 104)), L = (vw - 1440 * k) / 2, T = nh - 104 * k;
+    if (!phoneMQ.matches) {
+      // v63 (12 Dec, Adewale): two columns that always fit. The stage keeps its 1440 x 900 design scale, but its width follows the viewport
+      // (SW design px): the words get at least 300 real px, the map takes the rest (about 62%), both inside 80 px side margins.
+      var k = Math.min(vw / 1440, (vh - nh) / (900 - 104)), SW = Math.max(1100, vw / k), mg = 80, gap = 56, cw = Math.min(480, Math.max(378, 310 / k, (SW - 2 * mg) * .36)), mw = Math.min(900, SW - 2 * mg - gap - cw);
+      var L = (vw - SW * k) / 2, T = nh - 104 * k;
+      stage.style.width = SW.toFixed(1) + "px";
+      map.style.left = mg + "px"; map.style.width = mw.toFixed(1) + "px";
+      copy.style.left = (SW - mg - cw).toFixed(1) + "px"; copy.style.width = cw.toFixed(1) + "px";
       stage.style.transform = "translate(" + L.toFixed(1) + "px," + T.toFixed(1) + "px) scale(" + k.toFixed(4) + ")";
-    } else stage.style.transform = "none";
+    } else { stage.style.transform = "none"; stage.style.width = map.style.left = map.style.width = copy.style.left = copy.style.width = ""; }
     M = map.offsetWidth;
-    // where Isabella sits on screen (the coin is born there), and how big the coin may be
-    var kk = phone ? 1 : Math.min(vw / 1440, (vh - nh) / (900 - 104)), LL = phone ? 0 : (vw - 1440 * kk) / 2, TT = phone ? 0 : nh - 104 * kk;
-    var mx = map.offsetLeft, my = map.offsetTop;
-    GEO.ix = LL + (mx + ISA.x / 100 * M) * kk - vw / 2; GEO.iy = TT + (my + ISA.y / 100 * H()) * kk - (vh + nh) / 2;
-    GEO.cy = nh / 2; GEO.f = Math.min(440, (vh - nh) * .62, vw * .78) / 440;
-    if (typeof render === "function") render();
+    // the House's coin is born at the middle of its own screen
+    var hw = hbox ? hbox.clientWidth : vw, hh = hbox ? hbox.clientHeight : vh;
+    GEO.ix = 0; GEO.iy = 0; GEO.cy = nh / 2; GEO.f = Math.min(440, (hh - nh) * .62, hw * .78) / 440;
+    render(); placePins();
   }
-  var GEO = { ix: 0, iy: 0, cy: 0, f: 1 }, deckWarm = false;
   // v40: the Midas touch: a bloom of molten gold and a ring of gold dust, both born where the coin lifts
-  var midas = document.createElement("i"); midas.className = "lo-midas"; midas.setAttribute("aria-hidden", "true"); sticky.appendChild(midas);
-  var dustBox = document.createElement("span"); dustBox.className = "lo-dust"; dustBox.setAttribute("aria-hidden", "true"); sticky.appendChild(dustBox);
+  var midas = document.createElement("i"); midas.className = "lo-midas"; midas.setAttribute("aria-hidden", "true"); hbox.appendChild(midas);
+  var dustBox = document.createElement("span"); dustBox.className = "lo-dust"; dustBox.setAttribute("aria-hidden", "true"); hbox.appendChild(dustBox);
   var dust = []; for (var di = 0; di < 34; di++) { var de0 = document.createElement("i"); de0.style.setProperty("--s", (2 + Math.random() * 4).toFixed(1) + "px"); dustBox.appendChild(de0); dust.push({ el: de0, a: Math.random() * Math.PI * 2, r: 140 + Math.random() * 360 }); }
   deck.forEach(function (f) { var gl = document.createElement("i"); gl.className = "lo-gild"; gl.setAttribute("aria-hidden", "true"); f.appendChild(gl); });
   // the iris carries a ring of gold light on its edge; the title arrives word by word
@@ -194,17 +239,61 @@
       else if (c.nodeType === 1) split(c);
     });
   })(houseT);
-  layout();
+  var lyRaf = 0;
+  window.addEventListener("resize", function () { if (!lyRaf) lyRaf = requestAnimationFrame(function () { lyRaf = 0; layout(); }); });
 
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var P = { open: 0, r0: 0, r1: 0, r2: 0, r3: 0, r4: 0, t0: 0, t1: 0, t2: 0, t3: 0, t4: 0, away: 0, coin: 0, out: 0, iris: 0, inn: 0, lift: 0, spread: 0, lab: 0 };
+  /* ---------- the pins' labels and details: placed where they cover neither the crest nor each other ----------
+     Each label goes on the side of its pin that is clear (right, left, above, below), the one farthest from the
+     Isabella crest first; its detail goes under or over the label, or beside it, by the same rule. The crest's
+     box (the seal, its rings and "ISABELLA BY SUJIMOTO") is kept clear of both, and the paper's edge, the other
+     pins and the other labels. Measured on the map at rest, so it holds at any width. */
+  function hit(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+  function placePins() {
+    if (!CREST || !M || !pins.length || pins.some(function (p) { return !p.querySelector(".lo-pn") || !p.querySelector(".lo-pt"); })) return;   // nothing to measure yet
+    var w = M, h = H(), pts = PLACES.map(function (p) { return { x: p.x / 100 * w, y: p.y / 100 * h }; });
+    var cb = { x: CREST.x0 * w, y: CREST.y0 * h, w: (CREST.x1 - CREST.x0) * w, h: (CREST.y1 - CREST.y0) * h }, cc = { x: cb.x + cb.w / 2, y: cb.y + cb.h / 2 };
+    // v57 (12 Dec, Adewale): the torn edge counts as outside. The paper's ragged top and foot reach about 22px and 25px into the map box (measured on the map
+    // image, scaled to the box); labels and details keep another 10px inside that, so none sits on the edge or is cut by it.
+    var tornT = 22 * w / 840, tornB = 25 * w / 840, inset = 10, pb = { x: .045 * w, y: tornT + inset, w: .91 * w, h: h - tornT - tornB - 2 * inset };
+    var out = function (r) { return r.x < pb.x || r.x + r.w > pb.x + pb.w || r.y < pb.y || r.y + r.h > pb.y + pb.h; };
+    var dia = pts.map(function (q) { return { x: q.x - 14, y: q.y - 14, w: 28, h: 28 }; });
+    // a candidate costs what it covers: the crest most, then the paper's edge, then another pin; far from the crest is a little better
+    var cost = function (r, skip) { var c = 0; if (hit(r, cb)) c += 1000; if (out(r)) c += 500; dia.forEach(function (d, j) { if (j !== skip && hit(r, d)) c += 300; }); return c; };
+    var cands = pins.map(function (pin, k) {
+      var n = pin.querySelector(".lo-pn"), lw = n.offsetWidth, lh = n.offsetHeight, q = pts[k], g = 14, v = 10;
+      return [{ x: q.x + g + 2, y: q.y - lh / 2 }, { x: q.x - g - 2 - lw, y: q.y - lh / 2 }, { x: q.x - lw / 2, y: q.y - g - lh }, { x: q.x - lw / 2, y: q.y + g },
+        { x: q.x - lw + v, y: q.y - g - lh }, { x: q.x - v, y: q.y - g - lh }, { x: q.x - lw + v, y: q.y + g }, { x: q.x - v, y: q.y + g },
+        { x: q.x + g + 2, y: q.y - lh - 1 }, { x: q.x + g + 2, y: q.y + 1 }, { x: q.x - g - 2 - lw, y: q.y - lh - 1 }, { x: q.x - g - 2 - lw, y: q.y + 1 }].map(function (r, i) { r.w = lw; r.h = lh; r.c = cost(r, k) + i * .5 - Math.min(40, Math.hypot(r.x + r.w / 2 - cc.x, r.y + r.h / 2 - cc.y)) * .02; return r; });
+    });
+    var best = null, bestC = 1e12, cur = [];
+    (function walk(k, c) {   // every combination of sides, the cheapest wins
+      if (c >= bestC) return;
+      if (k === pins.length) { bestC = c; best = cur.slice(); return; }
+      cands[k].forEach(function (r) { var add = r.c; cur.forEach(function (o) { if (hit(r, o)) add += 400; }); cur[k] = r; walk(k + 1, c + add); cur.length = k; });
+    })(0, 0);
+    var labels = best;
+    labels.forEach(function (L) { L.y = Math.max(pb.y, Math.min(pb.y + pb.h - L.h, L.y)); });   // v57: whatever side won, a label never sits past the safe edge
+    pins.forEach(function (pin, k) { var q = pts[k]; pin.style.setProperty("--lx", (labels[k].x - q.x).toFixed(1) + "px"); pin.style.setProperty("--ly", (labels[k].y - q.y).toFixed(1) + "px"); });
+    pins.forEach(function (pin, k) {
+      var t = pin.querySelector(".lo-pt"), tw = t.offsetWidth, th = t.offsetHeight, q = pts[k], L = labels[k], a = 4, bestT = null, bc = 1e12;
+      [{ x: L.x, y: L.y + L.h + a }, { x: L.x + L.w - tw, y: L.y + L.h + a }, { x: L.x, y: L.y - a - th }, { x: L.x + L.w - tw, y: L.y - a - th }, { x: L.x + L.w + a, y: L.y + (L.h - th) / 2 }, { x: L.x - a - tw, y: L.y + (L.h - th) / 2 },
+        { x: L.x + L.w / 2 - tw / 2, y: L.y + L.h + a }, { x: L.x + L.w / 2 - tw / 2, y: L.y - a - th }].forEach(function (r, i) {
+        r.w = tw; r.h = th; var c = cost(r, -1) + i * .5 + (hit(r, L) ? 400 : 0); labels.forEach(function (l, j) { if (j !== k && hit(r, l)) c += 300; });
+        if (c < bc) { bc = c; bestT = r; }
+      });
+      bestT.x = Math.max(pb.x, Math.min(pb.x + pb.w - tw, bestT.x)); bestT.y = Math.max(pb.y, Math.min(pb.y + pb.h - th, bestT.y));   // always inside the paper
+      pin.style.setProperty("--tx", (bestT.x - q.x).toFixed(1) + "px"); pin.style.setProperty("--ty", (bestT.y - q.y).toFixed(1) + "px");
+    });
+  }
+
+  var P = { open: 0, r0: 0, r1: 0, r2: 0, r3: 0, r4: 0, away: 0, coin: 0, out: 0, iris: 0, inn: 0, lift: 0, spread: 0, lab: 0 };
+  var tl = null, hl = null, played = false, openST = null;
   /* ---------- the streams: what is shown follows what is wanted ---------- */
   var RV = PLACES.map(function () { return { a: 0, b: 0 }; }), TG = PLACES.map(function () { return { a: 0, b: 0 }; }), rvRaf = 0, rvLast = 0, lens = mids.map(function (m) { return m.getTotalLength(); });
   function seen(s) { return s.b - s.a > .003; }
   function rvTargets() {
     for (var k = 0; k < N; k++) {
-      if (focus >= 0) { TG[k].a = 0; TG[k].b = k === focus ? 1 : 0; }
-      else { TG[k].b = P["r" + k]; TG[k].a = Math.min(P["t" + k], TG[k].b); }
+      TG[k].a = 0; TG[k].b = k === focus ? 1 : 0;   // v52: at rest on the whole island no stream shows; a chosen place draws its own
     }
   }
   function rvStep(dt) {
@@ -233,10 +322,9 @@
       rivers[k].classList.toggle("is-done", on && s.b > .985 && s.a < .02);
       if (on && s.a < .02 && s.b < .985) lead = k;
       // the place appears as its stream reaches it; its distance counts with the stream
-      var pv = Math.max(P["r" + k], s.b), shown = Math.max(0, Math.min(1, (pv - .8) / .2)), cv = on ? s.b : P["r" + k];
+      var shown = Math.max(0, Math.min(1, P["r" + k]));   // v52: P.rk is the pin's own arrival (0 to 1); its distance counts up with it
       pins[k].style.opacity = shown.toFixed(3); pins[k].style.transform = "translateY(" + (10 * (1 - shown)).toFixed(1) + "px)";
       pins[k].classList.toggle("is-reached", on && s.b > .985);
-      pins[k].querySelectorAll("[data-lo-n]").forEach(function (e) { var n = +e.getAttribute("data-lo-n"), dp = (String(n).split(".")[1] || "").length, v = (n * cv).toFixed(dp); if (e.textContent !== v) e.textContent = v; });
     }
     head.classList.toggle("is-on", lead >= 0);
     if (lead >= 0) { var pt = mids[lead].getPointAtLength(RV[lead].b * lens[lead]); head.setAttribute("transform", "translate(" + pt.x.toFixed(1) + " " + pt.y.toFixed(1) + ")"); }
@@ -247,16 +335,16 @@
     rvRaf = busy ? requestAnimationFrame(rvLoop) : 0;
   }
   function rvKick() { if (!rvRaf) { rvLast = performance.now(); rvRaf = requestAnimationFrame(rvLoop); } }
-  if (reduced || !window.gsap || !window.ScrollTrigger) { sec.classList.add("is-static", "is-open"); for (var q = 0; q < N; q++) { P["r" + q] = 1; P["t" + q] = 1; } rvKick(); render(); return; }
-  var gsap = window.gsap, ST = window.ScrollTrigger; gsap.registerPlugin(ST);
+  layout();
+  if (reduced || !window.gsap) { sec.classList.add("is-static", "is-open"); P.open = 1; for (var q = 0; q < N; q++) P["r" + q] = 1; rvKick(); render(); return; }
+  var gsap = window.gsap;
   document.documentElement.classList.add("lo-iris-on");
 
-  /* ---------- the timeline ---------- */
+  /* ---------- the opening: a timeline scrubbed by the scroll (v63) ---------- */
   var D = [0, 0, 0, 0, 0].map(function () { return { v: 0 }; });
-  var tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
+  // v63 (12 Dec, Adewale): the opening restored from the live build (HEAD): same tweens, eases, order and 0 to 36 units of scroll, pinned (about 250vh).
   tl.fromTo(lean, { rotationX: 24, y: 80, scale: .82 }, { rotationX: 10, y: 0, scale: .94, duration: 8, ease: "power3.out" }, 0);
-  tl.to(cue, { opacity: 0, duration: 2 }, 8);
-  // the seal lifts and breaks; gold flies; the ribbon falls away
   tl.to(seal, { scale: 1.5, rotation: 28, y: -30, duration: 2.4, ease: "power2.out" }, 8.5);
   tl.to(seal, { scale: 2.2, opacity: 0, filter: "blur(6px) brightness(1.8)", duration: 1.8, ease: "power2.in" }, 10.6);
   burst.forEach(function (b) {
@@ -265,62 +353,46 @@
       .to(b, { opacity: 0, duration: 1.4 }, 12.4);
   });
   tl.to(ribbon, { yPercent: 70, opacity: 0, duration: 3.6, ease: "power2.in" }, 11);
-  // the rollers part
   tl.fromTo(P, { open: 0 }, { open: 1, duration: 23, ease: "power2.inOut" }, 13);
   tl.to(lean, { rotationX: 0, scale: 1, duration: 23, ease: "power2.inOut" }, 13);
-  // the routes, one by one
-  PLACES.forEach(function (pl, k) { var key = "r" + k, o = {}, f = {}; o[key] = 1; f[key] = 0; tl.fromTo(P, f, Object.assign(o, { duration: 6.4, ease: "power2.inOut" }), AT(k)); });
-  // v43: as the eye leaves each place its stream drains forward into it, gone before the next sets out
-  PLACES.forEach(function (pl, k) { var key = "t" + k, o = {}, f = {}; o[key] = 1; f[key] = 0; tl.fromTo(P, f, Object.assign(o, { duration: 1.7, ease: "power1.in" }), k < N - 1 ? AT(k) + 6.6 : AT(k) + 7.2); });
-  // the camera's journey (scrubbed): out to each place along her route, back to her, and on
-  function cam(to, at, dur, ease) { tl.to(CAM, { x: to.x, y: to.y, s: to.s, duration: dur, ease: ease || "power2.inOut" }, at); }
-  var near = { x: ISA.x, y: ISA.y, s: 1.5 }, back = { x: ISA.x, y: ISA.y, s: 1.3 };
-  cam(near, 37, 4);
-  PLACES.forEach(function (p, k) { var at = AT(k) + .6; if (k) cam(back, at - 2.6, 2.2); cam({ x: p.x, y: p.y, s: 1.95 }, at, 5.8); });
-  cam(OVER, AT(N - 1) + 7.8, 8);
-  // the map withdraws; the coin rolls out of Isabella's mark; it turns; it lifts; the iris opens
-  tl.fromTo(P, { away: 0 }, { away: 1, duration: 6, ease: "power2.inOut" }, 100);
-  tl.fromTo(P, { coin: 0 }, { coin: 1, duration: 8, ease: "power3.inOut" }, 100.5);
-  tl.fromTo(P, { out: 0 }, { out: 1, duration: 5, ease: "power2.in" }, 111);
-  tl.fromTo(P, { iris: 0 }, { iris: 1, duration: 6.5, ease: "power3.inOut" }, 112);
-  tl.fromTo(P, { inn: 0 }, { inn: 1, duration: 4.5, ease: "power3.out" }, 116.5);
-  // the title steps back; the House's five signatures rise into a fan, then open into the line
-  tl.fromTo(P, { lift: 0 }, { lift: 1, duration: 5, ease: "power3.inOut" }, 121);
-  [2, 1, 3, 0, 4].forEach(function (k, j) { tl.fromTo(D[k], { v: 0 }, { v: 1, duration: 5, ease: "power3.out" }, 122 + j * .9); });
-  tl.fromTo(P, { spread: 0 }, { spread: 1, duration: 7, ease: "power3.inOut" }, 124.5);
-  // landed: the cards come alive as they did in v32 — the labels rise, the frames draw, the gold motes drift
-  tl.fromTo(P, { lab: 0 }, { lab: 1, duration: 5, ease: "power2.out" }, 129.5);
-  tl.to({}, { duration: 1 }, 136.5);
+  // the names and routes arrive as the scroll finishes unrolling; no place-by-place tour any more
+  PLACES.forEach(function (pl, k) { var key = "r" + k, o = {}, f = {}; o[key] = 1; f[key] = 0; tl.fromTo(P, f, Object.assign(o, { duration: 3, ease: "power2.inOut" }), 30 + k * .6); });
+  tl.to({}, { duration: .4 }, 36);
 
-  function derived() {
-    var t = tl.time(); window.__loT = t; var p = P.open, wl = .042 * M, d = (1 - p) * (M / 2 - wl);
-    // rolled, the paper is thick on its rods; it thins as it gives itself to the table
-    var fat = (1 + 1.1 * (1 - p)).toFixed(3);
+  function mapUpd() {
+    var p = P.open, wl = .042 * M, d = (1 - p) * (M / 2 - wl);
+    var fat = (1 + 1.1 * (1 - p)).toFixed(3);   // rolled, the paper is thick on its rods; it thins as it gives itself to the table
     rl.style.transform = "translateX(" + d.toFixed(1) + "px) scaleX(" + fat + ")"; rr.style.transform = "translateX(" + (-d).toFixed(1) + "px) scaleX(" + fat + ")";
-    var ins = (4.2 + (1 - p) * (50 - 4.2)).toFixed(2) + "%";
+    var ins = (3.4 + (1 - p) * (50 - 3.4)).toFixed(2) + "%";   // open, the paper tucks a little way under each roller
     paper.style.clipPath = "inset(0 " + ins + " 0 " + ins + ")";
     band.style.opacity = p > .3 ? 0 : 1;
-    sec.classList.toggle("is-open", p >= .999 && t > 36 && t < 100);
+    sec.classList.toggle("is-open", p >= .999);
     rvKick();
-    // scrolling on takes the eye back from a chosen place
-    if (focus >= 0 && (t < 36 || t > 99 || Math.abs(t - focusT) > 2)) release();
-    if (focus < 0) {
-      // the scripted tour names where the eye is
-      var sk = -1; PLACES.forEach(function (pl, k) { if (t >= AT(k) + 3.6 && t < AT(k) + (k < N - 1 ? 7 : 7.6)) sk = k; });
-      mark(sk); showCard(sk);
-      if (!handing) { VIEW.x = CAM.x; VIEW.y = CAM.y; VIEW.s = CAM.s; render(); }
-    }
+  }
+  tl.eventCallback("onUpdate", mapUpd);
+  tl.progress(1).progress(0); mapUpd();
+
+  /* ---------- the House (v40, as it was): the coin rolls out, the iris opens, the five signatures fly to their places ---------- */
+  hl = gsap.timeline({ paused: true, defaults: { ease: "none" } });   // v60 (12 Dec, Adewale): House reveal restored: scrubbed by scroll while the House's own screen is pinned
+  hl.fromTo(P, { coin: 0 }, { coin: 1, duration: 8, ease: "power3.inOut" }, .5);
+  hl.fromTo(P, { out: 0 }, { out: 1, duration: 5, ease: "power2.in" }, 11);
+  hl.fromTo(P, { iris: 0 }, { iris: 1, duration: 6.5, ease: "power3.inOut" }, 12);
+  hl.fromTo(P, { inn: 0 }, { inn: 1, duration: 4.5, ease: "power3.out" }, 16.5);
+  hl.fromTo(P, { lift: 0 }, { lift: 1, duration: 5, ease: "power3.inOut" }, 21);
+  [2, 1, 3, 0, 4].forEach(function (k, j) { hl.fromTo(D[k], { v: 0 }, { v: 1, duration: 5, ease: "power3.out" }, 22 + j * .9); });
+  hl.fromTo(P, { spread: 0 }, { spread: 1, duration: 7, ease: "power3.inOut" }, 24.5);
+  hl.fromTo(P, { lab: 0 }, { lab: 1, duration: 5, ease: "power2.out" }, 29.5);
+  hl.to({}, { duration: 1 }, 36.5);
+
+  function houseUpd() {   // v61 (12 Dec, Adewale): the cue shows from the House's first frame, so the stage is never an empty box
+    var t = 100 + hl.time();   // the House's own v40 time
     // the House: map away, coin out of her mark, lift, iris
     var aw = P.away, c = P.coin, o = P.out;
-    stage.style.opacity = (1 - aw).toFixed(3);
-    stage.style.filter = aw > 0 ? "blur(" + (aw * 6).toFixed(1) + "px)" : "";
-    stage.style.visibility = aw >= .999 ? "hidden" : "";
-    sec.classList.toggle("is-house", t > 100);
     var cx = GEO.ix * (1 - c), cy = GEO.iy * (1 - c), sc = GEO.f * (.08 + .92 * c) * (1 + .5 * o);
     coinBox.style.transform = "translate(" + cx.toFixed(1) + "px," + (cy + GEO.cy).toFixed(1) + "px) rotate(" + (-540 * (1 - c)).toFixed(1) + "deg) scale(" + sc.toFixed(4) + ")";
     coinBox.style.opacity = (c <= 0 ? 0 : Math.min(1, c * 6) * (1 - o)).toFixed(3);
     coinBox.style.visibility = c <= 0 || o >= 1 ? "hidden" : "visible";
-    hint2.style.opacity = (Math.max(0, Math.min(1, (t - 107.5) / 1.5)) * Math.max(0, 1 - (t - 110.5) / 1.2)).toFixed(3);
+    hint2.style.opacity = (Math.max(0, Math.min(1, (t - 100.2) / 1.2)) * Math.max(0, 1 - (t - 110.5) / 1.2)).toFixed(3);
     // the Midas touch: as the coin lifts, molten gold blooms from it and a burst of gold dust flies out
     var mo = Math.max(0, Math.min(1, (t - 110.5) / 8.5)), bloom = Math.sin(Math.PI * mo);
     midas.style.opacity = (bloom * .8).toFixed(3); midas.style.transform = "translate(" + (GEO.ix * 0).toFixed(1) + "px," + GEO.cy.toFixed(1) + "px) scale(" + (.4 + 1.6 * mo).toFixed(3) + ")";
@@ -330,7 +402,7 @@
     irisIn.classList.toggle("is-gilt", P.inn > .96);
     iris.style.clipPath = "circle(" + (P.iris * 88).toFixed(2) + "% at 50% " + (50 + 0).toFixed(1) + "%)";
     iris.style.visibility = P.iris <= 0 ? "hidden" : "visible";
-    var vh2 = sticky.clientHeight, vw2 = sticky.clientWidth, phoneNow = phoneMQ.matches, lf = P.lift, inn = P.inn;
+    var vh2 = hbox.clientHeight, vw2 = hbox.clientWidth, phoneNow = phoneMQ.matches, lf = P.lift, inn = P.inn;
     // the ring of light rides the opening edge, then lets go
     var R = P.iris * .88 * Math.sqrt(vw2 * vw2 + vh2 * vh2) / Math.SQRT2;
     ring.style.width = ring.style.height = (2 * R).toFixed(1) + "px"; ring.style.marginLeft = ring.style.marginTop = (-R).toFixed(1) + "px";
@@ -372,7 +444,7 @@
         f.classList.toggle("is-small", r[3] < 150 || r[2] < 150);
         f.classList.toggle("is-gilt", sp > .97 && v > .97);   // the gleam passes once as it lands
       });
-      if (motes) { motes.style.opacity = lab.toFixed(3); motesOn(lab > 0 && t < tl.duration() - .5); }
+      if (motes) { motes.style.opacity = lab.toFixed(3); motesOn(lab > 0 && t < 136); }
     } else {
       deck.forEach(function (f) { f.style.visibility = "hidden"; f.style.opacity = 0; f.classList.remove("is-live", "is-gilt"); });
       if (motes) { motes.style.opacity = 0; motesOn(false); }
@@ -390,68 +462,37 @@
       mCtx.beginPath(); mCtx.arc(q.x, q.y, q.r, 0, 6.283); mCtx.fillStyle = "rgba(244,176,62," + (.25 + .45 * Math.abs(Math.sin(tm / 1400 + q.a))).toFixed(3) + ")"; mCtx.fill(); });
     requestAnimationFrame(moteFrame);
   }
-  tl.eventCallback("onUpdate", derived);
-  tl.progress(1).progress(0); derived();
+  hl.eventCallback("onUpdate", houseUpd);
+  hl.progress(1).progress(0); houseUpd();
+  layout();
 
-  var lst = ST.create({
-    trigger: pinWrap || sec, start: "top top", end: "bottom bottom", scrub: .6, animation: tl, invalidateOnRefresh: true,
-    onRefreshInit: layout,
-    onRefresh: function () { var pr = tl.progress(); tl.progress(1).progress(pr); derived(); }
-  });
   // once open, the map follows the hand a little
   var tx = 0, ty = 0, px = 0, py = 0, raf = 0;
-  map.addEventListener("pointermove", function (e) { var r = map.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; if (!raf) raf = requestAnimationFrame(tilt); });
+  map.addEventListener("pointermove", function (e) { return; var r = map.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; if (!raf) raf = requestAnimationFrame(tilt); });
   map.addEventListener("pointerleave", function () { tx = ty = 0; if (!raf) raf = requestAnimationFrame(tilt); });
   function tilt() {
     px += (tx - px) * .08; py += (ty - py) * .08;
-    if (sec.classList.contains("is-open")) paper.style.transform = "rotateY(" + (px * 3).toFixed(2) + "deg) rotateX(" + (-py * 2.5).toFixed(2) + "deg)";
+    /* v63 (12 Dec, Adewale): map hover. The 3D tilt of the paper broke hit-testing (elementFromPoint returned .lo-lean over every pin), so it is off */ if (false && sec.classList.contains("is-open") && !exploring) paper.style.transform = "rotateY(" + (px * 3).toFixed(2) + "deg) rotateX(" + (-py * 2.5).toFixed(2) + "deg)";
     raf = Math.abs(tx - px) + Math.abs(ty - py) > .002 ? requestAnimationFrame(tilt) : 0;
   }
-  window.addEventListener("load", function () { ST.refresh(); });
 
-  // v39 — the map tours itself: the seal breaks and the map opens, each place is visited in turn, and it
-  // rests on the whole island. The reader's own scroll, or a chosen place, takes over.
-  if (window.IsaTour) {
-    var STOPS = [40].concat(PLACES.map(function (pl, k) { return AT(k) + 6.4; })).concat([92, 135.5]);
-    window.IsaTour.create({
-      sec: sec,
-      range: function () { return [lst.start, lst.end]; },
-      stops: function () { var d = tl.duration(); return STOPS.map(function (u) { return lst.start + (lst.end - lst.start) * u / d; }); },
-      dwell: function (k) { return k < 0 ? 1400 : k === 0 ? 1200 : 5200; },
-      glide: function (k) { return k === 0 ? 3.6 : k === STOPS.length - 1 ? 6.2 : k === STOPS.length - 2 ? 2.8 : 3.2; },
-      hold: function () { return focus >= 0 || skipped; },
-      holdEl: copy, holdTest: function (t) { return !!(t.closest && t.closest(".lo-list")); },
-      pauseBtn: $("[data-lo-auto]"), pauseLabel: "Pause the tour of the map", resumeLabel: "Resume the tour of the map",
-      onFrac: function (f) { sec.style.setProperty("--auto", f.toFixed(3)); }
+  // v63: pinned while the opening scrubs (as HEAD), then the pin releases
+  var watch = sec.querySelector(".lo-sticky") || sec;
+  if (window.ScrollTrigger) {
+    gsap.registerPlugin(window.ScrollTrigger);
+    var pw = document.createElement("div"); pw.className = "lo-open-pin"; watch.parentNode.insertBefore(pw, watch); pw.appendChild(watch);
+    openST = window.ScrollTrigger.create({ trigger: pw, start: "top top", end: "bottom bottom", scrub: .6, animation: tl, invalidateOnRefresh: true,
+      onRefreshInit: layout, onRefresh: function () { var pr = tl.progress(); tl.progress(1).progress(pr); mapUpd(); } });
+  } else { tl.progress(1); }
+  // v60 (12 Dec, Adewale): House reveal restored. The House's own screen is pinned (CSS sticky inside .lo-house-pin) and the
+  // coin, the iris, the title and the five cards are scrubbed by the scroll, as in v40. The map above is untouched and never pins.
+  if (window.ScrollTrigger && hpin) {
+    window.ScrollTrigger.create({
+      trigger: hpin, start: "top top", end: "bottom bottom", scrub: .6, animation: hl, invalidateOnRefresh: true,
+      onRefresh: function () { var pr = hl.progress(); hl.progress(1).progress(pr); houseUpd(); }
     });
   }
-  // v48: on phones each swipe is one moment of the map (assets/steps.js): open; each place; the whole island; the House
-  if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () { var d = tl.duration(); return [40].concat(PLACES.map(function (pl, k) { return AT(k) + 6.4; })).concat([99.2, 135.5]).map(function (u) { return lst.start + (lst.end - lst.start) * u / d; }); } });
-  // v48 (the user): "Skip the map" simply ends the map. No glide through the remaining places: a quick dusk
-  // veil, and behind it the page is set where the map has finished, on the whole island, at the threshold of
-  // the House of Sujimoto. The tour then waits there: the reader's own next scroll (one swipe on a phone)
-  // calls in the transition to the House.
-  var skipBtn = $("[data-lo-skip]"), skipped = false, skipVeil = null;
-  function untilTouched() {
-    var off = function (e) { if (e.type === "keydown" && !/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| |Spacebar)$/.test(e.key)) return; skipped = false; ["wheel", "touchstart", "keydown"].forEach(function (t) { window.removeEventListener(t, off, true); }); };
-    ["wheel", "touchstart", "keydown"].forEach(function (t) { window.addEventListener(t, off, { capture: true, passive: true }); });
-  }
-  if (skipBtn) skipBtn.addEventListener("click", function () {
-    var end = lst.start + (lst.end - lst.start) * 99.2 / tl.duration(), l = window.lenis;
-    if (focus >= 0) release();
-    skipped = true;
-    var jumpTo = function () { if (l && l.scrollTo) l.scrollTo(end, { immediate: true, force: true }); else window.scrollTo(0, end); if (ST.update) ST.update(); };
-    if (reduced) { jumpTo(); untilTouched(); return; }
-    if (!skipVeil) { skipVeil = document.createElement("div"); skipVeil.className = "lo-veil"; skipVeil.setAttribute("aria-hidden", "true"); document.body.appendChild(skipVeil); }
-    skipVeil.classList.remove("is-off"); void skipVeil.offsetWidth; skipVeil.classList.add("is-on");
-    setTimeout(function () {
-      jumpTo();
-      requestAnimationFrame(function () { requestAnimationFrame(function () {
-        jumpTo(); untilTouched();
-        setTimeout(function () { skipVeil.classList.add("is-off"); setTimeout(function () { skipVeil.classList.remove("is-on", "is-off"); }, 900); }, 120);
-      }); });
-    }, 420);
-  });
+  window.addEventListener("load", function () { layout(); });
   // the meeting with the wine of Why invest above: the top is still wine as the page arrives, clearing to the dusk
-  ST.create({ trigger: sec, start: "top bottom", end: "top top", onUpdate: function (s) { sec.style.setProperty("--lo-in", (1 - s.progress).toFixed(3)); } });
+  if (window.ScrollTrigger) { window.ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "top top", onUpdate: function (s) { sec.style.setProperty("--lo-in", (1 - s.progress).toFixed(3)); } }); }
 })();

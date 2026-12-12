@@ -58,21 +58,21 @@ em, i, cite { font-synthesis: none; }
 /* section titles */
 /* every title is set in the main face; the scenes that are pinned to the screen keep their own tuned
    sizes (they are fitted to the viewport), the open sections take the scale */
-.su-h, .cl-title, .rs-h, .hs-pt, .lo-house-t, .bd-h2, .hg-h, .am-h, .gr-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 {
+.su-h, .cl-title, .rs-h, .hs-pt, .lo-house-t, .bd-h2, .hg-h, .am-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 {
   font-family: var(--f-main); letter-spacing: var(--tr-head); }
-.rs-h, .gr-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 { font-size: var(--t-h2); line-height: var(--lh-head); }
+.rs-h, .ft-h, .rl-title, body.sub .sec-title, body.sub h2 { font-size: var(--t-h2); line-height: var(--lh-head); }
 .hs-pt { font-size: var(--t-h3); }
 /* the accent inside any title: blackletter, a touch larger, no tracking */
-.su-h em, .cl-title em, .rs-h em, .hs-pt em, .lo-title em, .lo-house-t em, .bd-h2 em, .hg-h em, .am-h em, .gr-h em, .ceo-t em, .ft-h em, .fp-h em,
+.su-h em, .cl-title em, .rs-h em, .hs-pt em, .lo-title em, .lo-house-t em, .bd-h2 em, .hg-h em, .am-h em, .ceo-t em, .ft-h em, .fp-h em,
 body.sub h1 em, body.sub h2 em, body.sub h3 em { font-family: var(--f-alt); letter-spacing: 0; font-size: 1.08em; }
 /* leads and body copy */
-.su-sub, .cl-sub, .lo-p, .lo-house-p, .rt-sub, .bd-p, .rs-lead, .am-p, .gr-p, .su-line, .cl-say, .fq-a, .fq-inline p, .hv-sm,
+.su-sub, .cl-sub, .lo-p, .lo-house-p, .rt-sub, .bd-p, .rs-lead, .am-p, .su-line, .cl-say, .fq-a, .fq-inline p, .hv-sm,
 body.sub .lead { font-family: var(--f-text); font-weight: 300; line-height: var(--lh-text); }
 .rt-sub, .rs-lead, body.sub .lead { font-size: var(--t-lead); }
 /* the quotations read in the main face, upright (Poppins has no true italic, and a slanted one is never used) */
 .cl-quote, .ceo-q, .now-quote, blockquote, body.sub .story-quote, body.sub .ceo-quote { font-family: var(--f-main); font-style: normal; }
 /* kickers and tags */
-.su-k, .cl-k, .hs-k, .lo-k, .rs-k, .am-k, .gr-k, .hx-eyebrow, .fq-desk-k, .su-kind, .su-p-tag, body.sub .mini, body.sub .tag {
+.su-k, .cl-k, .hs-k, .lo-k, .rs-k, .am-k, .hx-eyebrow, .fq-desk-k, .su-kind, .su-p-tag, body.sub .mini, body.sub .tag {
   font-family: var(--f-label); font-weight: 500; letter-spacing: var(--tr-label); text-transform: uppercase; }
 /* buttons */
 .rl-btn-label, .btn, .nx-cta, .su-next, .mobile-contact-bar a, #mmenu.mm .mm-cta .rl-btn-label { font-family: var(--f-label); font-weight: 500; text-transform: uppercase; }
@@ -92,7 +92,7 @@ body.sub .mini, body.sub .tag, body.sub .soon, body.sub .jt-k, body.sub .jc-no, 
 
 /* ---------- v42: the case rule and the retired faces ---------- */
 /* headings are never forced to capitals; the gilded word is always the blackletter */
-h1, h2, h3, .su-h, .cl-title, .rs-h, .hs-pt, .lo-title, .lo-house-t, .bd-h1, .bd-h2, .hg-h, .am-h, .gr-h, .ceo-t, .ft-h, .fp-h, .lt-to, .fq2-h { text-transform: none; font-variant: normal; }
+h1, h2, h3, .su-h, .cl-title, .rs-h, .hs-pt, .lo-title, .lo-house-t, .bd-h1, .bd-h2, .hg-h, .am-h, .ceo-t, .ft-h, .fp-h, .lt-to, .fq2-h { text-transform: none; font-variant: normal; }
 .bd-acc { font-family: var(--f-alt) !important; letter-spacing: 0 !important; font-size: 1.06em; }
 .fl-big { font-family: var(--f-main); }
 

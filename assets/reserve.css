@@ -10,31 +10,12 @@
    They stay in the page for their data (the residence list lives in #pioneer). */
 #ownership, #vertical-world, #ascent, #film, #pioneer, #timeline, body > .ticker, body > .ticker-note, main > .ticker, main > .ticker-note { display: none !important; }
 
-.rs-k, .gr-k { font: 500 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--dz-gold); }
-.rs-h, .gr-h { margin: 14px 0 0; font: 400 clamp(36px, 3.9vw, 56px)/1.04 var(--f-main); color: #fffdf8; }
-.rs-h em, .gr-h em { font-family: var(--f-alt); font-style: normal; color: var(--dz-gold-hi); font-size: 1.08em; }
-
-/* ---------- SCENE 09: the site film ---------- */
-#ground.gr { position: relative; padding: 0 clamp(14px, 2.8vw, 40px) clamp(56px, 7vw, 96px); background: var(--dz-wine); }
-.gr-card { position: relative; height: clamp(440px, 50vw, 720px); border-radius: 16px; overflow: hidden; background: var(--dz-wine); isolation: isolate; cursor: pointer; }
-.gr-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.gr-veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(26,14,14,.92) 0%, rgba(26,14,14,.35) 45%, rgba(26,14,14,0) 70%), linear-gradient(0deg, rgba(26,14,14,.7), transparent 40%); }
-.gr-copy { position: absolute; left: clamp(24px, 6vw, 88px); bottom: clamp(28px, 6vw, 88px); width: min(560px, 100% - 48px); display: flex; flex-direction: column; gap: 20px; }
-.gr-h { margin: 0; line-height: 1.05; }
-.gr-play { align-self: flex-start; display: inline-flex; align-items: center; gap: 16px; padding: 0; border: 0; background: none; cursor: pointer; color: #fffdf8; font: 500 12px var(--f-label); letter-spacing: .16em; text-transform: uppercase; }
-.gr-orb { position: relative; width: 64px; height: 64px; border-radius: 50%; background: var(--dz-gold); display: flex; align-items: center; justify-content: center; transition: transform .5s cubic-bezier(.16,1,.3,1); }
-.gr-orb svg path { fill: var(--dz-wine); }
-.gr-orb::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgba(244,176,62,.55); animation: gr-ring 2.4s ease-out infinite; }
-@keyframes gr-ring { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
-.gr-play:hover .gr-orb { transform: scale(1.08); }
-/* the film, opened full screen from the card */
-.gr-film { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: rgba(10,5,5,.94); clip-path: var(--from); transition: clip-path .7s cubic-bezier(.7,0,.2,1); }
-.gr-film.open { clip-path: inset(0 0 0 0 round 0); }
-.gr-film video { width: min(92vw, 160vh); max-height: 86vh; border-radius: 10px; box-shadow: 0 40px 120px rgba(0,0,0,.7); }
-.gr-film-close { position: absolute; top: 22px; right: 26px; padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(244,176,62,.6); background: rgba(26,14,14,.6); color: #fffdf8; cursor: pointer; font: 500 11px var(--f-label); letter-spacing: .16em; text-transform: uppercase; }
+.rs-k { font: 500 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--dz-gold); }
+.rs-h { margin: 14px 0 0; font: 400 clamp(36px, 3.9vw, 56px)/1.04 var(--f-main); color: #fffdf8; }
+.rs-h em { font-family: var(--f-alt); font-style: normal; color: var(--dz-gold-hi); font-size: 1.08em; }
 
 /* ---------- SCENE 10: choose your residence ---------- */
-#plate.rs { background: var(--dz-deep); border-top: 1px solid rgba(201,138,43,.25); padding: clamp(72px, 8vw, 104px) 0 clamp(72px, 8vw, 112px); }
+#plate.rs { background: var(--dz-deep); border-top: 0;   /* v61 (12 Dec, Adewale): the hairline is gone; #ceo fades into this background */ padding: clamp(72px, 8vw, 104px) 0 clamp(72px, 8vw, 112px); }
 .rs .fp-wrap { width: min(1264px, 100% - 2 * clamp(20px, 6vw, 88px)); }
 .rs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-bottom: 40px; }
 .rs-lead { margin: 0; max-width: 440px; font: 300 16px/1.65 var(--f-text); color: var(--dz-soft); }
@@ -189,12 +170,14 @@
 .fq-fine { margin: 28px 0 0; font: 300 12px var(--f-text); color: #a8987e; }
 
 /* ---------- the footer: the bust in its frame ---------- */
+/* v53 (12 Dec, Adewale): footer is content-height: a two-column grid, the bust fills its column (no fixed 540/560/821px) */
 footer.ft { position: relative; padding: clamp(14px, 2.8vw, 40px); background: var(--dz-wine); color: #ede3d0; }
-.ft-card { position: relative; min-height: 540px; border-radius: 16px; background: var(--dz-crimson); overflow: hidden; isolation: isolate; }
+.ft-card { position: relative; display: grid; grid-template-columns: clamp(230px, 37%, 560px) minmax(0, 1fr); min-height: clamp(420px, 38vw, 540px); border-radius: 16px; background: var(--dz-crimson); overflow: hidden; isolation: isolate; }
 .ft-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(40% 70% at 18% 80%, rgba(244,176,62,.16), transparent 70%), radial-gradient(60% 60% at 90% 0%, rgba(0,0,0,.25), transparent 70%); }
-.ft-bust { position: absolute; left: -44px; bottom: -294px; height: 821px; width: auto; pointer-events: none; transform-origin: 50% 100%; will-change: transform; }
-.ft-bust img { height: 100%; width: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.35)); }
-.ft-body { position: relative; margin-left: 560px; padding: 88px 96px 40px 0; min-height: 540px; display: flex; flex-direction: column; }
+/* v53: the bust is a grid cell stretched to the card height; the figure fills it, bottom-aligned */
+.ft-bust { position: relative; grid-column: 1; grid-row: 1; overflow: hidden; pointer-events: none; transform-origin: 50% 100%; will-change: transform; }
+.ft-bust img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.35)); }
+.ft-body { position: relative; grid-column: 2; grid-row: 1; padding: clamp(36px, 5vw, 88px) clamp(24px, 5vw, 96px) clamp(24px, 2.6vw, 40px) 0; min-width: 0; display: flex; flex-direction: column; }
 .ft-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
 .ft-h { margin: 0; font: 400 clamp(40px, 3.9vw, 56px)/1 var(--f-main); color: #fffdf8; }
 .ft-h em { font-family: var(--f-alt); font-style: normal; color: var(--dz-gold-hi); }
@@ -203,7 +186,7 @@ footer.ft { position: relative; padding: clamp(14px, 2.8vw, 40px); background: v
 .ft-social svg { width: 18px; height: 18px; fill: none; stroke: var(--dz-gold); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s; }
 .ft-social a:hover { background: var(--dz-gold); transform: translateY(-3px); } .ft-social a:hover svg { stroke: var(--dz-crimson); }
 .ft-about { margin: 22px 0 0; max-width: 460px; font: 300 14px/1.7 var(--f-text); color: rgba(237,227,208,.82); }
-.ft-cols { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 28px; align-items: end; margin-top: auto; padding-top: 24px; font: 300 13px/1.7 var(--f-text); }
+.ft-cols { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 24px clamp(18px, 2vw, 28px); align-items: end; margin-top: auto; padding-top: 24px; font: 300 13px/1.7 var(--f-text); }
 .ft-cols::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(201,138,43,.5); transform-origin: left; transform: scaleX(var(--ft-line, 1)); }
 .ft-cols > div { display: flex; flex-direction: column; }
 .ft-k { font: 500 11px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--dz-gold); margin-bottom: 4px; }
@@ -225,11 +208,6 @@ footer.ft { position: relative; padding: clamp(14px, 2.8vw, 40px); background: v
 .dz-ready .rs-card.is-in .fp-sel, .dz-ready .rs-card.is-in .rs-field, .dz-ready .rs-card.is-in .rs-total, .dz-ready .rs-card.is-in .rs-figs, .dz-ready .rs-card.is-in .rs-go { opacity: 1; transform: none; }
 .dz-ready .rs-card.is-in > :nth-child(3) { transition-delay: .45s; } .dz-ready .rs-card.is-in > :nth-child(4) { transition-delay: .55s; } .dz-ready .rs-card.is-in > :nth-child(5) { transition-delay: .65s; }
 .dz-ready .rs-card.is-in > :nth-child(6) { transition-delay: .75s; } .dz-ready .rs-card.is-in > :nth-child(7) { transition-delay: .85s; } .dz-ready .rs-card.is-in > :nth-child(9) { transition-delay: .95s; }
-.dz-ready .gr-card { clip-path: inset(8% 6% 8% 6% round 28px); transition: clip-path 1.6s cubic-bezier(.16,1,.3,1); }
-.dz-ready .gr-card.is-in { clip-path: inset(0 0 0 0 round 16px); }
-.dz-ready .gr-copy > * { opacity: 0; transform: translateY(20px); transition: opacity 1s, transform 1.2s cubic-bezier(.16,1,.3,1); }
-.dz-ready .gr-card.is-in .gr-copy > * { opacity: 1; transform: none; }
-.dz-ready .gr-card.is-in .gr-copy > :nth-child(2) { transition-delay: .2s; } .dz-ready .gr-card.is-in .gr-copy > :nth-child(3) { transition-delay: .4s; }
 .dz-ready .ft-card { clip-path: inset(0 0 100% 0 round 16px); transition: clip-path 1.5s cubic-bezier(.7,0,.2,1); }
 .dz-ready .ft-card.is-in { clip-path: inset(0 0 0 0 round 16px); }
 
@@ -242,27 +220,13 @@ footer.ft { position: relative; padding: clamp(14px, 2.8vw, 40px); background: v
   .rs .fp-hint { top: 40px; }
   .rs .rs-card { padding: 24px 22px; }
   .fq-card { padding: 30px 26px; min-height: 360px; }
-  .ft-card { min-height: 0; }
-  .ft-bust { position: relative; left: auto; bottom: auto; height: auto; width: 62%; margin: 6px 0 -6% -4%; -webkit-mask: linear-gradient(#000 72%, transparent 98%); mask: linear-gradient(#000 72%, transparent 98%); }
-  .ft-bust img { width: 100%; height: auto; }
-  .ft-body { margin-left: 0; padding: 0 24px 28px; min-height: 0; }
-  .ft-top { flex-direction: column; }
-  .ft-cols { grid-template-columns: 1fr 1fr; margin-top: 28px; }
-  .ft-badge { grid-column: 1 / 3; justify-self: start; height: 80px; }
 }
 @media (max-width: 560px) {
   .rs .rf-row.two { grid-template-columns: 1fr; }
   .rs .rs-figs { grid-template-columns: 1fr 1fr; } .rs .rs-figs > div:nth-child(3) { grid-column: 1 / 3; padding-left: 0; border-left: 0; border-top: 1px solid rgba(92,26,26,.15); }
-  .gr-card { height: 118vw; }
-  .gr-veil { background: linear-gradient(0deg, rgba(26,14,14,.95) 0%, rgba(26,14,14,.4) 55%, rgba(26,14,14,.1) 100%); }
   .fq-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -20px; padding-right: 20px; } .fq-tabs::-webkit-scrollbar { display: none; }
   .fq-tabs button { flex: none; }
   .fq-list button { font-size: 16px; padding: 14px 4px; }
-  .ft-cols { grid-template-columns: 1fr; }
-  .ft-badge { grid-column: auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gr-orb::before { animation: none; }
 }
 footer.ft { border: 0; }
 footer.ft .ft-cols a { display: inline; padding: 0; }
@@ -448,3 +412,97 @@ footer.ft .ft-cols a { display: inline; padding: 0; }
 
 /* v37.14: the residence board is gone; the form opens the section, with the heading it already had */
 #plate .fp-wrap > .rs-reg:first-child { margin-top: 0; }
+
+/* v54 (12 Dec, Adewale): mobile form. Phones (600px and under) get a short reservation form: short copy, tight
+   fields, unit and quantity on one row, the note behind a toggle, the film box and the three bullet points left out.
+   Wider screens are unchanged: the short copy and the toggle stay hidden there. */
+.rs-short, .rf-note-toggle { display: none; }
+@media (max-width: 860px) {   /* v68: was 600px; the same short form now serves tablets and large phones too */
+  .rs-long { display: none; } .rs-short { display: inline; }
+  #plate .rs-tower.rs-box { display: none; }              /* decorative film box (aria-hidden): ~440px of height */
+  #plate .rs-reg.rs41 { padding: 22px 16px 18px; gap: 16px; margin-top: 0; }
+  .rs-side .rs-h3 { margin-top: 8px; font-size: 28px; }
+  .rs-side .rs-p { margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+  .rs .reg-points { display: none; }
+  .rs .reg-contact { margin-top: 10px; gap: 4px 18px; }
+  .rs .reg-contact a { padding: 6px 0; border: 0; border-radius: 0; font-size: 11px; letter-spacing: .08em; }
+  .rs .reg-form { gap: 14px; }
+  .rs .rf-row { gap: 14px 12px; }
+  .rs .rf-row.two.rf-uq { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); position: relative; }
+  .rs .rf-field label { font-size: 10px; letter-spacing: .16em; line-height: 1.2; }
+  .rs .rf-field input, .rs .rf-field select, .rs .rf-field textarea { margin-top: 2px; font-size: 16px; }
+  .rs .rf-field input, .rs .rf-field select { height: 46px; padding: 0; }
+  .rs .rf-field textarea { padding: 8px 0; }
+  .rs .rf-err { margin-top: 4px; font-size: 12px; line-height: 1.35; }
+  /* the unit picker: compact button; its list spans the whole unit + quantity row, not just the 70% column */
+  .rs .pk { margin-top: 2px; position: static; }
+  .rs .rf-uq .rf-field:first-child { position: static; }
+  .rs .pk-btn { min-height: 46px; padding: 4px 36px 4px 12px; border-radius: 10px; }
+  .rs .pk-car { right: 10px; }
+  .rs .pk-v b { font-size: 15px; }
+  .rs .pk-v small { font-size: 11.5px; }
+  /* the optional note */
+  .rs .rf-note-toggle { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; margin: -6px 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
+    color: var(--dz-gold-hi); font: 500 11px var(--f-label); letter-spacing: .14em; text-transform: uppercase; }
+  .rs .rf-note-toggle i { position: relative; width: 14px; height: 14px; }
+  .rs .rf-note-toggle i::before, .rs .rf-note-toggle i::after { content: ""; position: absolute; left: 1px; right: 1px; top: 6px; height: 1.5px; background: currentColor; transition: transform .3s; }
+  .rs .rf-note-toggle i::after { transform: rotate(90deg); }
+  .rs .rf-note-toggle[aria-expanded="true"] i::after { transform: none; }
+  .rs .rf-note-toggle:focus-visible { outline: 2px solid var(--dz-gold-hi); outline-offset: 3px; border-radius: 4px; }
+  .rs .rf-note-row:not(.is-open) .rf-field { display: none; }
+  .rs .rf-note-row .rf-field label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }  /* the toggle names it */
+  .rs .rf-note-row .rf-field textarea { margin-top: 0; }
+  .rs .rf-submit { height: 52px; margin-top: 0; }
+  .rs .rf-fine { margin-top: 0; font-size: 12px; line-height: 1.4; text-align: center; }
+}
+
+/* v68 (12 Dec, Adewale): tablet form. 601-860px keeps the v54 short form above (short copy, no bullets, tight fields, note toggle,
+   unit + units on one row; email and phone sit side by side here), and instead of hiding the tower film it becomes a short banner.
+   Banner and card share one centred ~600px column. Phones (600px and under) and desktop (over 860px) are unchanged. */
+@media (min-width: 601px) and (max-width: 860px) {
+  #plate .rs-tower.rs-box { display: block; grid-column: 1; grid-row: 1; width: 100%; max-width: 600px; height: 300px; min-height: 0; margin: 0 auto 14px; }
+  .rs-box .rs-tower-img video, .rs-box .rs-tower-img img { object-position: 50% 30%; }
+  .rs-box .rs-tower-img img.rs-poster { object-position: 50% 30%; }
+  .rs-box figcaption { left: 22px; right: 22px; bottom: 16px; flex-direction: row; align-items: baseline; gap: 10px; }
+  .rs-box figcaption b { font-size: 40px; line-height: 1; }
+  #plate .rs-reg.rs41 { width: 100%; max-width: 600px; margin: 0 auto; padding: 26px 28px 22px; }
+  .rs .reg-contact a { font-size: 11.5px; }
+  section#plate.fp { padding-top: 40px; padding-bottom: 40px; }
+}
+
+/* v53 (12 Dec, Adewale): footer. The bust keeps its column (~37%) down to 601px; narrower screens drop it (phones in mobile.css).
+   Content gives way instead: three link columns with the badge on its own row, then two columns, smaller heading. */
+@media (max-width: 1180px) {
+  .ft-cols { grid-template-columns: 1fr 1fr 1.2fr; }
+  .ft-badge { grid-column: 1 / -1; justify-self: start; height: 64px; }
+}
+@media (max-width: 1000px) {
+  .ft-cols { grid-template-columns: 1fr 1fr; }
+  .ft-badge { grid-column: auto; justify-self: start; align-self: end; height: 72px; }
+  .ft-top { flex-wrap: wrap; gap: 14px 16px; }
+  .ft-h { flex: 1 0 100%; }
+  .ft-social a { width: 38px; height: 38px; }
+  .ft-base { padding-right: 64px; }   /* clears the WhatsApp button */
+}
+@media (max-width: 600px) {
+  .ft-card { display: block; min-height: 0; }
+  .ft-bust { display: none; }
+  .ft-body { padding-left: 20px; }
+}
+
+/* v66 (12 Dec, Adewale): footer bust. The ornate frame is scaled to fill its column (16-24px of margin each side), its top sits level with the
+   heading, and the pedestal runs off the card's bottom edge (clipped by the card's rounded corner). The frame art spans x 14.7%-85.4%, y 3.1%-97% of the picture. */
+@media (min-width: 601px) {
+  footer.ft .ft-card { --ft-pad-t: clamp(36px, 5vw, 88px); --ft-bust-t: clamp(20px, 2.5vw, 40px); }   /* v69: the frame starts above the heading */
+  /* the width is the larger of "frame fills the column" and "the plinth (the lowest ~12% of the picture) is past the card's bottom edge", so the base is never seen at any width or card height */
+  footer.ft .ft-bust { container-type: size; }
+  footer.ft .ft-bust img { inset: auto; left: 50%; top: var(--ft-bust-t); width: max(calc((100cqw - 40px) / .707), calc((100cqh - var(--ft-bust-t) + 30px) / 1.09)); max-width: none; height: auto; object-fit: fill; object-position: 50% 0; transform: translate(-50%, -3.1%); }
+}
+/* v66: the content column never outruns the card: heading on its own row, then the Reserve button and the socials, wrapping */
+@media (min-width: 601px) {
+  footer.ft .ft-card .ft-top { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 18px 20px; }
+  footer.ft .ft-card .ft-h { flex: 0 0 100%; width: auto; max-width: 100%; margin-right: 0; white-space: nowrap; }   /* v69: two balanced lines, set in the markup: "Built for the / next century." */
+  footer.ft .ft-card .ft-res-w { flex: 0 0 auto; display: inline-flex; max-width: 100%; }
+  footer.ft .ft-card .ft-res { display: inline-flex; align-self: auto; }
+  footer.ft .ft-card .ft-social { flex-wrap: wrap; align-self: auto; max-width: 100%; margin-left: 0; }
+}

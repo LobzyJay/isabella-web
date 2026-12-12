@@ -82,7 +82,12 @@
       g.ride = { cx: 700, h: 1000, y0: 132, y1: 884 - 1000 };
       g.scanY = [132, 450, 884];
       g.fin = { x: 562, y: 120, h: 760 }; g.fin.w = g.fin.h * TA;
-      g.callX = 968; g.callW = 384; g.x2 = 926; g.leadX = .8;
+      // v53 (12 Dec, Adewale): the callouts are placed from the real viewport, not from the 1440 canvas alone: the column
+      // (and the leaders' ends, 42 before it) is pulled in until it clears the screen's right edge by a safe margin
+      // (28px on screen), whatever the scale k and the side bars L are. g.L/g.T/g.k let setLead() know where the stage sits.
+      g.L = L; g.T = T; g.callW = 384; g.callX = 968; g.leadX = .8;
+      var xr = (vw - L) / k - 28 / k; if (g.callX + g.callW > xr) g.callX = Math.max(700, xr - g.callW);
+      g.x2 = g.callX - 42;
       g.slotTop = function (i) { return 92 + 138 * i; }; g.slotH = 88;
       g.rideCall = null;
     } else {
@@ -98,7 +103,7 @@
       // set as a directory, two columns of three, roof to ground, read left to right. No leader lines cross the page.
       var shortV = vh < 700, fh = (vh - nh) * (shortV ? .44 : .5);
       g.fin = { x: vw / 2 - fh * TA / 2, y: nh + (shortV ? 8 : 14), h: fh }; g.fin.w = fh * TA;
-      var gx = 18, gap = 14, colW = (vw - gx * 2 - gap) / 2, dTop = g.fin.y + fh + (shortV ? 12 : 22), dBot = vh - (shortV ? 14 : 26), rowH = (dBot - dTop) / 3;   // v49: no bar at the foot
+      var gx = 18, gap = 26,   /* v53 (12 Dec, Adewale): 14 -> 26: the two columns of floors no longer touch */  colW = (vw - gx * 2 - gap) / 2, dTop = g.fin.y + fh + (shortV ? 12 : 22), dBot = vh - (shortV ? 14 : 26), rowH = (dBot - dTop) / 3;   // v49: no bar at the foot
       g.dir = true; g.callX = 0; g.callW = vw; g.slotW = colW; g.x2 = 0; g.leadX = .84;
       g.slotLeft = function (i) { return gx + (i % 2) * (colW + gap); };
       g.slotTop = function (i) { return dTop + Math.floor(i / 2) * rowH; }; g.slotH = rowH - 8;
@@ -248,8 +253,11 @@
     // the six floors: each arrives as the scan line reaches it, its leader drawn out from the floor; then they hold
     var hot = -1;
     calls.forEach(function (c, k) {
-      var f0 = 1 - Z[k] - .02, f1 = k < 5 ? 1 - Z[k + 1] - .02 : 2;
-      var rv = t >= 72.2 ? 1 : riding ? soft(cl((rel - f0) / .07)) : 0, cv = riding ? soft(cl((rel - f0 - .03) / .05)) : rv;
+      // v53 (12 Dec, Adewale): the trigger is the floor itself (1 - Z[k], the same fraction of the tower's height the scan
+      // line is measured in: rel = (LY - b.y) / b.h, the 3D scan uses the same), no longer 2% (20px) early. The leader
+      // draws from the floor over .05 of the tower's height once the line is on it, then the words come in after it.
+      var f0 = 1 - Z[k], f1 = k < 5 ? 1 - Z[k + 1] : 2;
+      var rv = t >= 72.2 ? 1 : riding ? soft(cl((rel - f0) / .05)) : 0, cv = riding ? soft(cl((rel - f0 - .035) / .05)) : rv;
       if (riding && rel >= f0 && rel < f1) hot = k;
       var fy = b.y + b.h * (1 - Z[k]), x1 = b.x + b.w * G.leadX, slotC = G.slotTop(k) + G.slotH / 2;
       if (G.rideCall && t < 84.2) {
@@ -271,8 +279,12 @@
       } else {
         // v48 (the user): all six floors come out as the ride begins, soft and blurred, and each comes into focus
         // as the scan line reads it; when the ride is complete every floor stands sharp
-        var em = t >= 72.2 ? 1 : riding ? soft(cl((t - 30.2) / 3)) : 0, fo = cv, bl = 8 * (1 - fo) * em;
-        c.style.transform = "translateX(" + (10 * (1 - Math.max(fo, em * .6))).toFixed(1) + "px)"; c.style.width = "";
+        // v53 (12 Dec, Adewale): no soft pre-view of the floors still to come: each one shows only when the line reaches it
+        var em = t >= 72.2 ? 1 : 0, fo = cv, bl = 8 * (1 - fo) * em;
+        c.style.transform = "translateX(" + (10 * (1 - Math.max(fo, em * .6))).toFixed(1) + "px)";
+        // v53 (12 Dec, Adewale): phones, settled: each floor keeps its own column's width (it fell back to the full 100%, so the
+        // right-hand column ran 195px past the screen and the left one ran under it)
+        c.style.width = G.slotW ? G.slotW + "px" : "";
         c.style.opacity = Math.max(fo, em * .5).toFixed(3);
         c.style.filter = bl > .05 ? "blur(" + bl.toFixed(2) + "px)" : "";
         setLead(k, x1, fy, slotC, rv, rv);
@@ -290,9 +302,12 @@
     var pts = x1.toFixed(1) + "," + y1.toFixed(1) + " " + xm.toFixed(1) + "," + y1.toFixed(1) + " " + xe.toFixed(1) + "," + slotC.toFixed(1) + " " + x2.toFixed(1) + "," + slotC.toFixed(1);
     pl.setAttribute("points", pts); gl.setAttribute("points", pts);
     pl.style.strokeDashoffset = (1 - d).toFixed(3);
-    g.style.opacity = o > .01 ? "1" : "0";
+    // v53 (12 Dec, Adewale): a leader whose floor has gone up under the header is not drawn (it would start off screen)
+    var vis = G.phone ? 1 : cl((G.T + y1 * G.k - (navH() - 16)) / 36);
+    g.style.opacity = o > .01 ? vis.toFixed(3) : "0";
     var cc = g.querySelector("circle"); cc.setAttribute("cx", x1.toFixed(1)); cc.setAttribute("cy", y1.toFixed(1));
-    var tx = g.querySelector("text"); if (tx) { tx.setAttribute("x", (x1 + 9).toFixed(1)); tx.setAttribute("y", (y1 + 3.5).toFixed(1)); }
+    // v53 (12 Dec, Adewale): wide screens: the numeral sits just above the leader's first run, never on it (phones: beside the marker, no line there)
+    var tx = g.querySelector("text"); if (tx) { tx.setAttribute("x", (x1 + (G.phone ? 9 : 10)).toFixed(1)); tx.setAttribute("y", (y1 + (G.phone ? 3.5 : -8)).toFixed(1)); }
     g.querySelector(".bd-dm").setAttribute("transform", "translate(" + x2 + " " + slotC.toFixed(1) + ") rotate(45)");
     g.querySelector(".bd-dm").style.opacity = cl(d * 2 - 1).toFixed(3);
   }
@@ -350,7 +365,8 @@
     trigger: pin || sec, scrub: .6, animation: play, invalidateOnRefresh: true,
     start: function () { return "top+=" + lift() + " top"; },
     end: function () { return sheetOn() ? "bottom-=" + sticky.clientHeight + " bottom" : "bottom bottom"; },
-    onRefreshInit: function () { G = layout(); S3.W = G.W; S3.H = G.H; S3.scale = G.k; },
+    // v53 (12 Dec, Adewale): on every resize/refresh the scan band and feather follow the layout too (they were set once)
+    onRefreshInit: function () { G = layout(); S3.W = G.W; S3.H = G.H; S3.scale = G.k; S3.band = G.phone ? 40 : 70; S3.feather = G.phone ? 50 : 90; },
     onRefresh: function (self) { var p = play.progress(); tl.progress(1); tl.time(T0 + p * (tl.duration() - T0)); play.progress(p); derived(); flood(); setOn(self.scroll() > self.start + 1); },
     onUpdate: function (self) { setOn(self.scroll() > self.start + 1); }
   });
@@ -386,7 +402,7 @@
     var hotAt = function (t) {
       var u = cl((t - 30.2) / 42), ride = -(Math.cos(Math.PI * u) - 1) / 2, b = rideBox(ride), Y = G.scanY, s = u;
       var LY = s < .3 ? lp(Y[0], Y[1], soft(s / .3)) : s < .7 ? Y[1] : lp(Y[1], Y[2], soft((s - .7) / .3)), rel = cl((LY - b.y) / b.h), hot = -1;
-      for (var k = 0; k < calls.length; k++) { var f0 = 1 - Z[k] - .02, f1 = k < 5 ? 1 - Z[k + 1] - .02 : 2; if (rel >= f0 && rel < f1) hot = k; }
+      for (var k = 0; k < calls.length; k++) { var f0 = 1 - Z[k], f1 = k < 5 ? 1 - Z[k + 1] : 2; if (rel >= f0 && rel < f1) hot = k; }
       return hot;
     };
     window.IsaSteps.add({ sec: sec, stops: function () {

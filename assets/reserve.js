@@ -19,48 +19,6 @@
     els.forEach(function (e, k) { if (!e.style.getPropertyValue("--d")) e.style.setProperty("--d", (k % 4) * 120 + "ms"); io.observe(e); });
   }
 
-  /* ---------- SCENE 09: the site film ---------- */
-  var gr = $("[data-gr]");
-  if (gr) {
-    var loop = $("[data-gr-video]", gr), play = $("[data-gr-play]", gr);
-    reveal([gr], { threshold: .15 });
-    // the loop plays only while it is on screen (it loads lazily, as the page reaches it)
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) {
-        if (e.isIntersecting) { if (loop.preload !== "auto") loop.preload = "auto"; var p = loop.play(); if (p && p.catch) p.catch(function () {}); }
-        else loop.pause();
-      }); }, { rootMargin: "200px 0px" }).observe(gr);
-    } else loop.autoplay = true;
-    // "Watch the film": the card opens to fill the screen, with sound; close shrinks it back
-    var box, vid;
-    function inset(r) { var W = innerWidth, H = innerHeight; return "inset(" + (r.top / H * 100) + "% " + (100 - r.right / W * 100) + "% " + (100 - r.bottom / H * 100) + "% " + (r.left / W * 100) + "% round 16px)"; }
-    function build() {
-      box = document.createElement("div"); box.className = "gr-film"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "The site film");
-      box.innerHTML = '<button type="button" class="gr-film-close" aria-label="Close the film">✕ Close</button><video playsinline controls preload="metadata"></video>';
-      vid = $("video", box); vid.src = loop.currentSrc || loop.src; vid.poster = loop.getAttribute("poster") || "";
-      $(".gr-film-close", box).addEventListener("click", close);
-      box.addEventListener("click", function (e) { if (e.target === box) close(); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("open")) close(); });
-      document.body.appendChild(box);
-    }
-    function open() {
-      if (!box) build();
-      box.style.setProperty("--from", inset(gr.getBoundingClientRect()));
-      box.classList.remove("open"); box.style.display = "flex"; loop.pause();
-      if (window.lenis && window.lenis.stop) window.lenis.stop(); document.documentElement.style.overflow = "hidden";
-      void box.offsetWidth;
-      requestAnimationFrame(function () { box.classList.add("open"); vid.currentTime = 0; vid.muted = false; var p = vid.play(); if (p && p.catch) p.catch(function () {}); $(".gr-film-close", box).focus({ preventScroll: true }); });
-    }
-    function close() {
-      if (!box || !box.classList.contains("open")) return;
-      vid.pause(); box.style.setProperty("--from", inset(gr.getBoundingClientRect())); box.classList.remove("open");
-      document.documentElement.style.overflow = ""; if (window.lenis && window.lenis.start) window.lenis.start();
-      setTimeout(function () { box.style.display = "none"; var p = loop.play(); if (p && p.catch) p.catch(function () {}); }, 720);
-      play.focus({ preventScroll: true });
-    }
-    gr.addEventListener("click", open);
-  }
-
   /* ---------- SCENE 10: choose your residence ---------- */
   var rs = $("[data-rs]");
   if (rs) {

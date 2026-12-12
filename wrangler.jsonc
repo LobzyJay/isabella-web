@@ -1,0 +1,18 @@
+{
+  // Isabella de' Medici: Cloudflare Worker config (the site is a Worker with static assets, deployed from GitHub main).
+  "name": "isabella-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    // only the form route runs the code; every page, image and film is served straight from the assets
+    "run_worker_first": ["/api/*"]
+  },
+  // lets the Worker send the form email through Email Routing on isabellabysujimoto.com
+  "send_email": [{ "name": "SEND_EMAIL" }],
+  // keep LEAD_TO (set in the dashboard) when the next deploy from GitHub runs
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

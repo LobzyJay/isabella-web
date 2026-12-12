@@ -157,7 +157,8 @@
     var tin = i === N - 1 ? [88.94, 91.4, 94, 96.5] : [12.5 * i + .62, 12.5 * i + 3.12, 12.5 * i + 8.75, 12.5 * i + 11];
     tl.fromTo(txts[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: tin[1] - tin[0] }, D(tin[0]));
     tl.fromTo(titleWords[i], { yPercent: 110 }, { yPercent: 0, duration: 1.8, stagger: .3, ease: "power3.out" }, D(tin[0]));
-    tl.to(txts[i], { opacity: 0, y: -30, duration: tin[3] - tin[2] }, D(tin[2]));
+    // v54 (12 Dec, Adewale): the last room's words stay (nothing follows them now that the finale block is gone), so the scene ends on a full frame
+    if (i < N - 1 || more) tl.to(txts[i], { opacity: 0, y: -30, duration: tin[3] - tin[2] }, D(tin[2]));
   }
 
   // the gold bar, and the finale
@@ -173,7 +174,8 @@
   if (chips.length) tl.fromTo(chips, { opacity: 0, y: 22, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: 1.4, stagger: .2, ease: "power3.out" }, D(95.4));
   if (chips.length) tl.fromTo(chips.map(function (c) { return c.querySelector(".am-ic svg"); }), { "--draw": 80 }, { "--draw": 0, duration: 1.6, stagger: .2, ease: "power1.inOut" }, D(95.7));
   if (chips.length) tl.fromTo(chips.map(function (c) { return c.querySelector(".am-sheen"); }), { left: "-60%" }, { left: "130%", duration: 1.5, stagger: .2, ease: "power2.inOut" }, D(96.2));
-  tl.to([index, count], { opacity: 0, duration: 2.5 }, D(94.5));   // the finale has the stage to itself
+  // v54 (12 Dec, Adewale): only when there is a finale to hand the stage to; otherwise the index (and the Reserve button under it) stay to the last frame
+  if (more) tl.to([index, count], { opacity: 0, duration: 2.5 }, D(94.5));   // the finale has the stage to itself
   // settle into ink for Florence
   // v33.19: phones skip the fade to black (it read as an empty screen); the finale scrolls away and the next scene rises
   // v38: not when the building follows: the last room itself lifts away like a curtain over it (assets/building.js)
@@ -206,6 +208,13 @@
     onRefresh: function (self) { var q = tl.progress(); tl.progress(1).progress(q); derived(); if (on) snap(); setOn(self.scroll() > self.start + 1); },
     onUpdate: function (self) { setOn(self.scroll() > self.start + 1); }
   });
+
+  // v54 (12 Dec, Adewale): the pin's start/end follow the page: refresh once everything has loaded and whenever the document height changes
+  // (sections above/below resizing), so the scene never ends against stale heights
+  var lastH = document.documentElement.scrollHeight, rt = 0;
+  function recheck() { clearTimeout(rt); rt = setTimeout(function () { var h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 2) { lastH = h; ST.refresh(); } }, 300); }
+  window.addEventListener("load", function () { lastH = document.documentElement.scrollHeight; ST.refresh(); });
+  if (window.ResizeObserver) new ResizeObserver(recheck).observe(document.body);
 
   /* ---------- the index: click a room to go there ---------- */
   function scrollTo(y) { if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: "smooth" }); }

@@ -610,6 +610,19 @@ $$(".rv").forEach(el=>io.observe(el));
     form.elements.interest.value=requestedUnit;
   }
 
+  /* v68 (12 Dec, Adewale): tablet form. Breakpoint is now 860px, matching reserve.css. v54: mobile form. The optional note folds behind "Add a note" on phones (reserve.css hides
+     the field until .is-open; the textarea stays in the form and is sent when filled). Phones get a shorter placeholder. */
+  (function noteToggle(){
+    const row=form.querySelector(".rf-note-row"),tog=row&&row.querySelector(".rf-note-toggle"),ta=form.elements.note;
+    if(!tog||!ta)return;
+    const phone=matchMedia("(max-width:860px)"),longPh=ta.placeholder;
+    const setOpen=on=>{row.classList.toggle("is-open",on);tog.setAttribute("aria-expanded",on?"true":"false");};
+    tog.addEventListener("click",()=>{const on=!row.classList.contains("is-open");setOpen(on);if(on)ta.focus();});
+    const sync=()=>{ta.placeholder=phone.matches&&ta.dataset.phShort?ta.dataset.phShort:longPh;if(ta.value.trim())setOpen(true);};
+    (phone.addEventListener?phone.addEventListener("change",sync):phone.addListener(sync));sync();
+    form.addEventListener("reset",()=>setOpen(false));
+  })();
+
   function setErr(key,msg){
     const f=form.querySelector(`[name="${key}"]`);
     errs[key].textContent=msg||"";
@@ -641,7 +654,7 @@ $$(".rv").forEach(el=>io.observe(el));
     const d={};
     ["name","email","phone","note"].forEach(k=>d[k]=form.elements[k].value.trim());
     d.quantity=Number(form.elements.quantity.value);
-    d.interest=form.elements.interest.selectedOptions[0].text.trim();
+    const io=form.elements.interest.selectedOptions[0];d.interest=(io.dataset.full||io.text).trim(); /* v54: full label even if an option is shortened */
     d.units=(form.elements.units&&form.elements.units.value)||"";
     const contactLink=$("#rsWhatsapp"),contactLabel=contactLink.querySelector("span");
     const message=`Hello Isabella Sales Desk, I would like to reserve.\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nUnit of interest: ${d.interest}${d.units?`\nSelected units: ${d.units}`:""}\nNumber of units: ${d.quantity}${d.note?`\nMessage: ${d.note}`:""}`;
@@ -662,10 +675,12 @@ $$(".rv").forEach(el=>io.observe(el));
       if(!REDUCED)gsap.fromTo(success,{opacity:0,y:30,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1,ease:"power3.out"});
       if(sent){try{sessionStorage.removeItem("isa-sel");}catch(_){}}
     }
-    // Netlify Forms: the request is emailed to the sales desk (notification set in the Netlify dashboard)
-    const body=new URLSearchParams(new FormData(form)).toString();
-    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body})
-      .then(r=>done(r.ok)).catch(()=>done(false));
+    // the isabella-web Worker (src/enquiry.js) emails the request to info@isabellabysujimoto.com
+    const params=new URLSearchParams(new FormData(form));
+    params.set("interest",d.interest);
+    params.set("page",location.pathname);
+    fetch("/api/enquiry",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:params.toString()})
+      .then(r=>r.ok?r.json().then(j=>done(!!j.ok)):done(false)).catch(()=>done(false));
   });
 
   $("#rsAgain").addEventListener("click",()=>{

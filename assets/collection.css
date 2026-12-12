@@ -147,7 +147,8 @@
 .cl-facts i { font: 500 9.5px var(--f-label); font-style: normal; letter-spacing: .22em; color: #a7e3c7; }
 .cl-why .cl-acts { justify-content: space-between; }
 .cl-of { font: 400 13px var(--f-main); color: var(--cl-soft); letter-spacing: .1em; }
-.cl-vis { position: relative; height: 260px; flex: none; overflow: hidden; background: radial-gradient(80% 90% at 50% 100%, rgba(47,138,104,.28), rgba(10,48,38,.12) 60%, #160b0b); }
+/* v53 (12 Dec, Adewale): the picture area carries the card's own gradient (no brown band under or behind a picture) */
+.cl-vis { position: relative; height: 260px; flex: none; overflow: hidden; background: radial-gradient(80% 90% at 50% 100%, rgba(47,138,104,.28), rgba(10,48,38,.12) 60%, transparent), linear-gradient(180deg, #24120f, #1a0d0d); }
 .cl-vis img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; opacity: .9; }
 .cl-vis::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(26,13,13,0) 50%, rgba(26,13,13,.9)); pointer-events: none; }
 .cl-rn { font: 500 10px var(--f-label); letter-spacing: .24em; text-transform: uppercase; color: #a7e3c7; }

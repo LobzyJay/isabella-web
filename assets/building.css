@@ -62,6 +62,10 @@ html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: non
 .bd-lead.is-hot circle { fill: var(--bd-gold-hi); filter: drop-shadow(0 0 6px rgba(244,176,62,.95)); }
 .bd-lead .bd-dm rect { fill: var(--bd-wine); stroke: var(--bd-gold); } .bd-lead .bd-dm rect.in { fill: var(--bd-gold-hi); stroke: none; }
 
+/* v53 (12 Dec, Adewale): the numeral at each marker (set above the leader's first run by assets/building.js; it was unstyled
+   and sat on the line). Phones restyle it in mobile.css (.bd.bd-dir .bd-lead text). */
+.bd-lead text { font: 500 10px var(--f-label); letter-spacing: .12em; fill: #f4c97a; paint-order: stroke; stroke: rgba(14,7,8,.8); stroke-width: 3px; }
+
 /* ---------- the hero's words ---------- */
 .bd-hero { position: absolute; left: 96px; top: 236px; width: 640px; display: flex; flex-direction: column; gap: 26px; }
 .bd-h1 { margin: 0; font: 400 64px/1.06 var(--f-main); color: var(--bd-cream); }
@@ -214,6 +218,8 @@ html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: non
 .bd.is-settled .bd-call:hover strong { color: #fff3dc; }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   .bd-call strong, .bd-call em, .bd-call .am-k, .bd-n { text-shadow: 0 1px 10px rgba(12,6,6,.95), 0 0 3px rgba(12,6,6,.9); }
+  /* v53 (12 Dec, Adewale): the floors in their two columns: a column can shrink and its long line wraps inside it */
+  .bd-call > span { min-width: 0; } .bd-call strong, .bd-call em { overflow-wrap: anywhere; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   /* a shade across the right of the scene (not a box) so the six floors read cleanly over the sky */
@@ -229,11 +235,16 @@ html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: non
 .bd.bd-world .bd-sky, .bd.bd-world .bd-city, .bd.bd-world .bd-glow { visibility: hidden; }
 .bd.bd-world .bd-txtg { left: -1400px; right: 0; width: auto;
   background: linear-gradient(90deg, rgba(14,7,8,.86) 1400px, rgba(14,7,8,.62) 1746px, rgba(14,7,8,.28) 1976px, rgba(14,7,8,0) 2240px); }
+/* v53 (12 Dec, Adewale): the left wash had the same hard bottom edge (it is the stage's height): let it run past the screen */
+.bd.bd-world .bd-txtg { top: -4000px; bottom: -4000px; }
 .bd.bd-world .bd-top { left: -1400px; right: -1400px; width: auto; }
 .bd-kick { display: block; margin: 0 0 16px; color: var(--bd-gold, #c98a2b); letter-spacing: .2em; text-shadow: 0 1px 14px rgba(12,6,6,.8); }
 .bd-hero .bd-h1 { max-width: 11.5em; }
 /* the floors' callouts read on a soft dark wash once the world is behind them */
-.bd.bd-world .bd-calls::before { content: ""; position: absolute; z-index: -1; left: -150px; right: -900px; top: -80px; height: 1060px; pointer-events: none;
+/* v53 (12 Dec, Adewale): this wash was a fixed 1060px-high box in stage units, so wherever the scaled 1440x900 stage is shorter
+   than the screen (wide or short windows) it ended in a hard horizontal edge over the skyline. It now reaches far past the
+   screen above and below (the gradient is horizontal only; the sticky clips it), so it has no top or bottom edge at any size. */
+.bd.bd-world .bd-calls::before { content: ""; position: absolute; z-index: -1; left: -150px; right: -900px; top: -4000px; height: 9000px; pointer-events: none;
   background: linear-gradient(90deg, rgba(14,7,8,0), rgba(14,7,8,.6) 20%, rgba(14,7,8,.78) 55%); }
 .bd.bd-world .bd-call strong, .bd.bd-world .bd-call em, .bd.bd-world .bd-call .am-k { text-shadow: 0 1px 12px rgba(10,5,6,.85); }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
@@ -241,7 +252,8 @@ html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: non
   .bd.bd-world .bd-calls::before { left: -20px; right: -40px; top: 0; height: 100%; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .bd.bd-world .bd-txtg { left: 0; right: 0; background: linear-gradient(180deg, rgba(14,7,8,0) 38%, rgba(14,7,8,.72) 58%, rgba(14,7,8,.94) 78%); }
+  /* v53 (12 Dec, Adewale): top/bottom back to the screen's own height here: this gradient is in percentages of it */
+  .bd.bd-world .bd-txtg { top: 0; bottom: 0; left: 0; right: 0; background: linear-gradient(180deg, rgba(14,7,8,0) 38%, rgba(14,7,8,.72) 58%, rgba(14,7,8,.94) 78%); }
 }
 
 /* v37.13: before the live scene draws (and wherever WebGL is missing), the scene shows stills of the live scene

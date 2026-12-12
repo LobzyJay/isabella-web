@@ -66,7 +66,8 @@ html.op-play:not(.op-go) .op, html.op-play:not(.op-go) .op * { animation-play-st
 /* v33.19: Sujimoto's line, in the Isabella faces */
 .op-words { gap: 14px !important; }
 .op-words span { font: 400 clamp(17px, 2.1vw, 24px)/1 var(--f-main) !important; letter-spacing: .08em !important; text-transform: none !important; color: #ecd9b0 !important; }
-.op-words span.op-acc { font-family: var(--f-alt) !important; font-size: clamp(20px, 2.5vw, 29px) !important; letter-spacing: .02em !important; color: #f4b03e !important; }
+/* v53 (12 Dec, Adewale): "Luxury" is the same size, face and tracking as the other two words; only its gold colour marks it */
+.op-words span.op-acc { font: 400 clamp(17px, 2.1vw, 24px)/1 var(--f-main) !important; letter-spacing: .08em !important; color: #f4b03e !important; }
 
 /* v33.25 — under the house line, what the tower holds: Hotel · Residences · Apartments */
 .op-kinds { position: absolute; left: 0; right: 0; top: calc(50% + 122px + clamp(38px, 4.2vw, 50px)); display: flex; justify-content: center; align-items: center; gap: 14px;
@@ -77,3 +78,14 @@ html.op-play:not(.op-go) .op, html.op-play:not(.op-go) .op * { animation-play-st
 .op-kinds > :nth-child(1) { animation-delay: 1.45s; } .op-kinds > :nth-child(2) { animation-delay: 1.55s; } .op-kinds > :nth-child(3) { animation-delay: 1.6s; }
 .op-kinds > :nth-child(4) { animation-delay: 1.7s; } .op-kinds > :nth-child(5) { animation-delay: 1.75s; }
 @media (max-width: 560px) { .op-kinds { gap: 9px; letter-spacing: .26em; font-size: 9.5px; } }
+
+/* v52 (12 Dec, Adewale): the loader is set entirely in Marcellus, the site's display serif. Same file as amenities.css / isabella-type.css,
+   declared here under its own name so the loader has it without waiting for those sheets (preloaded in index.html). */
+@font-face { font-family: "Opening Marcellus"; src: url("amenities/fonts/marcellus.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+.op, .op-words, .op-words span, .op-words span.op-acc, .op-kinds, .op-kinds span { font-family: "Opening Marcellus", "Marcellus", Georgia, "Times New Roman", serif !important; font-style: normal !important; font-weight: 400 !important; }
+
+/* v57 (12 Dec, Adewale): "Hotel · Residences · Apartments" is set in exactly the face of the line above it (Opening Marcellus, 400, upright):
+   smaller, in gold, and with the tracking brought down to .18em so uppercase no longer reads as a different typeface. */
+.op-kinds span { font-family: "Opening Marcellus", "Marcellus", Georgia, "Times New Roman", serif !important; font-weight: 400 !important; font-style: normal !important; font-size: clamp(11px, 1vw, 13.5px) !important; line-height: 1 !important; letter-spacing: .18em !important; text-transform: uppercase; color: #c98a2b; }
+.op-kinds { letter-spacing: .18em !important; padding-left: .18em; }
+@media (max-width: 560px) { .op-kinds { letter-spacing: .18em !important; } .op-kinds span { font-size: 10.5px !important; } }

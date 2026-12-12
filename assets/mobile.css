@@ -1,3 +1,4 @@
+/* v53 (12 Dec, Adewale): scroll map: the old Skip-the-map and second-Reserve rules for the map are gone */
 /* ==========================================================================
    v46 (10 Dec) — THE PHONE PASS: Isabella on a phone, end to end
    Loaded last. Every rule here applies to phones only (and small tablets where noted); the desktop is
@@ -27,9 +28,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .hg .hg-read { min-height: 44px; }
   /* the hours on the watch answer a wider touch than their numerals */
   .cl-mark::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
-  .lo .lo-skip, .lo .lo-auto { height: 34px; }
-  .lo .lo-skip { top: -44px; }
-  .lo .lo-auto { top: -44px; width: 34px; }
   .su .su-auto { width: 34px; height: 34px; }
   .cl .cl-auto { width: 34px; height: 34px; }
   .mobile-contact-bar a { min-height: 52px; }
@@ -44,7 +42,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* the building's floor list: the line under each floor reads over the sky */
   .bd-call em { color: rgba(255,253,248,.74); }
   /* the hero's gold chapter line sits on a soft pool of shade so it reads over the brightest render */
-  html #journey .jr-head small { position: relative; padding: 5px 12px; font-family: var(--f-label); font-weight: 500; font-size: 10px; letter-spacing: .26em; color: #ffd98a;
+  html #journey .jr-head small { position: relative; padding: 5px 12px; font-family: var(--serif, "Marcellus", Georgia, serif); font-weight: 400; font-size: 13.5px; letter-spacing: .14em; color: #ffd98a; /* v57 (12 Dec, Adewale): Marcellus, as on desktop */
     text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 14px rgba(0,0,0,.85); }
   html #journey .jr-head small::after { content: ""; position: absolute; inset: -10px -26px; z-index: -1; border-radius: 999px;
     background: radial-gradient(closest-side, rgba(10,6,5,.78), rgba(10,6,5,.4) 60%, rgba(10,6,5,0)); pointer-events: none; }
@@ -91,7 +89,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   footer.ft .ft-badge b { font-size: 16px; letter-spacing: .06em; }
   .fq2-gt small { display: none; }
   .fq2-qt { font-size: 16px; }
-  .su-v figcaption { max-width: 60%; }
+  .su-p-cap { max-width: 60%; }  /* v53 (12 Dec, Adewale): was .su-v figcaption */
 }
 
 /* landscape phones: short and wide. The fixed bars take less of the little height there is */
@@ -131,7 +129,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
      the words sit on a deep, even fall of shade instead of a pool behind each line. */
   html #journey .jr-shade { background:
       linear-gradient(180deg, rgba(10,6,5,.62) 0%, rgba(10,6,5,.18) 13%, rgba(10,6,5,0) 24%, rgba(10,6,5,0) 46%, rgba(10,6,5,.5) 63%, rgba(10,6,5,.86) 82%, rgba(10,6,5,.94) 100%); }
-  html #journey .jr-head small { padding: 0; gap: 12px; display: inline-flex; align-items: center; font-size: 9.5px; letter-spacing: .3em; color: #f2c879; text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+  html #journey .jr-head small { padding: 0; gap: 12px; display: inline-flex; align-items: center; font-family: var(--serif, "Marcellus", Georgia, serif); font-weight: 400; font-size: 13.5px; letter-spacing: .14em; color: #f2c879; text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 2px 16px rgba(0,0,0,.55); /* v57 (12 Dec, Adewale): Marcellus 13.5px, as on desktop */ }
   html #journey .jr-head small::after, html #journey .jr-head small::before { content: ""; position: static; inset: auto; z-index: auto; flex: none; width: 22px; height: 1px; border-radius: 0; opacity: .7;
     background: linear-gradient(90deg, rgba(242,200,121,0), #f2c879); }
   html #journey .jr-head small::after { background: linear-gradient(90deg, #f2c879, rgba(242,200,121,0)); }
@@ -163,8 +161,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* ---------- the footer: one card, no more than a screen ---------- */
   footer.ft { padding: 10px 10px calc(10px + var(--mbar, 0px)); }
   footer.ft .ft-card { min-height: 0; }
-  footer.ft .ft-bust { display: none; }
-  footer.ft .ft-body { margin-left: 0; padding: 30px 20px 18px; min-height: 0; }
+  /* v53 (12 Dec, Adewale): footer. The bust now stays beside the text from 601 to 760px (see reserve.css); hidden at <=600px there */
+  footer.ft .ft-body { padding: 30px 20px 18px; min-height: 0; }
   footer.ft .ft-top { flex-direction: column; align-items: flex-start; gap: 14px; }
   footer.ft .ft-h { font-size: 27px; line-height: 1.06; }
   footer.ft .ft-social { gap: 6px; flex: none; }
@@ -185,8 +183,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .bd .bd-call.is-hot strong { font-size: 16px; }
   .bd .bd-call.is-hot em { color: rgba(255,248,236,.86); }
 
-  /* ---------- the site: the kicker over the photograph reads ---------- */
-  #ground .gr-k { text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.7); }
 }
 @media (max-width: 760px) {
   #faq .fq2-search { box-sizing: border-box; width: 100%; max-width: 100%; }
@@ -200,14 +196,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html .cl .cl-now .cl-ph-now { display: block; height: auto; flex: 1 1 auto; min-height: 78px; }
   html .cl .cl-now > .cl-body { flex: 0 0 auto; }
   html .cl .cl-why .cl-facts { margin-top: 2px; }
-}
-@media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  /* ---------- the map: "Skip the map" stands on its own, centred in the open space beneath the scroll ---------- */
-  html .lo .lo-skip { left: 50%; right: auto; top: calc(100% + 22px); transform: translateX(-50%); height: 40px; padding: 0 22px; gap: 10px; box-sizing: border-box;
-    font: 500 10px var(--f-label); letter-spacing: .26em; text-transform: uppercase; color: #f6e7c8; border: 1px solid rgba(244,176,62,.5); border-radius: 999px;
-    background: rgba(26,14,18,.58); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 24px -14px rgba(0,0,0,.7); white-space: nowrap; }
-  html .lo .lo-skip i { font-size: 12px; letter-spacing: 0; }
-  html .lo .lo-skip:active { transform: translateX(-50%) scale(.97); }
 }
 @media (max-width: 760px) {
   /* ---------- the hero on phones: no chapter buttons; it plays itself (assets/journey25d.js) ----------
@@ -241,8 +229,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* short phones: the words come first; the film and the photograph take only the room that is left */
   html .cl .cl-why .cl-vis { flex: 1 1 0; min-height: 58px; }
   html .cl .cl-now .cl-ph-now { flex: 1 1 0; min-height: 0; }
-  /* and "Skip the map" sits on the scroll's lower edge, where the open space is too small for it */
-  html .lo .lo-skip { top: calc(100% - 20px); }
 }
 @media (max-width: 860px) and (max-height: 700px) {
   /* the first reason's two-line ledger repeats its own facts: on a short phone the film has that room instead */
@@ -270,23 +256,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* the reservation, page by page */
   .bd-res-w { display: flex; margin-top: 26px; }
   .bd-res-w .rl-btn { --h: 48px; --orb: 36px; }
-  .cl .cl-res, .lo .lo-res { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 16px; border-radius: 999px;
+  .cl .cl-res { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 6px 0 16px; border-radius: 999px;
     background: linear-gradient(120deg, #f6c56a, #e3a643 45%, #c98a2b); color: #1a0e0e; font: 500 9.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap;
     box-shadow: 0 10px 24px -12px rgba(0,0,0,.65), 0 0 0 1px rgba(255,230,170,.35) inset; }
-  .cl .cl-res i, .lo .lo-res i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1a0e0e; color: #f4d7a0; font-style: normal; letter-spacing: 0; font-size: 12px; }
+  .cl .cl-res i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #1a0e0e; color: #f4d7a0; font-style: normal; letter-spacing: 0; font-size: 12px; }
   .cl .cl-res { position: absolute; z-index: 6; right: 4vw; top: calc(var(--nav-h, 64px) + 12px); }
   footer.ft .ft-res { display: inline-flex; --h: 46px; --orb: 34px; margin-top: 2px; }
 }
-@media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  /* the map: Skip and Reserve stand side by side beneath the scroll (on the scroll's lower edge on short phones) */
-  html .lo .lo-skip { left: 50%; transform: translateX(calc(-100% - 5px)); padding: 0 16px; letter-spacing: .2em; height: 38px; }
-  html .lo .lo-skip:active { transform: translateX(calc(-100% - 5px)) scale(.97); }
-  .lo .lo-res { position: absolute; z-index: 6; left: calc(50% + 5px); top: calc(100% + 23px); height: 36px; opacity: 0; pointer-events: none; transition: opacity .5s; }
-  .lo.is-open:not(.is-house) .lo-res { opacity: 1; pointer-events: auto; }
-  .lo.is-static .lo-res { opacity: 1; pointer-events: auto; }
-}
-@media (max-width: 860px) and (max-height: 700px) { .lo .lo-res { top: calc(100% - 19px); } }
-@media (max-width: 380px) { html .lo .lo-skip { padding: 0 12px; letter-spacing: .14em; font-size: 9.5px; } .lo .lo-res { padding-left: 12px; letter-spacing: .14em; } }
 @media (max-width: 760px) {
   /* the hero: no bar to make room for, whether or not the page is in its immersive state */
   html:not(.is-immersive) #journey .jr-res { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 14px); }

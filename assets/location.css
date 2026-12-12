@@ -1,10 +1,12 @@
+/* v53 (12 Dec, Adewale): scroll map: see the v53 block at the foot (pinned about four viewports; pins carry names; clean rollers)
+   ========================================================================== */
 /* ==========================================================================
    SCENE 06 (v33) — WHERE SHE STANDS: the scroll that opens.
    Wide screens: 1440 × 900 canvas under the header. Phones: the map across the
    screen, the places beneath it. Motion: assets/location.js.
    ========================================================================== */
 .lo { --lo-wine: #1a0e0e; --lo-gold: #c98a2b; --lo-gold-hi: #f4b03e; --lo-cream: #fffdf8; --lo-soft: #cdbfa6; --lo-crimson: #6e1a1a; --lo-paper: #e9dcc0;
-  position: relative; z-index: 2; height: 1380vh; background: var(--lo-wine); color: var(--lo-cream); font-family: var(--f-text); }
+  position: relative; z-index: 2;  background: var(--lo-wine); color: var(--lo-cream); font-family: var(--f-text); }
 .lo *, .lo *::before, .lo *::after { box-sizing: border-box; }
 .lo-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
 .lo-bg { position: absolute; inset: 0; z-index: -1;
@@ -43,19 +45,12 @@
 .lo-pin { scale: calc(1 / var(--cs)); }
 .lo-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }
 .lo-roll { position: absolute; top: 0; bottom: 0; width: 4.2%; overflow: hidden; will-change: transform; filter: drop-shadow(0 20px 26px rgba(0,0,0,.6)); }
-.lo-roll img { position: absolute; top: 0; height: 100%; width: calc(100% / .042); max-width: none; }
-.lo-roll.l { left: 0; } .lo-roll.l img { left: 0; }
-.lo-roll.r { right: 0; } .lo-roll.r img { right: 0; }
-.lo-roll::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.12) 45%, rgba(0,0,0,.3)); mix-blend-mode: multiply; }
 .lo-band { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; pointer-events: none; }
 .lo-ribbon { position: absolute; left: -17px; top: -290px; width: 34px; height: 580px; border-radius: 3px;
   background: linear-gradient(90deg, #4a0f12, #8a2224 30%, #b23a34 50%, #8a2224 70%, #4a0f12); box-shadow: 0 0 0 1px rgba(201,138,43,.5), inset 0 0 0 3px rgba(244,176,62,.25), 0 12px 24px rgba(0,0,0,.5); }
 .lo-seal { position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; max-width: none; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0,0,0,.6)); }
 .lo-burst { position: absolute; left: 0; top: 0; }
 .lo-burst i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #ffe2a8; box-shadow: 0 0 10px #f4b03e; opacity: 0; }
-.lo-cue { position: absolute; left: 0; right: 0; bottom: -64px; text-align: center; font: 500 10.5px var(--f-label); letter-spacing: .3em; text-transform: uppercase; color: #e6c98c; }
-.lo-cue::after { content: ""; display: block; width: 1px; height: 28px; margin: 12px auto 0; background: linear-gradient(180deg, #f4b03e, rgba(244,176,62,0)); animation: lo-cue 2.2s ease-in-out infinite; transform-origin: 50% 0; }
-@keyframes lo-cue { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); } 100% { opacity: 0; } }
 
 /* ---------- on the map ---------- */
 .lo-routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -68,26 +63,9 @@
 @keyframes lo-pulse { 0% { r: 30; opacity: .9; } 100% { r: 150; opacity: 0; } }
 .lo-pin { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0; }
 .lo-pin > i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); background: radial-gradient(circle at 35% 35%, #ffe2a8, #c98a2b 60%, #8a5a1a); box-shadow: 0 0 0 3px rgba(110,26,26,.85), 0 0 14px rgba(244,176,62,.8); transition: transform .5s cubic-bezier(.16,1,.3,1); }
-.lo-pin span { position: absolute; left: 18px; top: -22px; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 8px; white-space: nowrap; text-align: left;
-  background: rgba(26,14,14,.88); box-shadow: inset 0 0 0 1px rgba(201,138,43,.6), 0 10px 20px -8px rgba(0,0,0,.6); }
-.lo-pin.is-edge span { left: 18px; }
-.lo-pin[data-lo-pin="1"] span { top: -52px; }
-.lo-pin b { font: 400 15px var(--f-main); color: var(--lo-cream); font-weight: 400; }
-.lo-pin em { font: 500 10px var(--f-label); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--lo-gold-hi); }
-.lo-pin em i { font-style: normal; }
-.lo-pin:hover > i, .lo-pin.is-on > i { transform: rotate(45deg) scale(1.35); }
-.lo-pin.is-on span { box-shadow: inset 0 0 0 1px var(--lo-gold-hi), 0 0 24px rgba(244,176,62,.4); }
-.lo-card { position: absolute; z-index: 5; left: 50%; bottom: 5%; transition: opacity .5s, transform .6s cubic-bezier(.16,1,.3,1); transform: translate(-50%, 10px); opacity: 0; pointer-events: none; min-width: 300px; padding: 14px 20px; border-radius: 12px; text-align: center;
-  background: rgba(26,14,14,.92); box-shadow: inset 0 0 0 1px rgba(201,138,43,.6), 0 20px 40px -16px rgba(0,0,0,.7); transition: opacity .5s, transform .6s cubic-bezier(.16,1,.3,1); }
-.lo-card.is-on { opacity: 1; transform: translate(-50%, 0); }
-.lo-card b { display: block; font: 400 22px var(--f-main); color: var(--lo-cream); font-weight: 400; }
-.lo-card span { display: block; margin-top: 4px; font: 300 13px var(--f-text); color: var(--lo-soft); }
-.lo-card span em { font-style: normal; color: var(--lo-gold-hi); }
 
 /* ---------- phones ---------- */
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .lo { height: auto; }
-  .lo-pin-wrap { position: relative; height: 1250vh; }
   .lo-stage { width: 100%; height: 100%; }
   .lo-copy { left: 6vw; right: 6vw; width: auto; top: calc(var(--nav-h, 64px) + 18px); gap: 10px; }
   .lo-h { font-size: 34px; }
@@ -96,11 +74,7 @@
   .lo-map { left: 3vw; width: 94vw; top: 44%; }
   .lo-ribbon { left: -11px; width: 22px; top: -30vw; height: 60vw; }
   .lo-seal { left: -40px; top: -40px; width: 80px; height: 80px; }
-  .lo-pin span { padding: 5px 8px; top: -18px; } .lo-pin b { font-size: 11px; } .lo-pin em { font-size: 8px; }
   .lo-pin > i { left: -6px; top: -6px; width: 12px; height: 12px; }
-  .lo-pin[data-lo-pin="1"] span { top: -42px; }
-  .lo-card { min-width: 0; width: 80%; padding: 8px 12px; } .lo-card b { font-size: 15px; } .lo-card span { font-size: 11px; }
-  .lo-cue { bottom: -48px; }
   .lo-mlist { position: absolute; left: 4vw; right: 4vw; bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 }
 .lo-mlist { display: none; }
@@ -115,7 +89,7 @@
 .lo.is-static { height: auto; }
 .lo.is-static .lo-sticky { position: relative; height: auto; min-height: 100vh; }
 .lo.is-static .lo-paper { clip-path: none; }
-.lo.is-static .lo-band, .lo.is-static .lo-roll, .lo.is-static .lo-cue { display: none; }
+.lo.is-static .lo-band, .lo.is-static .lo-roll { display: none; }
 .lo.is-static .lo-route { stroke-dashoffset: 0; }
 .lo.is-static .lo-pin { opacity: 1; }
 
@@ -153,13 +127,9 @@
 .lo-house-t { margin: 18px 0 0; font: 400 clamp(44px, 6.6vw, 96px)/1 var(--f-main); color: var(--lo-cream); }
 .lo-house-t em { font-style: italic; font-family: var(--serif, "EB Garamond"), serif; color: var(--lo-gold-hi); }
 .lo-house-p { margin: 22px auto 0; max-width: 560px; font: 300 clamp(15px, 1.3vw, 18px)/1.6 var(--f-text); color: var(--lo-soft); padding: 0 6vw; }
-.lo.is-house .lo-cue, .lo.is-house .lo-card { opacity: 0 !important; }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-crest { width: 56px; } }
 
-.lo-card.is-top { top: 5%; bottom: auto; }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .lo-card, .lo-card.is-top { top: calc(100% + 10px); bottom: auto; width: 92%; padding: 7px 12px; }
-  .lo-card b { display: inline; font-size: 14px; margin-right: 8px; } .lo-card span { display: inline; font-size: 10.5px; }
 }
 
 /* ---------- the House's five signatures, dealt like a hand of cards ---------- */
@@ -217,9 +187,6 @@
 .lo-card5.is-isa { z-index: 3; } .lo-card5[data-k="1"], .lo-card5[data-k="3"] { z-index: 2; }
 
 /* v33.19 — fine finishes: labels never leave the paper; the pins sit clear of the rollers */
-.lo-pin[data-lo-pin="2"] span { top: 16px; }
-.lo-pin span { background: linear-gradient(160deg, rgba(40,22,18,.92), rgba(24,13,11,.92)); border: 1px solid rgba(244,176,62,.35); box-shadow: 0 8px 24px -10px rgba(0,0,0,.7); }
-.lo-pin.is-on span { background: linear-gradient(160deg, rgba(64,34,22,.96), rgba(30,16,12,.96)); }
 .lo-route { stroke-linecap: round; }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-pin[data-lo-pin="2"] span { top: 12px; } }
 
@@ -267,15 +234,9 @@
 .lo-list button b small { font-size: 12px; }
 /* the place on show fills its line while the tour holds it */
 .lo-list button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--lo-gold-hi); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; transition: opacity .5s; }
-.lo.is-touring .lo-list button.is-on::after { opacity: .9; transform: scaleX(var(--auto, 0)); }
 
 /* the pins and their labels, in the page's navy */
-.lo-pin span, .lo-pin[data-lo-pin] span { top: -22px; left: 18px; right: auto; background: linear-gradient(160deg, rgba(16,30,50,.94), rgba(8,16,29,.94)); border: 1px solid rgba(244,176,62,.4); }
-.lo-pin.is-on span { background: linear-gradient(160deg, rgba(22,42,68,.97), rgba(10,20,36,.97)); }
-.lo-pin.is-l span { left: auto; right: 18px; align-items: flex-end; text-align: right; }
-.lo-pin.is-dn span { top: 14px; }
 .lo-pin > i { box-shadow: 0 0 0 3px rgba(13,26,45,.85), 0 0 14px rgba(244,176,62,.8); }
-.lo-card { background: rgba(10,20,35,.94); }
 
 /* the rivers: water that leaves Isabella and finds its way to each place */
 .lo-river { transition: opacity .6s; }
@@ -299,22 +260,8 @@
 .lo.is-static .lo-rv-flow, .lo.is-static .lo-rv-mouth { animation: none; }
 
 /* the Pause control, under the map */
-.lo .lo-auto { all: unset; cursor: pointer; position: absolute; z-index: 6; left: 0; top: calc(100% + 20px); display: inline-flex; align-items: center; gap: 9px;
-  padding: 7px 14px 7px 12px; border-radius: 999px; border: 1px solid rgba(244,176,62,.3); background: rgba(10,20,35,.6);
-  font: 400 10.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--lo-cream); opacity: 0; pointer-events: none; transition: opacity .6s, border-color .4s; }
-.lo.is-touring .lo-auto, .lo.is-paused .lo-auto { opacity: 1; pointer-events: auto; }
-.lo.is-house .lo-auto { opacity: 0 !important; pointer-events: none !important; }
-.lo .lo-auto:hover { border-color: rgba(244,176,62,.6); }
-.lo .lo-auto:focus-visible { outline: 1px solid var(--lo-gold-hi); outline-offset: 3px; }
-.lo .lo-auto i { flex: none; width: 8px; height: 9px; border-left: 2px solid var(--lo-gold-hi); border-right: 2px solid var(--lo-gold-hi); box-sizing: border-box; }
-.lo.is-paused .lo-auto i { border: 0; width: 0; height: 0; border-left: 8px solid var(--lo-gold-hi); border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-left: 2px; }
-.lo.is-static .lo-auto { display: none; }
 
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .lo-pin.is-dn span { top: 10px; }
-  .lo-pin.is-l span { right: 12px; }
-  .lo .lo-auto { top: -42px; left: auto; right: 0; width: 30px; height: 30px; padding: 0; justify-content: center; gap: 0; }
-  .lo .lo-auto span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* the five places as a row of tiles that slides */
   .lo-mlist { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .lo-mlist::-webkit-scrollbar { display: none; }
@@ -329,8 +276,6 @@
    The scene's House part now runs 100–137.5 instead of 102–187, so the page is shorter by the same
    measure (1380vh → 1045vh; phones 1250vh → 945vh) and the map keeps its pace.
    ========================================================================== */
-.lo { height: 1045vh; }
-@media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo { height: auto; } .lo-pin-wrap { height: 945vh; } }
 /* molten gold blooms from the coin as it lifts */
 .lo-midas { position: absolute; left: 50%; top: 50%; width: 110vmax; height: 110vmax; margin: -55vmax 0 0 -55vmax; z-index: 8; border-radius: 50%; pointer-events: none;
   opacity: 0; visibility: hidden; will-change: transform, opacity; mix-blend-mode: screen;
@@ -369,11 +314,7 @@
   linear-gradient(0deg, rgba(20,11,14,.66) 0, rgba(20,11,14,0) 28%),
   linear-gradient(270deg, rgba(22,13,13,.78) 0%, rgba(22,13,13,.5) 30%, rgba(22,13,13,.14) 58%, rgba(22,13,13,0) 80%),
   url("plate/dusk-flip.webp") 50% 50% / cover no-repeat, #241823; }
-.lo-pin span, .lo-pin[data-lo-pin] span { background: linear-gradient(160deg, rgba(38,22,26,.95), rgba(20,12,15,.95)); }
-.lo-pin.is-on span { background: linear-gradient(160deg, rgba(58,32,30,.97), rgba(26,14,16,.97)); border-color: rgba(244,176,62,.75); }
 .lo-pin > i { box-shadow: 0 0 0 3px rgba(30,17,20,.85), 0 0 14px rgba(244,176,62,.8); }
-.lo-card { background: linear-gradient(160deg, rgba(36,20,24,.95), rgba(18,11,14,.96)); }
-.lo .lo-auto { background: rgba(26,14,18,.62); }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-mlist button { background: rgba(255,236,210,.05); } }
 /* the stream: molten gold on the parchment, a dark gilt edge, a shade beneath, light running in it */
 .lo-routes.is-focus .lo-river:not(.is-on) { opacity: 1; }
@@ -397,15 +338,86 @@
 /* the place the stream reaches takes a breath of gold */
 .lo-pin.is-reached > i { box-shadow: 0 0 0 3px rgba(30,17,20,.85), 0 0 0 7px rgba(244,176,62,.28), 0 0 22px rgba(244,176,62,.95); transition: box-shadow .6s; }
 
-/* v45 (10 Dec, Adewale): Skip the map — between Pause and Reserve under the map; on phones beside the pause */
-.lo .lo-skip { all: unset; cursor: pointer; position: absolute; z-index: 6; left: 50%; top: calc(100% + 20px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
-  padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(244,176,62,.3); background: rgba(26,14,18,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  font: 500 10.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--lo-cream); opacity: 0; pointer-events: none; transition: opacity .6s, border-color .4s, background .4s; }
-.lo .lo-skip i { font-style: normal; color: var(--lo-gold-hi); transition: transform .4s cubic-bezier(.16,1,.3,1); }
-.lo.is-open:not(.is-house) .lo-skip { opacity: 1; pointer-events: auto; }
-.lo .lo-skip:hover { border-color: rgba(244,176,62,.65); background: rgba(26,14,18,.8); } .lo .lo-skip:hover i { transform: translateY(2px); }
-.lo .lo-skip:focus-visible { outline: 1px solid var(--lo-gold-hi); outline-offset: 3px; }
-.lo.is-static .lo-skip { display: none; }
+/* ==========================================================================
+   v59 (12 Dec, Adewale): OPTIONAL MAP
+   One screen, not pinned: scrolling passes straight through. The opening plays once on a timer when it comes into
+   view (assets/location.js). "Explore the map" (or a tap on a place) opts in to stepping one place per gesture; the
+   House of Sujimoto (v60: restored) has its own pinned, scroll-scrubbed screen below. The row under the map: the invitation (or
+   the step count and Exit) on the left, Reserve a Unit on the right. Pins carry the place's name only; the detail
+   shows on hover, focus, or for the place on show. The paper's rollers are single clean cylinders.
+   ========================================================================== */
+.lo { height: auto; }
+.lo-sticky { position: relative; top: auto; height: 100vh; height: 100svh; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-sticky { min-height: 640px; } }
+.lo-house-pin { position: relative; height: 358vh; height: calc(100svh + 258vh); }   /* v60 (12 Dec, Adewale): House reveal restored: 258vh of scroll on desktop (v40: 37.5 of 137.5 units of 945vh) */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-house-pin { height: calc(100svh + 230vh); } }
+.lo-house { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: #1c1117; }   /* v61 (12 Dec, Adewale): was #15130f, a black box against the dusk above */
+.lo.is-static .lo-house-pin { height: auto; }
+.lo.is-static .lo-house, .lo.is-static .lo-hint2 { display: none; }
+
+/* the row */
+.lo .lo-bar { position: absolute; z-index: 6; left: 0; right: 0; top: calc(100% + 20px); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lo .lo-bar-l { display: flex; align-items: center; min-width: 0; transition: opacity .6s; }
+.lo:not(.is-open) .lo-bar-l { opacity: 0; pointer-events: none; }
+.lo .lo-bar .lo-cta-w { position: static; display: block; flex: none; }
+.lo .lo-ex { display: flex; align-items: center; gap: 12px; }
+.lo .lo-ex[hidden], .lo .lo-explore[hidden] { display: none !important; }
+.lo .lo-exn { font: 500 11px var(--f-label); letter-spacing: .2em; color: var(--lo-gold-hi); font-variant-numeric: tabular-nums; min-width: 3.4em; }
+html .lo .lo-bar .lo-explore, html .lo .lo-bar .lo-exx { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 34px; padding: 0 16px;
+  border-radius: 999px; border: 1px solid rgba(244,176,62,.3); background: rgba(26,14,18,.62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font: 500 10.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--lo-cream); white-space: nowrap; transition: border-color .4s, background .4s; }
+.lo .lo-explore i, .lo .lo-exx i { font-style: normal; color: var(--lo-gold-hi); }
+.lo .lo-exx i { font-size: 17px; line-height: 1; letter-spacing: 0; }
+.lo .lo-explore i { transition: transform .4s cubic-bezier(.16,1,.3,1); }
+.lo .lo-explore:hover i { transform: translateX(3px); }
+html .lo .lo-bar .lo-explore:hover, html .lo .lo-bar .lo-exx:hover { border-color: rgba(244,176,62,.65); background: rgba(26,14,18,.8); }
+html .lo .lo-bar .lo-explore:focus-visible, html .lo .lo-bar .lo-exx:focus-visible { outline: 1px solid var(--lo-gold-hi); outline-offset: 3px; }
+.lo.is-static .lo-explore, .lo.is-static .lo-ex { display: none; }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .lo .lo-skip { left: auto; right: 40px; top: -42px; transform: none; height: 30px; padding: 0 12px; box-sizing: border-box; font-size: 9.5px; letter-spacing: .16em; }
+  .lo .lo-bar { top: calc(100% + 14px); }
+  html .lo .lo-bar .lo-explore, html .lo .lo-bar .lo-exx { height: 34px; padding: 0 12px; font-size: 9.5px; letter-spacing: .14em; gap: 7px; }
+  html .lo .lo-bar .lo-cta { --h: 40px; --orb: 30px; font-size: 9.5px; letter-spacing: .14em; padding-left: 16px; gap: 10px; }
 }
+@media (max-width: 380px) { html .lo .lo-bar .lo-explore { padding: 0 10px; letter-spacing: .1em; } html .lo .lo-bar .lo-cta { padding-left: 12px; } }
+
+/* the pins: a small diamond and the name; the detail on hover, focus, click / tap, or when it is the place on show.
+   Where the label and the detail sit is worked out in assets/location.js (--lx --ly --tx --ty): never over the crest */
+.lo-pin { z-index: 1; }
+.lo-pin:hover, .lo-pin:focus-visible, .lo-pin.is-on { z-index: 4; }
+.lo-pin:focus-visible { outline: none; }
+.lo-pin:focus-visible > i { box-shadow: 0 0 0 3px #f4b03e, 0 0 14px rgba(244,176,62,.8); }
+.lo-pin .lo-pn { position: absolute; left: var(--lx, 16px); top: var(--ly, -10px); padding: 3px 8px 2px; border-radius: 6px; white-space: nowrap; font: 400 12.5px/1.25 var(--f-main); color: var(--lo-cream);
+  background: rgba(20,12,15,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1px solid rgba(244,176,62,.28); transition: border-color .4s, background .4s; }
+.lo-pin:hover .lo-pn, .lo-pin:focus-visible .lo-pn, .lo-pin.is-on .lo-pn { border-color: rgba(244,176,62,.8); background: rgba(26,14,16,.88); }
+.lo-pin .lo-pt { position: absolute; left: var(--tx, 16px); top: var(--ty, 16px); padding: 5px 9px 4px; border-radius: 6px; white-space: nowrap; font: 500 9.5px/1.2 var(--f-label); font-style: normal; letter-spacing: .14em; text-transform: uppercase; color: var(--lo-gold-hi);
+  background: rgba(20,12,15,.94); border: 1px solid rgba(244,176,62,.55); box-shadow: 0 10px 20px -10px rgba(0,0,0,.7); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.lo-pin:hover .lo-pt, .lo-pin:focus-visible .lo-pt, .lo-pin.is-on .lo-pt { opacity: 1; }
+/* only one detail at a time: a hover or a pick takes the place of the one the scroll shows */
+.lo-zoom:has(.lo-pin:hover) .lo-pin:not(:hover) .lo-pt { opacity: 0; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .lo-pin .lo-pn { padding: 2px 5px 1px; font-size: 10px; border-radius: 5px; }
+  .lo-pin .lo-pt { font-size: 7.5px; letter-spacing: .1em; padding: 3px 6px 2px; }
+}
+
+/* the rollers: one clean cylinder each, as tall as the paper, round at both ends, the paper tucked under it */
+.lo .lo-roll { position: absolute; top: 0; bottom: 0; width: 4.2%; overflow: visible; border-radius: 999px; z-index: 2; will-change: transform; filter: none;
+  background: linear-gradient(90deg, #6f5a33 0%, #a58d58 14%, #d8c590 32%, #f3e8c4 48%, #d9c58c 64%, #a08852 84%, #6a5530 100%);
+  box-shadow: inset 0 0 0 1px rgba(70,48,14,.35), inset 0 7px 8px -5px rgba(255,250,230,.55), inset 0 -7px 8px -5px rgba(40,26,6,.5), 0 18px 24px -10px rgba(0,0,0,.6); }
+.lo .lo-roll.l { left: 0; } .lo .lo-roll.r { right: 0; }
+.lo-pin:hover > i, .lo-pin.is-on > i { transform: rotate(45deg) scale(1.35); }
+
+/* v53 (12 Dec, Adewale): scroll map: the phone tiles start at the strip's left edge, snap whole, and fade only where more continue */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  html .lo .lo-mlist { padding: 0; scroll-padding-inline: 0; scroll-snap-type: x mandatory; --fl: 0px; --fr: 0px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--fl), #000 calc(100% - var(--fr)), transparent 100%); }
+  html .lo .lo-mlist button { scroll-snap-align: start; }
+}
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  /* room after the last tile, so every tile can stand first at the strip's left edge and none is ever cut there */
+  html .lo .lo-mlist::after { content: ""; flex: 0 0 max(0px, calc(100% - 100px)); }
+}
+
+/* v63 (12 Dec, Adewale): the opening is pinned for about 250vh of scroll (HEAD's pace), then released */
+.lo-open-pin { position: relative; height: calc(100svh + 255vh); }
+.lo-open-pin > .lo-sticky { position: sticky; top: 0; }
+.lo.is-static .lo-open-pin { height: auto; }

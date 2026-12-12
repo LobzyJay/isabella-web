@@ -30,15 +30,19 @@
 .su-spine { position: absolute; left: 8px; top: 6%; bottom: 6%; width: 1px; background: linear-gradient(180deg, transparent, rgba(244,176,62,.55) 12%, rgba(244,176,62,.55) 88%, transparent); }
 .su-tower .su-gem { --gs: 14px; position: absolute; left: 8.5px; top: 0; margin-top: -7px; transition: transform .9s cubic-bezier(.7,0,.2,1); z-index: 2; }
 .su-fl { all: unset; cursor: pointer; position: relative; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px;
-  border: 1px solid transparent; transition: background .5s, border-color .5s, transform .5s; }
+  border: 1px solid transparent; transition: --hl .6s ease, border-color .6s, transform .6s; }
+/* v53 (12 Dec, Adewale) — the active row's highlight cross-fades: its gradient strength is an animatable number (--hl), not a background swap */
+@property --hl { syntax: "<number>"; inherits: false; initial-value: 0; }
 .su-fl::before { content: ""; position: absolute; left: -18px; top: 50%; width: 10px; height: 1px; background: rgba(244,176,62,.45); }
 .su-fl-n { font: 400 15px var(--f-main); color: rgba(244,176,62,.55); text-align: center; transition: color .5s; }
 .su-fl.is-res .su-fl-n { color: rgba(127,199,166,.6); }
 .su-fl-t b { display: block; font: 400 16px/1.2 var(--f-main); color: rgba(255,253,248,.62); transition: color .5s; }
 .su-fl-t small { display: block; margin-top: 2px; font: 300 11.5px var(--f-text); letter-spacing: .04em; color: rgba(205,191,166,.55); }
 .su-fl:hover .su-fl-t b { color: var(--su-cream); }
-.su-fl.is-on { background: linear-gradient(90deg, rgba(244,176,62,.13), rgba(244,176,62,.02)); border-color: rgba(244,176,62,.30); transform: translateX(4px); }
-.su-fl.is-res.is-on { background: linear-gradient(90deg, rgba(127,199,166,.14), rgba(127,199,166,.02)); border-color: rgba(127,199,166,.32); }
+.su-fl { background: linear-gradient(90deg, rgba(244,176,62,calc(.13 * var(--hl))), rgba(244,176,62,calc(.02 * var(--hl)))); }
+.su-fl.is-res { background: linear-gradient(90deg, rgba(127,199,166,calc(.14 * var(--hl))), rgba(127,199,166,calc(.02 * var(--hl)))); }
+.su-fl.is-on { --hl: 1; border-color: rgba(244,176,62,.30); transform: translateX(4px); }
+.su-fl.is-res.is-on { border-color: rgba(127,199,166,.32); }
 .su-fl.is-on .su-fl-n { color: var(--su-hi); } .su-fl.is-res.is-on .su-fl-n { color: var(--su-em); }
 .su-fl.is-on .su-fl-t b { color: var(--su-cream); } .su-fl.is-on .su-fl-t small { color: var(--su-soft); }
 .su-fl:focus-visible { outline: 1px solid var(--su-hi); outline-offset: 2px; }
@@ -53,7 +57,8 @@
 .su-v { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.4s ease; }
 .su-v.on { opacity: 1; }
 .su-v img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
-.su-v figcaption { position: absolute; left: 26px; bottom: 22px; font: 400 11px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,253,248,.85); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+/* v53 (12 Dec, Adewale) — one caption per photograph panel (.su-p-cap), swapped by suites.js; it replaces the per-photo figcaption that overlapped during crossfades */
+.su-p-cap { position: absolute; z-index: 3; left: 26px; bottom: 22px; font: 400 11px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,253,248,.85); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .su-p::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.18), transparent 25%, transparent 65%, rgba(0,0,0,.55)); }
 .su-p-tag { position: absolute; z-index: 2; left: 24px; top: 22px; padding: 7px 14px; border-radius: 999px; font: 400 10.5px var(--f-label); letter-spacing: .2em; text-transform: uppercase;
   color: var(--su-cream); background: rgba(18,10,9,.55); border: 1px solid color-mix(in srgb, var(--su-acc) 55%, transparent); backdrop-filter: blur(6px); }
@@ -121,7 +126,7 @@
   .su-fl-t b { font-size: 13.5px; } .su-fl-t small { font-size: 10.5px; }
   .su-fl.is-res + .su-fl.is-hot, .su-fl.is-hot + .su-fl.is-res { margin: 0 0 0 10px; }
   .su-photo { border-radius: 14px; }
-  .su-v figcaption { left: 16px; bottom: 12px; font-size: 10px; } .su-p-tag { left: 14px; top: 12px; font-size: 10px; padding: 5px 10px; } .su-p-dots { right: 14px; bottom: 14px; }
+  .su-p-cap { left: 16px; bottom: 12px; font-size: 10px; } .su-p-tag { left: 14px; top: 12px; font-size: 10px; padding: 5px 10px; } .su-p-dots { right: 14px; bottom: 14px; }
   .su-c { align-self: start; padding: 16px 16px 12px; border-radius: 14px; }
   .su-num { font-size: 22px; } .su-kind { font-size: 10px; }
   .su-name { margin: 8px 0 4px; font-size: 25px; }
@@ -274,7 +279,7 @@
 .su.is-static .su-auto { display: none; }
 /* the photographs' captions keep their contrast on the brighter brochure views */
 .su-p::before { background: linear-gradient(180deg, rgba(0,0,0,.22), transparent 25%, transparent 60%, rgba(0,0,0,.62)); }
-.su-v figcaption { z-index: 2; color: #fffdf8; text-shadow: 0 1px 10px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.5); }   /* above the shade, not under it */
+.su-p-cap { color: #fffdf8; text-shadow: 0 1px 10px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.5); }   /* above the shade, not under it */
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   /* the pause becomes a small round control in the photograph's corner */
   .su .su-auto { right: 14px; top: 12px; width: 30px; height: 30px; padding: 0; justify-content: center; gap: 0; }
@@ -324,6 +329,6 @@
 /* each photograph carries its own shade, so the tag, the dots and the caption stay above it */
 .su-p::before { display: none; }
 .su-v::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.22), transparent 25%, transparent 60%, rgba(0,0,0,.62)); }
-.su-p-tag, .su-p-dots { z-index: 3; }
+.su-p-tag, .su-p-dots, .su-p-cap { z-index: 3; }
 .su-c { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(160deg, rgba(36,21,26,.92), rgba(20,13,22,.95)); }
 .su-groups { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(30,17,22,.78); }

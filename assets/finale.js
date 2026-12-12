@@ -25,6 +25,18 @@
     var img = $("[data-rs-arch-img]", arch);
     // v45: the box may hold the turning tower (a short portrait film); it plays only while it is on screen
     var turn = $("video[data-rs-turn]", arch);
+    // v57 (12 Dec, Adewale): a loading state for the film. A warm placeholder shows until the poster (the tower itself) has loaded;
+    // the poster sits under the video; the video stays clear until it is really playing, then fades in over .6s (finale.css).
+    // Poster and video start loading when the box is within about a screen and a half.
+    var poster = $("img[data-rs-poster]", arch);
+    function posterIn() { arch.classList.add("is-poster"); }
+    if (poster) {
+      poster.addEventListener("load", posterIn);
+      var loadPoster = function () { if (!poster.getAttribute("src") && poster.dataset.src) poster.src = poster.dataset.src; if (poster.complete && poster.naturalWidth) posterIn(); };
+      if (!("IntersectionObserver" in window)) loadPoster();
+      else { var pio = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { loadPoster(); if (turn && turn.preload !== "auto") turn.preload = "auto"; pio.disconnect(); } }, { rootMargin: Math.round(innerHeight * 1.5) + "px 0px" }); pio.observe(arch); }
+    }
+    if (turn) turn.addEventListener("playing", function () { arch.classList.add("is-film"); });
     if (turn && "IntersectionObserver" in window) {
       turn.muted = true;
       if (!reduced) new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var p = turn.play(); if (p && p.catch) p.catch(function () {}); } else turn.pause(); }); }, { threshold: .2 }).observe(turn);

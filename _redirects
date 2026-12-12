@@ -1,0 +1,18 @@
+# Redirects for the isabella-web Worker. The site is one page (index.html); the old separate pages are gone,
+# so their addresses (old links, bookmarks, search results) land on the matching section.
+/home              /                301
+/reserve           /#register       301
+/tower             /#heritage       301
+/tower.html        /#heritage       301
+/residences        /#collection     301
+/residences.html   /#collection     301
+/amenities         /#amenities      301
+/amenities.html    /#amenities      301
+/gallery           /                301
+/gallery.html      /                301
+/progress          /#timeline       301
+/progress.html     /#timeline       301
+/faq               /#faq            301
+/faq.html          /#faq            301
+/contact           /#register       301
+/contact.html      /#register       301

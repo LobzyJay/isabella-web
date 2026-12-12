@@ -52,7 +52,7 @@ html.lo-iris-on #house .hs-head { display: none; }
 
 /* ---------- the letter ---------- */
 #ceo.lt { position: relative; overflow: hidden; padding: clamp(80px, 10vw, 140px) 20px clamp(80px, 9vw, 120px); background: #1a0e0e; perspective: 1600px; }
-.lt-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 40% at 50% 38%, rgba(244,176,62,.14), transparent 70%), radial-gradient(40% 40% at 50% 100%, rgba(110,26,26,.5), transparent 70%); }
+.lt-glow { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 70%, transparent 100%);   /* v61 (12 Dec, Adewale): the oxblood glow fades out over its last 30% so #ceo hands to #plate without a line */ background: radial-gradient(50% 40% at 50% 38%, rgba(244,176,62,.14), transparent 70%), radial-gradient(40% 40% at 50% 100%, rgba(110,26,26,.5), transparent 70%); }
 .lt-shadow { position: relative; width: min(880px, 100%); margin: 0 auto; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); transform-origin: 50% 0; }
 .lt-paper { position: relative; padding: clamp(56px, 8vw, 96px) clamp(26px, 9vw, 110px) clamp(48px, 7vw, 88px); color: #3b2414; border-radius: 3px; clip-path: var(--torn);
   background: radial-gradient(ellipse at 30% 22%, #f4e8c9 0%, #ead9b4 55%, #d9c08f 100%);

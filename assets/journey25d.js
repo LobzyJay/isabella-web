@@ -1,8 +1,10 @@
 import * as e from "three";
 // src/journey25d/parallax.ts
 var t = "\nvarying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }\n", n = "\nprecision highp float;\nvarying vec2 vUv;\nuniform sampler2D tImg, tDepth;\nuniform vec2 uScreen, uImg;           // pixel sizes\nuniform vec2 uShift, uPan;\nuniform float uZoom, uDolly, uHeight, uFocus, uTime, uWater, uAlpha, uMix, uGrade, uWarm;\nuniform vec2 uMaskC;      // screen point the reveal grows from\nuniform float uMaskOn;\nuniform float uVfx;      // finishing pass: progressive blur, highlight glow, edge fringe, grain (0 = off)\nuniform float uMobilePanX; // this shot's own recentring (the source picture isn't centred on the building)\n\nfloat D(vec2 s) { return texture2D(tDepth, s).r; }\n\n// screen uv → picture uv for a surface at depth h\nvec2 project(vec2 p, float h) {\n  float sa = uScreen.x / uScreen.y, ia = uImg.x / uImg.y;\n  vec2 cover = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);   // fraction of the picture visible\n  float rel = h - uFocus;\n  float z = uZoom * (1.0 + uDolly * rel);\n  vec2 q = (p - 0.5 - uShift * rel * uHeight * 4.0) / z;            // centred, shifted, zoomed\n  vec2 room = (1.0 - cover / uZoom) * 0.5;                          // spare picture around the frame\n  // on a narrow phone screen there's much more spare picture than on desktop, and the authored pan\n  // was tuned for a wide screen; fade it out for a per-shot mobile recentring instead, as the screen\n  // narrows, so the building itself stays centred rather than the picture's own midpoint\n  float mobileT = 1.0 - smoothstep(0.5, 1.0, sa);\n  vec2 pan = mix(uPan, vec2(uMobilePanX, uPan.y), mobileT);\n  return 0.5 + q * cover + pan * room;\n}\n\nvec2 march(vec2 p) {\n  const int N = 48;\n  vec2 s = project(p, 1.0);\n  float prevH = 1.0, prevD = D(s) - 1.0;\n  for (int i = 1; i <= N; i++) {\n    float h = 1.0 - float(i) / float(N);\n    vec2 si = project(p, h);\n    float d = D(si) - h;\n    if (d >= 0.0) {\n      // refine between the last two steps\n      float k = prevD / (prevD - d);\n      return project(p, mix(prevH, h, clamp(k, 0.0, 1.0)));\n    }\n    prevH = h; prevD = d; s = si;\n  }\n  return s;\n}\n\nvec3 rgb2hsv(vec3 c) {\n  vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0);\n  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));\n  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));\n  float d = q.x - min(q.w, q.y);\n  return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-10)), d / (q.x + 1e-10), q.x);\n}\nfloat hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);\n  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }\n\nvec2 gS;\nvec3 shade(vec2 p) {\n  vec2 s = march(p);\n  gS = s;\n  vec3 col = texture2D(tImg, s).rgb;\n  if (uVfx > 0.0) {\n    // edge colour fringe: red and blue split a touch toward the corners only\n    vec2 v = p - 0.5;\n    vec2 off = v * dot(v, v) * 2.2 / uImg * uImg.x / 900.0 * uVfx;\n    col.r = texture2D(tImg, s + off).r;\n    col.b = texture2D(tImg, s - off).b;\n  }\n  if (uWater > 0.0) {\n    vec3 hsv = rgb2hsv(col);\n    float m = smoothstep(0.06, 0.02, abs(hsv.x - 0.5)) * smoothstep(0.28, 0.45, hsv.y) * smoothstep(0.3, 0.5, hsv.z) * uWater;\n    if (m > 0.001) {\n      vec2 w = s * uImg / 18.0;\n      vec2 off = vec2(noise(w + uTime * 0.35) - 0.5, noise(w * 1.3 - uTime * 0.3 + 7.0) - 0.5) * 0.004;\n      vec3 rip = texture2D(tImg, s + off).rgb;\n      float glint = pow(noise(s * uImg / 6.0 + vec2(uTime * 0.6, -uTime * 0.4)), 14.0) * 1.6;\n      col = mix(col, rip + glint * vec3(1.0, 0.95, 0.85), m);\n    }\n  }\n  return col;\n}\n\nvoid main() {\n  vec3 col = shade(vUv);\n  if (uVfx > 0.0) {\n    float sa = uScreen.x / uScreen.y, ia = uImg.x / uImg.y;\n    vec2 cover = sa > ia ? vec2(1.0, ia / sa) : vec2(sa / ia, 1.0);\n    vec2 px = cover / (uZoom * uScreen);   // one screen pixel, in picture uv\n    // progressive blur: sharp in the middle, softening toward the top and bottom edges\n    float pb = (smoothstep(0.84, 1.0, vUv.y) * 5.0 + smoothstep(0.24, 0.0, vUv.y) * 5.0) * uVfx;\n    if (pb > 0.4) {\n      vec3 acc = col;\n      for (int i = 0; i < 6; i++) {\n        float a = float(i) * 1.0472 + 0.3;\n        float rr = (i < 3 ? 0.5 : 1.0) * pb;\n        acc += texture2D(tImg, gS + vec2(cos(a), sin(a)) * rr * px).rgb;\n      }\n      col = mix(col, acc / 7.0, smoothstep(0.4, 2.5, pb));\n    }\n    // highlight glow: only the bright lights bloom, midtones stay clean\n    vec3 glow = vec3(0.0);\n    for (int i = 0; i < 4; i++) {\n      float a = float(i) * 1.5708;\n      vec3 c = texture2D(tImg, gS + vec2(cos(a), sin(a)) * 9.0 * px).rgb;\n      glow += max(c - 0.72, 0.0);\n    }\n    col += glow / 4.0 * 0.9 * uVfx;\n  }\n  // optional light grade (uGrade 0 = the render exactly as delivered)\n  float l = dot(col, vec3(0.299, 0.587, 0.114));\n  vec3 graded = mix(col * vec3(0.97, 0.99, 1.03), col * vec3(1.03, 1.0, 0.96), smoothstep(0.2, 0.8, l));\n  col = mix(col, graded, uGrade);\n  // \"relight\" toward sunset for daytime renders: warm the whole frame, deepen it a touch\n  col = mix(col, col * vec3(1.1, 0.97, 0.8) * 0.94 + vec3(0.025, 0.01, 0.0), uWarm);\n  // dust specks drifting up\n  vec2 g = vUv * vec2(uScreen.x / uScreen.y, 1.0) * 7.0 + vec2(0.0, -uTime * 0.05);\n  vec2 cell = floor(g); vec2 f = fract(g) - 0.5;\n  float r = hash(cell);\n  vec2 c = vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5;\n  float dust = r > 0.82 ? smoothstep(0.06, 0.0, length(f - c * 0.6)) * (0.25 + 0.25 * sin(uTime * 1.5 + r * 30.0)) : 0.0;\n  col += dust * vec3(1.0, 0.85, 0.6) * 0.5;\n  // film grain, fine and light\n  col += (hash(floor(vUv * uScreen * 0.6) + fract(uTime * 11.3) * 91.0) - 0.5) * 0.028 * uVfx;\n  // vignette\n  vec2 v = vUv - 0.5;\n  col *= 1.0 - dot(v, v) * 0.35;\n  // depth dissolve into this shot: the far city arrives first, the near building last, with a soft noisy edge\n  float a = uAlpha;\n  if (uMix < 0.999) {\n    if (uMaskOn > 0.5) {\n      // grow outward from the anchor: the matched object changes first, the edges last\n      float r = length((vUv - uMaskC) * vec2(uScreen.x / uScreen.y, 1.0)) / 1.05;\n      r += (noise(vUv * 7.0) - 0.5) * 0.08 + (texture2D(tDepth, gS).r - 0.5) * 0.06;\n      a *= smoothstep(0.0, 1.0, clamp((uMix * 1.3 - r) / 0.3, 0.0, 1.0));\n    } else {\n      float d = texture2D(tDepth, gS).r + (noise(vUv * 9.0) - 0.5) * 0.18;\n      a *= smoothstep(0.0, 1.0, clamp((uMix * 1.5 - d * 0.5) / 0.5 + 0.0, 0.0, 1.0));\n    }\n  }\n  gl_FragColor = vec4(col, a);\n}\n", r = (e, t, n) => e + (t - e) * n, i = (e) => e * e * (3 - 2 * e);
+// v52 (12 Dec, Adewale): desktop-only camera keys (a shot may carry "deskKeys"); phones keep their own "keys"
+var DESK = matchMedia("(min-width: 861px)");
 function a(e, t) {
-	let n = e.keys;
+	let n = DESK.matches && e.deskKeys || e.keys;
 	if (t <= n[0].t) return n[0].cam;
 	for (let e = 0; e < n.length - 1; e++) {
 		let a = n[e], o = n[e + 1];
@@ -97,6 +99,26 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 			focus: .35,
 			grade: .25,
 			mobilePanX: -.2,
+			// v52 (12 Dec, Adewale): on desktop the tower sits left of the picture's middle, and at zoom 1 there is no spare
+			// picture to pan into. A touch more zoom opens room, and pan x runs to the left edge so the tower
+			// lands on the screen's centre line, under "Lagos", all the way down the shot.
+			deskKeys: [{
+				t: 0,
+				cam: {
+					shift: [-.03, 0],
+					pan: [-.8, 1],
+					zoom: 1.18,
+					dolly: 0
+				}
+			}, {
+				t: 1,
+				cam: {
+					shift: [.02, 0],
+					pan: [-.5, 1],
+					zoom: 1.32,
+					dolly: .08
+				}
+			}],
 			keys: [{
 				t: 0,
 				cam: {
@@ -165,6 +187,7 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 			}]
 		})
 	},
+	/* v70 (12 Dec, Adewale): "Fifty-five storeys, above the noise." (S4) restored in its place; the order is the original one again */
 	{
 		id: "S4",
 		chapter: 2,
@@ -207,7 +230,7 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 		label: "The residences",
 		headline: "A key for every ambition.",
 		sub: "Your bedroom, the bay below",
-		level: [38, 38],
+		level: [40, 40],
 		note: "Residence",
 		vh: 300,
 		heading: 200,
@@ -241,8 +264,8 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 		label: "The sky terrace",
 		headline: "The sky residences.",
 		sub: "Sky pool and sky bar",
-		level: [40, 40],
-		note: "Sky terrace",
+		level: [7, 40],
+		note: "Rising",
 		vh: 290,
 		heading: 250,
 		def: f("facade-08", {
@@ -281,8 +304,9 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 		chapter: 3,
 		kicker: "Aerial",
 		label: "The crown",
-		headline: "Fifty-five storeys. One address. Built to be remembered.",
-		sub: "The helipad · Level 55",
+		headline: "Own a suite in Africa’s tallest apartment project.",
+		/* v55 (12 Dec, Adewale): the final shot carries no subtitle */
+		sub: "",
 		level: [40, 55],
 		note: "Helipad",
 		vh: 340,
@@ -585,8 +609,15 @@ function Ee() {
 		z.textContent = String(e), B.style.transform = `translateY(${(1 - e / 55) * 100}%)`;
 	} else z.textContent = "—", B.style.transform = "translateY(100%)";
 	de.style.transform = `rotate(${-l.heading}deg)`;
-	let f = !!l.cta && d > .5;
-	le.classList.toggle("on", !!l.headline && !f && (o === 0 ? d < .7 : d > .14 && d < .78)), fe.classList.toggle("on", f), V.classList.toggle("on", T || C && S < .06), V.dataset.t !== (C ? "a" : "b") && (V.dataset.t = C ? "a" : "b", V.textContent = C ? "Scroll to take over" : "Scroll to explore"), pe.style.transform = `scaleX(${r})`;
+	let f = !!l.cta && d > .14;   // v70: the closing shot shows only the closing line
+	// v52 (12 Dec, Adewale): on desktop every chapter has one arrangement (kicker, headline, Reserve button). The closing line
+	// ("Own a suite in Africa's tallest apartment project.") becomes that shot's second headline, swapped while the head is faded out.
+	let dk = DESK.matches && !!l.cta, dkOn = dk ? d > .14 : !1;
+	if (dk) {
+		let w = fe.querySelector("p").textContent;   // v70: "Fifty-five storeys. One address." beat removed; the rooftop carries "Own a suite ..." alone
+		R.classList.contains("in") && R.textContent !== w && (R.textContent = w);
+	}
+	le.classList.toggle("on", dk ? dkOn : !!l.headline && !f && (o === 0 ? d < .7 : d > .14 && d < .78)), fe.classList.toggle("on", f), V.classList.toggle("on", T || C && S < .06), V.dataset.t !== (C ? "a" : "b") && (V.dataset.t = C ? "a" : "b", V.textContent = C ? "Scroll to take over" : "Scroll to explore"), pe.style.transform = `scaleX(${r})`;
 }
 requestAnimationFrame(Ee);
 var De = document.documentElement, Oe = !1, ke = !1;

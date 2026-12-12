@@ -155,8 +155,7 @@ html.env-reduced .isa-gem, html.env-reduced .isa-gem::after { animation: none; }
   .fp-tools > button, .fp-step button, .hx-path ol button { position: relative; }
   .fp-mark::after { inset: -8px; }
   .su-next, .hv-more, .hg-read, .fp-cmpbtn { padding-top: 10px; padding-bottom: 10px; }
-  .ft-cols a { display: inline-block; padding: 7px 0; }
-  .ft-cols a::after { bottom: 6px; }
+  /* v53 (12 Dec, Adewale): footer link padding lives in reserve.css / mobile.css (this rule was always overridden) */
   [data-fq-search] { min-height: 40px; }
   .rs-trig { min-height: 44px; }
 }
@@ -241,9 +240,47 @@ html.env-reduced .isa-gem, html.env-reduced .isa-gem::after { animation: none; }
 @media (max-width: 760px) {
   html #journey .jr-level { display: none; }
   html #journey .jr-geo > div:first-child { display: none; }
-  html #journey .jr-head small { color: #f4b03e; font-size: 10px; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); }
+  html #journey .jr-head small { color: #f4b03e; font-size: 13.5px; letter-spacing: .14em; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); /* v57 (12 Dec, Adewale) */ }
   html #journey .jr-head { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 90px); }
   html:not(.is-immersive) #journey .jr-head { bottom: calc(68px + env(safe-area-inset-bottom) + 90px); }
   html #journey .jr-cta { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 84px); }
   html:not(.is-immersive) #journey .jr-cta { bottom: calc(68px + env(safe-area-inset-bottom) + 84px); }
+}
+
+/* v65 (12 Dec, Adewale): foldables — Galaxy Fold / Flip, Surface Duo
+   Tested at 344x882 and 360x800 (Fold cover), 673x841 / 841x673 / 690x830 (Fold inner), 412x915 (Flip),
+   540x720 / 584x720 (Duo / Duo 2 single screen), 1114x720 and 720x1114 (Duo spanned). */
+
+/* the footer card between 601 and 760px: the bust keeps its column, so the heading block must not wrap into a second
+   COLUMN (it was column + wrap, which pushed the Reserve button and the social icons off the right edge) */
+/* v66 (12 Dec, Adewale): superseded. reserve.css v66 now wraps .ft-top at every width from 601px (heading on its own row, then the Reserve button and the socials, wrapping), so no nowrap/column rule is needed here. */
+
+/* 761-860px (Fold inner screen landscape, Duo 2 spanned-ish): the hero lost its Reserve button here. Bring it back
+   above the chapter chips and lift the headline above it. Needs a screen tall enough to hold all three. */
+@media (min-width: 761px) and (max-width: 860px) and (min-height: 600px) {
+  html #journey .jr-res.rl-btn { display: inline-flex; position: absolute; z-index: 6; left: 50%; right: auto; margin: 0; width: max-content; transform: translate(-50%, 0); bottom: 98px; }
+  html #journey .jr-head { bottom: 166px; }
+  html #journey .jr-head small { color: #f4b03e; font-size: 13.5px; letter-spacing: .14em; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); }   /* the kicker reads over the sky, as on phones */
+  html #journey .jr-stage:has(.jr-cta.on) .jr-res { opacity: 0; pointer-events: none; transform: translate(-50%, 10px); }
+}
+
+/* 561-760px portrait phones and Fold/Duo single screens: the phone headline stays a phone size on a screen up to 200px wider */
+@media (min-width: 561px) and (max-width: 760px) {
+  html #journey .jr-head h2 { font-size: clamp(33px, 5.6vw, 42px); }
+  html #journey .jr-cta p { font-size: clamp(28px, 4.8vw, 36px); }
+}
+
+/* 344-370px (Galaxy Fold cover screen): the "Reserve a unit" pill sits over the Why invest kicker and the end of its
+   title; the kicker steps aside and the title wraps short of the pill */
+@media (max-width: 370px) {
+  .cl .cl-head { right: calc(3vw + 134px); }
+  .cl .cl-head .cl-k { display: none; }
+}
+
+/* Surface Duo spanned side by side (the hinge runs down the middle at x = 557px): the hero's centred headline and Reserve
+   button move into the left screen so nothing sits on the fold. The portrait span (hinge across the middle) needs nothing:
+   the hero text already sits in the lower screen. Browsers without viewport-segments support ignore this block. */
+@media (horizontal-viewport-segments: 2) {
+  html #journey .jr-head { left: calc(env(viewport-segment-width 0 0, 50%) / 2); width: calc(env(viewport-segment-width 0 0, 50%) - 64px); }
+  html #journey .jr-res.rl-btn { left: calc(env(viewport-segment-width 0 0, 50%) / 2); right: auto; margin-inline: 0; translate: -50% 0; }
 }

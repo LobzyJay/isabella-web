@@ -32,7 +32,10 @@
   }
   ["wheel", "touchstart", "touchmove", "pointerdown", "pointermove", "keydown"].forEach(function (ev) { window.addEventListener(ev, wake, { passive: true }); });
   var lastY = window.scrollY, isAway = false, pinned = false;
-  function away(v) { if (v === isAway) return; isAway = v; nav.classList.toggle("is-away", v); document.documentElement.classList.toggle("nx-away", v); }
+  // v51 (12 Dec, Adewale): on desktop the bar always shows; only phones and small tablets let it tuck away
+  function desktop() { return window.innerWidth > 860; }
+  window.addEventListener("resize", function () { if (desktop()) away(false); });
+  function away(v) { if (v && desktop()) v = false; if (v === isAway) return; isAway = v; nav.classList.toggle("is-away", v); document.documentElement.classList.toggle("nx-away", v); }
   // a small gold tab stays at the top edge while the bar is away: touch it to bring the bar back
   var tab = document.createElement("button"); tab.type = "button"; tab.className = "nx-tab"; tab.setAttribute("aria-label", "Show the menu bar");
   tab.innerHTML = "<i></i>"; document.body.appendChild(tab);

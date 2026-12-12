@@ -1,0 +1,6 @@
+# local tool state, never committed (holds tokens)
+.gstack/
+.claude/settings.local.json
+node_modules/
+.wrangler/
+.DS_Store
