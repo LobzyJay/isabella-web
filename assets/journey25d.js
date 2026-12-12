@@ -20,7 +20,7 @@ function a(e, t) {
 	}
 	return n[n.length - 1].cam;
 }
-function o(r, i) {
+function o(r, i, k = 0) {
 	let o = new e.TextureLoader(), s = {
 		tImg: { value: null },
 		tDepth: { value: null },
@@ -51,7 +51,7 @@ function o(r, i) {
 			if (t >= 5) throw n;
 			return await new Promise((e) => setTimeout(e, 500 * (t + 1))), l(e, t + 1);
 		}
-	}, u = Promise.all([l(r.image), l(r.depth)]).then(([e, t]) => {
+	}, u = (k ? GATE : Promise.resolve()).then(() => Promise.all([l(r.image), l(r.depth)])).then(([e, t]) => {   // v71: the first shot loads alone, the rest after it
 		s.tImg.value = e, s.tDepth.value = t;
 		let n = e.image;
 		s.uImg.value.set(n.naturalWidth || n.width, n.naturalHeight || n.height);
@@ -68,7 +68,7 @@ function o(r, i) {
 		ready: u,
 		set(e, t, n, i = 0) {
 			let o = a(r, e);
-			s.uShift.value.set(o.shift[0], o.shift[1]), s.uPan.value.set(o.pan[0], Math.max(-1, Math.min(1, o.pan[1] + i))), s.uZoom.value = o.zoom, s.uDolly.value = o.dolly, s.uTime.value = t, s.uAlpha.value = 1, s.uMix.value = n, r.maskFrom && (s.uMaskOn.value = 1, s.uMaskC.value.set(r.maskFrom[0], r.maskFrom[1])), f.visible = n > .001;
+			s.uShift.value.set(o.shift[0], o.shift[1]), s.uPan.value.set(o.pan[0], Math.max(-1, Math.min(1, o.pan[1] + i))), s.uZoom.value = o.zoom, s.uDolly.value = o.dolly, s.uTime.value = t, s.uAlpha.value = 1, s.uMix.value = n, r.maskFrom && (s.uMaskOn.value = 1, s.uMaskC.value.set(r.maskFrom[0], r.maskFrom[1])), f.visible = n > .001 && !!s.tImg.value;
 		}
 	};
 }
@@ -79,7 +79,7 @@ var s = (e, t = 0, n = 1) => Math.max(t, Math.min(n, e)), c = (e) => e < .5 ? 4 
 	"Façade",
 	"Residences"
 ], u = "./assets/journey/", d = matchMedia("(max-width: 760px), (pointer: coarse)").matches, f = (e, t) => ({
-	image: u + e + (d ? "-phone.jpg" : ".jpg"),
+	image: u + e + (d ? "-phone.webp" : ".jpg"),   // v71 (12 Dec, Adewale): phones get 1400px WebP (2.75 MB -> 1.56 MB for all six)
 	depth: u + e + "-depth.png",
 	...t
 }), p = [
@@ -387,7 +387,9 @@ var j = new e.WebGLRenderer({
 	alpha: !1
 });
 j.setPixelRatio(Math.min(d ? 2 : 1.6, devicePixelRatio)), j.setClearColor("#120a08");
-var M = new e.Scene(), se = new e.Camera(), N = new e.Vector2(1, 1), P = p.map((e) => o(e.def, N));
+var GATE_R, GATE = new Promise((e) => GATE_R = e);
+var M = new e.Scene(), se = new e.Camera(), N = new e.Vector2(1, 1), P = p.map((e, k) => o(e.def, N, k));
+P[0].ready.then(GATE_R, GATE_R);
 P.forEach((e, t) => {
 	e.mesh.renderOrder = t, M.add(e.mesh);
 });
@@ -573,7 +575,8 @@ function xe(e, t) {
 	Z.globalAlpha = 1;
 }
 var Se = Promise.all(P.map((e) => e.ready.catch(() => {}))), Ce = new Promise((e) => setTimeout(e, 8e3));
-Promise.race([Se, Ce]).then(() => document.documentElement.classList.add("jr-ready"));
+// v71: the hero shows as soon as its first shot is in (it used to wait for all six)
+Promise.race([P[0].ready.catch(() => {}), Ce]).then(() => document.documentElement.classList.add("jr-ready"));
 var we = !0;
 new IntersectionObserver(([e]) => {
 	we = e.isIntersecting;

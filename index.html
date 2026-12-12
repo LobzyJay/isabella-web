@@ -461,8 +461,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;500&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/landing.css?v=53">
 <link rel="stylesheet" href="assets/vertical-world.css?v=6t24">
 <link rel="stylesheet" href="assets/release.css?v=17t24">
@@ -470,6 +468,9 @@
 <link rel="stylesheet" href="assets/timeline.css?v=5t24">
 <link rel="stylesheet" href="assets/pick.css?v=7t24">
 <link rel="stylesheet" href="assets/journey25d.css?v=66">
+<!-- v71 (12 Dec, Adewale): phones fetch the hero's first shot before anything else -->
+<link rel="preload" as="image" href="assets/journey/facade-02-phone.webp" media="(max-width: 760px), (pointer: coarse)" fetchpriority="high" crossorigin="anonymous">
+<link rel="preload" as="image" href="assets/journey/facade-02-depth.png" media="(max-width: 760px), (pointer: coarse)" fetchpriority="high" crossorigin="anonymous">
 <link rel="preload" href="assets/amenities/fonts/marcellus.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/opening.css?v=10">
 <!-- v33: the designer's seal loader plays on every visit to the top of the page, 3.3s (not with reduced motion, not on a deep link) -->
@@ -2348,7 +2349,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
 <script src="assets/floorplate.js?v=1"></script>
 <script src="assets/pick.js?v=9"></script>
 <script src="assets/timeline.js?v=4"></script>
-<script type="module" src="assets/journey25d.js?v=70"></script>
+<script type="module" src="assets/journey25d.js?v=71"></script>
 <script src="assets/header.js?v=51"></script>
 <script src="assets/amenities.js?v=49"></script>
 <script src="assets/building.js?v=52"></script>
