@@ -173,3 +173,6 @@ html.has-am .am:not(.am-on) .am-sticky { visibility: hidden; pointer-events: non
 .am.is-static .am-more { position: static; grid-column: 1 / -1; opacity: 1; pointer-events: auto; }
 .am.is-static .am-more-h p { margin-left: 0; }
 @media (max-width: 860px) { .am.is-static .am-sticky { grid-template-columns: 1fr; } }
+/* v74 (12 Dec, Adewale): the kids' room on phones uses the full picture, framed on the slide, the climbing wall and the play tables
+   (its old phone crop showed only the top of the tower) */
+@media (max-aspect-ratio: 3/4) { .am-img--arcade img { object-position: 36% 50%; } }

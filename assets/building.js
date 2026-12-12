@@ -174,6 +174,8 @@
   // v34 (GMD, 2 Dec): the building's seal is gone; the handover already ends on its seal. The scene opens on a
   // breath of gold light that clears onto the tower. The playhead starts at T0, so the old seal span is never played.
   var T0 = 4.0;
+  // v74: phones skip the letters' blur (a filter per letter made the entrance stutter)
+  var BLUR0 = phoneMQ.matches ? "none" : "blur(12px)", BLUR1 = phoneMQ.matches ? "none" : "blur(0px)";
   if (afterEnvelope && !G.phone) tl.fromTo(flash, { opacity: .92 }, { opacity: 0, duration: .6, ease: "power2.out" }, T0);
   else gsap.set(flash, { opacity: 0 });
   // the hero, under the light
@@ -181,7 +183,7 @@
   tl.fromTo(h1.words, { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 2.4, stagger: .22, ease: "power3.out" }, 4.6);
   h1.letters.forEach(function (c, i, a) {
     var off = (i - (a.length - 1) / 2) * .32;
-    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: "blur(12px)", opacity: 0 }, { x: 0, scale: 1, filter: "blur(0px)", opacity: 1, duration: 4, ease: "power3.out" }, 5.6 + i * .1);
+    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: BLUR0, opacity: 0 }, { x: 0, scale: 1, filter: BLUR1, opacity: 1, duration: 4, ease: "power3.out" }, 5.6 + i * .1);
   });
   if (document.querySelector(".bd-lede")) tl.fromTo(".bd-lede", { opacity: 0, y: 18, letterSpacing: ".04em" }, { opacity: 1, y: 0, letterSpacing: "0em", duration: 3, ease: "power2.out" }, 7);
   tl.fromTo(".bd-ctas .rl-btn", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 2.6, stagger: .7, ease: "power3.out" }, 7.8);
@@ -204,7 +206,7 @@
   tl.fromTo(h2.words, { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 3, stagger: .35, ease: "power3.out" }, 76.8);
   h2.letters.forEach(function (c, i, a) {
     var off = (i - (a.length - 1) / 2) * .32;
-    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: "blur(12px)", opacity: 0 }, { x: 0, scale: 1, filter: "blur(0px)", opacity: 1, duration: 4, ease: "power3.out" }, 78.4 + i * .1);
+    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: BLUR0, opacity: 0 }, { x: 0, scale: 1, filter: BLUR1, opacity: 1, duration: 4, ease: "power3.out" }, 78.4 + i * .1);
   });
   tl.fromTo(".bd-p", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 3, ease: "power2.out" }, 79.6);
   $$(".bd-stats > div").forEach(function (d, i) { tl.fromTo(d, { "--rule": 0, opacity: 0 }, { "--rule": 1, opacity: 1, duration: 3, ease: "power2.out" }, 80.6 + i * .6); });
@@ -363,7 +365,9 @@
   function setOn(v) { if (!document.documentElement.classList.contains("has-bd") || v === on) return; on = v; sec.classList.toggle("bd-on", v); }
   var st = ST.create({
     trigger: pin || sec, scrub: .6, animation: play, invalidateOnRefresh: true,
-    start: function () { return "top+=" + lift() + " top"; },
+    // v74 (12 Dec, Adewale: "the text doesn't appear on time"): on phones the scene plays from the start of the curtain's lift, so the
+    // headline arrives as the amenities' last room lifts away (it waited a whole screen of dark before)
+    start: function () { return "top+=" + (phoneMQ.matches ? 0 : lift()) + " top"; },
     end: function () { return sheetOn() ? "bottom-=" + sticky.clientHeight + " bottom" : "bottom bottom"; },
     // v53 (12 Dec, Adewale): on every resize/refresh the scan band and feather follow the layout too (they were set once)
     onRefreshInit: function () { G = layout(); S3.W = G.W; S3.H = G.H; S3.scale = G.k; S3.band = G.phone ? 40 : 70; S3.feather = G.phone ? 50 : 90; },
@@ -377,7 +381,7 @@
     onRefresh: function (self) { ENTER = self.progress; derived(); } });
 
   if (CURTAIN) {
-    var landY = function () { return st.start; };
+    var landY = function () { return st.start + (phoneMQ.matches ? lift() : 0); };
     var land = function (now) { var y = landY(); if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: now ? 0 : 1.6, immediate: !!now, force: true }); else window.scrollTo({ top: y, behavior: now ? "auto" : "smooth" }); };
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href="#building"]'); if (!a || a.hasAttribute("data-bd-see")) return;
