@@ -4,8 +4,25 @@
     {
       "name": "site",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8099"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8099"
+      ],
       "port": 8099
+    },
+    {
+      "name": "v51-compare",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "-m",
+        "http.server",
+        "8102",
+        "--directory",
+        "/private/tmp/claude-501/s/643693065380/scratchpad/v51"
+      ],
+      "port": 8102
     }
   ]
 }

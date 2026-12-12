@@ -15,7 +15,11 @@
   position: relative; z-index: 2; height: 1000vh; color: var(--am-cream); font-family: var(--f-text); }
 .am *, .am *::before, .am *::after { box-sizing: border-box; }
 /* the hand-off: lie over the hero's last screen, invisible and untouchable until the scene pins */
-html.has-am .am { margin-top: -200vh; margin-top: -200svh; }   /* lies over the hero's last two screens: pins as the hero's flight ends, while the crown is held */
+/* v74 (12 Dec, Adewale): the hero now holds its last frame for two screens, not one, under the rising aquarium. With one, a quick
+   scroll moved the hero away before the water had covered it and the bare page flashed through. The hero's own pacing is
+   unchanged (journey25d.js subtracts the extra screen). */
+html.has-am #journey { height: calc(var(--jr-run, 900vh) + 300vh); }
+html.has-am .am { margin-top: -300vh; margin-top: -300svh; }   /* lies over the hero's last two screens: pins as the hero's flight ends, while the crown is held */
 html.has-am .am:not(.am-on) .am-sticky { visibility: hidden; pointer-events: none; }
 .am-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; background: transparent; }
 .am-k { font: 400 12px/1.5 var(--f-label); letter-spacing: .14em; text-transform: uppercase; color: var(--am-gold); }

@@ -34,6 +34,8 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
   if(id.length>1&&$(id)){e.preventDefault();$("#mmenu").classList.remove("open");$("#burger").classList.remove("open");
     /* v43: the reservation is reached the same way from everywhere (assets/reserve-go.js) */
     if((id==="#register"||id==="#plate")&&window.IsaReserveGo){window.IsaReserveGo(a);return;}
+    /* v74: Amenities links land on the first room (assets/amenities.js) */
+    if(id==="#amenities"&&window.IsaAmenFirst){const y=window.IsaAmenFirst();if(lenis)lenis.scrollTo(y,{duration:1.6});else window.scrollTo({top:y,behavior:REDUCED?"auto":"smooth"});return;}
     goTo(id);}
 }));
 

@@ -222,6 +222,9 @@
   ticks.forEach(function (t, k) {
     t.addEventListener("click", function () { scrollTo(yAt(D(k === 0 ? 4 : 12.5 * k + 5.5))); });
   });
+  // v74 (12 Dec, Adewale): every "Amenities" link (nav, menu, footer) lands on room I, fully shown, not on the
+  // section's first edge where the hero's last shot still covers it. Phones use room I's own swipe stop.
+  window.IsaAmenFirst = function () { return yAt(D(window.matchMedia("(max-width: 860px)").matches ? 6 : 4)); };
   closeBtn.addEventListener("click", function (e) { e.preventDefault(); scrollTo(st.end + sticky.clientHeight + 2); });   // to the first frame of the next scene
   // v48: on phones each swipe is one room (assets/steps.js): it rests where the room's words have settled
   if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () {
