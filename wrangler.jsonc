@@ -13,6 +13,8 @@
   },
   // lets the Worker send the form email through Email Routing on isabellabysujimoto.com
   "send_email": [{ "name": "SEND_EMAIL" }],
+  // branch previews (built with `wrangler preview`, e.g. v2.test.isabellabysujimoto.com) get the same form email binding
+  "previews": { "send_email": [{ "name": "SEND_EMAIL" }] },
   // keep LEAD_TO (set in the dashboard) when the next deploy from GitHub runs
   "keep_vars": true,
   "observability": { "enabled": true }
