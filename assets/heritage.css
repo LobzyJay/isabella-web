@@ -237,3 +237,8 @@
 .hg { position: relative; }
 #heritage::after { content: ""; position: absolute; left: 0; right: 0; top: -56px; height: 58px; z-index: 6; pointer-events: none;
   background: linear-gradient(180deg, rgba(26,14,14,0), rgba(26,14,14,.85) 60%, #1a0e0e); }
+
+/* 16 Dec: the seals are a picture, not controls: no hover lift, no Nº tip */
+.hg-tip { display: none !important; }
+.hg-seal { pointer-events: none; }
+.hg-seal:hover img, .hg-seal.is-open:hover img { transform: none; }
