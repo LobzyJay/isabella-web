@@ -409,10 +409,10 @@
     ring.style.opacity = (P.iris > 0 && P.iris < 1 ? Math.sin(Math.PI * P.iris) : 0).toFixed(3);
     // the title: crest turns into the light, the words rise one after another; then it steps up and makes room
     var land = vw2 > vh2 && vh2 < 560; if (land) phoneNow = false;   // landscape phones lay the House out as on a desktop, smaller
-    var tTop = irisIn.offsetTop, tH = irisIn.offsetHeight, targetTop = Math.max(land ? 8 : 14, navH() * (land ? .2 : .5)), sc2 = land ? .4 : phoneNow ? .64 : .56;
+    var tTop = irisIn.offsetTop, tH = irisIn.offsetHeight, targetTop = Math.max(land ? 8 : 14, navH() * (land ? .2 : .5)), sc2 = land ? .4 : phoneNow ? .64 : Math.min(1, Math.max(.8, vh2 / 860));   // 16 Dec: desktop title stays full size, matching Amenities (was .56); eases to .8 only on short screens
     irisIn.style.opacity = Math.min(1, inn * 1.6).toFixed(3);
     irisIn.style.transform = "translateY(" + ((targetTop - tTop) * lf).toFixed(1) + "px) scale(" + (1 - (1 - sc2) * lf).toFixed(4) + ")";
-    if (crest) crest.style.transform = "rotateY(" + (90 * (1 - Math.min(1, inn * 1.4))).toFixed(1) + "deg)";
+    if (crest) crest.style.transform = "rotateY(" + (90 * (1 - Math.min(1, inn * 1.4))).toFixed(1) + "deg)"; if (crest) crest.style.opacity = sc2 > .7 && !phoneNow ? Math.max(0, 1 - lf * 1.6).toFixed(3) : "";   // 16 Dec: at full size the lifted crest would sit under the menu bar
     tWords.forEach(function (w, i) { var q = Math.max(0, Math.min(1, (inn - .12 - i * .1) / .5)); w.style.opacity = q.toFixed(3); w.style.transform = "translateY(" + (38 * (1 - q)).toFixed(1) + "px)"; w.style.filter = q < 1 ? "blur(" + (6 * (1 - q)).toFixed(1) + "px)" : ""; });
     // the five signatures: dealt into a fan, then laid out as the House's line (the v32 cards)
     if (t > 104 && !deckWarm) { deckWarm = true; deck.forEach(function (f) { var im = f.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }

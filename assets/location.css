@@ -542,3 +542,10 @@ html #ceo::before { display: none; }
 
 /* 16 Dec: the sunburst rays behind the House are off brand; removed */
 .lo-iris::before { display: none; }
+
+/* 16 Dec: the House title matches the Amenities opener: same size, same gold accent scale */
+html body .lo-iris-in .lo-house-t:not(#x) { font-size: min(var(--fs-display), 56px) !important; line-height: 1.1; }
+html body .lo-iris-in .lo-house-t em:not(#x) { font-size: 1.23em; }
+/* 16 Dec: "The Developer" kicker in the same serif style and size as the Amenities kicker */
+html body .lo-iris-in .mini:not(#x) { font-family: var(--f-main) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .24em !important;
+  font-size: calc(var(--fs-label) * 1.15) !important; line-height: 1.35; color: #c98a2b; }
