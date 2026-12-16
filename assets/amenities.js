@@ -19,6 +19,19 @@
   "use strict";
   var sec = document.querySelector("[data-am]");
   if (!sec) return;
+  /* v75 (15 Dec): the amenities become a scroll-driven gallery (Option E). The rooms' copy below stays the single
+     source: the cards and the opened view (assets/amen-viewer.js) are built from it. */
+  (function () {
+    var NUMS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"], FOCUS = { 1: "78% 50%", 2: "92% 50%" };
+    var ps = Array.prototype.slice.call(sec.querySelectorAll("[data-am-img]")), ts = sec.querySelectorAll("[data-am-txt]"), ns = sec.querySelectorAll("[data-am-go] span:last-child");
+    window.AMENITIES = ps.map(function (p, i) {
+      var t = ts[i], src = (p.querySelector("img").getAttribute("src") || "").split("/").pop();
+      var pic = p.cloneNode(true); pic.removeAttribute("class"); pic.removeAttribute("data-am-img"); var im = pic.querySelector("img"); im.removeAttribute("loading");
+      return { n: ns[i] ? ns[i].textContent : "", r: NUMS[i], k: t.querySelector(".am-k").textContent, t: t.querySelector(".am-t").textContent, p: t.querySelector(".am-p").textContent,
+        i: src.replace(/-(1920|1200|m)\.webp$/, ""), f: FOCUS[i], pic: pic.outerHTML };
+    });
+    window.AMENITIES_BASE = "assets/amenities/";
+  })();
   var $ = function (s) { return sec.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(sec.querySelectorAll(s)); };
   var imgs = $$("[data-am-img]"), txts = $$("[data-am-txt]"), ticks = $$("[data-am-go]");
   var N = imgs.length, NUM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
@@ -121,120 +134,159 @@
   // (it must be fully risen before the hero's held screen is scrolled away: done by H0 − 4)
   // a beat first: the crown, its line and its buttons rest on screen; then the water comes
   var W0 = hero ? 3 : 0, WD = hero ? H0 - 7 : H0 - 2;
-  tl.fromTo(imgs[0], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: WD, ease: "power1.inOut" }, W0);
-  tl.fromTo(pics[0], { scale: 1.18 }, { scale: 1.04, duration: WD, ease: "power1.out" }, W0);
-  tl.fromTo(edge, { top: "100%", opacity: 0 }, { top: "0%", duration: WD, ease: "power1.inOut" }, W0);
-  tl.to(edge, { opacity: 1, duration: 1 }, W0);
-  tl.to(edge, { opacity: 0, duration: 1.2 }, W0 + WD - 1.2);
-  tl.fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 3 }, W0 + WD * .5);
-  tl.fromTo(closeBtn, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, H0 * .55);
-  // v43: Reserve a Unit answers Close from the other corner, arriving with it
-  var amCta = $(".am-cta"); if (amCta) tl.fromTo(amCta, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 1.4, ease: "power2.out" }, H0 * .55);
-  tl.fromTo(head.querySelector(".am-k"), { opacity: 0, letterSpacing: ".5em" }, { opacity: 1, letterSpacing: ".14em", duration: 2, ease: "power2.out" }, H0 * .55);
-  tl.fromTo(headWords, { yPercent: 110 }, { yPercent: 0, duration: 1.6, stagger: .35, ease: "power3.out" }, H0 * .62);
-  tl.fromTo(index, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 2, ease: "power2.out" }, H0 * .7);
-  tl.fromTo(ticks, { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 1, stagger: .18, ease: "power2.out" }, H0 * .72);
-  tl.fromTo([count, scrollCue], { opacity: 0 }, { opacity: 1, duration: 1.5 }, H0 * .75);
-  // room I's words arrive with the water
-  tl.fromTo(txts[0], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 2.2, ease: "power2.out" }, H0 * .72);
-  tl.fromTo(titleWords[0], { yPercent: 110 }, { yPercent: 0, duration: 1.6, stagger: .25, ease: "power3.out" }, H0 * .74);
-  tl.to(scrollCue, { opacity: 0, duration: 2 }, D(4));
-
-  // room I, as designed: the push-in, then the words leave upward
-  tl.fromTo(pics[0], { scale: 1.04 }, { scale: 1.14, duration: 12.5 }, D(0));
-  tl.to(txts[0], { opacity: 0, y: -30, duration: 2.25 }, D(8.75));
-
-  // rooms II–VIII
-  for (var i = 1; i < N; i++) {
-    var a = 12.5 * i - 6.88, b = 12.5 * i + 1.88, c = Math.min(100, 12.5 * i + 15);
-    tl.fromTo(imgs[i], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: b - a }, D(a));
-    tl.fromTo(pics[i], { scale: 1.18 }, { scale: 1.06, duration: b - a }, D(a));
-    tl.to(pics[i], { scale: 1.12, duration: c - b }, D(b));
-    // the waterline rides the wipe
-    tl.fromTo(edge, { top: "100%", opacity: 0 }, { top: "0%", duration: b - a }, D(a));
-    tl.to(edge, { opacity: 1, duration: .8 }, D(a));
-    tl.to(edge, { opacity: 0, duration: 1.2 }, D(b - 1.2));
-    var tin = i === N - 1 ? [88.94, 91.4, 94, 96.5] : [12.5 * i + .62, 12.5 * i + 3.12, 12.5 * i + 8.75, 12.5 * i + 11];
-    tl.fromTo(txts[i], { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: tin[1] - tin[0] }, D(tin[0]));
-    tl.fromTo(titleWords[i], { yPercent: 110 }, { yPercent: 0, duration: 1.8, stagger: .3, ease: "power3.out" }, D(tin[0]));
-    // v54 (12 Dec, Adewale): the last room's words stay (nothing follows them now that the finale block is gone), so the scene ends on a full frame
-    if (i < N - 1 || more) tl.to(txts[i], { opacity: 0, y: -30, duration: tin[3] - tin[2] }, D(tin[2]));
+  // v75 (15 Dec): the wine rises over the hero's held frame behind the gold waterline (no picture yet), then
+  // "Amenities · Everything is Isabella." writes itself in, then the cards arrive (below)
+  var bg = document.createElement("div"); bg.className = "am-bg"; bg.setAttribute("aria-hidden", "true");
+  sticky.insertBefore(bg, sticky.firstChild);
+  // v80 (15 Dec, Adewale: "the hero is going away, going up, dragging the brown with it ... no gold line"): the hero's frame
+  // slides up like a page and the wine follows straight under it; a long feather on the wine's top edge fades the hero's
+  // foot into the brown, so the two read as one surface. (The way out into the building is the same blend, see the end.)
+  var stage = hero && hero.closest(".jr-stage, .hx-stage, [data-hx-stage]") || null;
+  tl.set(bg, { autoAlpha: 1 }, W0);
+  tl.fromTo(bg, { yPercent: 100 }, { yPercent: 0, duration: WD, ease: "power1.inOut", immediateRender: false }, W0);
+  if (stage) tl.fromTo(stage, { y: 0 }, { y: function () { return -sticky.clientHeight; }, duration: WD, ease: "power1.inOut", immediateRender: false }, W0);
+  // the seam's feather lives inside the hero, under its words, button and chapter bar (they stay crisp), and only at its foot
+  if (stage) {
+    var seam = document.createElement("div"); seam.className = "am-seam"; seam.setAttribute("aria-hidden", "true"); stage.appendChild(seam);
+    tl.fromTo(seam, { opacity: 0 }, { opacity: 1, duration: .8, immediateRender: false }, W0);
   }
+  tl.fromTo(head.querySelector(".am-k"), { opacity: 0, letterSpacing: ".6em" }, { opacity: 1, letterSpacing: ".3em", duration: 2.4, ease: "power2.out" }, W0 + WD * .7);
+  tl.fromTo(headWords, { yPercent: 115 }, { yPercent: 0, duration: 2, stagger: .4, ease: "power3.out" }, W0 + WD * .8);
+  
 
-  // the gold bar, and the finale
-  tl.fromTo(bar, { height: "0%" }, { height: "100%", duration: 100 }, D(0));
-  // v37.10: the "And also inside Isabella" finale is gone (it repeated "Everything is Isabella"); kept safe if it returns
-  if (more) {
-    tl.fromTo([more, veil], { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 4 }, D(95));
-    var mh = more.querySelector(".am-more-h");
-    tl.fromTo(mh.querySelector("i"), { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "power2.out" }, D(95.2));
-    tl.fromTo(mh.querySelector("p"), { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 1.6, ease: "power2.out" }, D(95.6));
+  /* ---------- v75: the gallery ----------
+     After the hand-off the full-screen aquarium settles into the first card (its crop shrinks into the card's exactly),
+     the other cards arrive, and scrolling on slides the row left through all eight. A card opens the full view.
+     The curtain into the building (assets/building.js) still lifts the last frame. */
+  sec.classList.add("am-e");
+  var AMD = window.AMENITIES || [];
+  var gal = document.createElement("div"); gal.className = "am-gal";
+  var CUE = '<span class="am-cue" aria-hidden="true"><span class="am-cue-h">Click to explore</span><span class="am-cue-t">Tap to explore</span><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>';
+  var rowH = "";
+  AMD.forEach(function (a, i) {
+    rowH += '<button type="button" class="am-card" data-i="' + i + '" aria-label="' + a.r + ". " + a.n + '. Open the amenities view"><span class="am-cim">' + a.pic + CUE +
+      '<span class="am-ccap"><small><b>' + a.r + '</b>' + a.n + '</small></span></span><strong class="am-chl">' + a.t + '</strong></button>';
+  });
+  var resBtn = sec.querySelector(".am-cta"), resH = resBtn ? resBtn.outerHTML.replace(/\bam-cta\b/, "am-res") : "";
+  gal.innerHTML = '<div class="am-row">' + rowH + '</div><div class="am-pl"><div class="am-prog" aria-hidden="true"><i></i></div><span class="am-ctr" aria-hidden="true">I / VIII</span></div>' +
+    '<div class="am-ex"><button type="button" class="am-all">Explore all</button>' + (resH ? '<span class="rl am-resw">' + resH + '</span>' : '') + '</div>';
+  sticky.insertBefore(gal, wrap);
+  var row = gal.querySelector(".am-row"), cards = Array.prototype.slice.call(row.children), prog = gal.querySelector(".am-prog i"), ctr = gal.querySelector(".am-ctr");
+  var cImgs = cards.map(function (c) { return c.querySelector("img"); });
+  cImgs.forEach(function (im, i) { if (i > 0) im.setAttribute("loading", "lazy"); if (AMD[i] && AMD[i].f) im.style.objectPosition = AMD[i].f; });
+  // the row slides sideways, so lazy pictures would wait until they were already on screen: fetch them all as the scene nears
+  if (window.IntersectionObserver) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { cImgs.forEach(function (im) { im.setAttribute("loading", "eager"); }); io.disconnect(); } }, { rootMargin: "150% 0px" }); io.observe(sec); }
+  var others = cards.slice(1), cap0 = cards[0].querySelector(".am-ccap"), hls = cards.map(function (c) { return c.querySelector(".am-chl"); });
+  var ex = [gal.querySelector(".am-pl"), gal.querySelector(".am-ex")];
+
+  /* geometry, read fresh on every refresh: where card I lies inside the stage, and the crop that matches it */
+  var G = null;
+  function geo() {
+    if (G) return G;
+    var sr = wrap.getBoundingClientRect(), x = gsap.getProperty(row, "x") || 0;
+    var cim = cards[0].querySelector(".am-cim"), cr = cim.getBoundingClientRect(), img = pics[0];
+    var nw = img.naturalWidth || 16, nh = img.naturalHeight || 9, W = sr.width, H = sr.height;
+    var c = { l: cr.left - x - sr.left, t: cr.top - sr.top, w: cr.width, h: cr.height };
+    var s0 = Math.max(W / nw, H / nh), F = { l: (W - nw * s0) / 2, t: (H - nh * s0) / 2, w: nw * s0 };
+    var s1 = Math.max(c.w / nw, c.h / nh), S = { l: c.l + (c.w - nw * s1) / 2, t: c.t + (c.h - nh * s1) / 2, w: nw * s1 };
+    var k = S.w / F.w, rad = parseFloat(getComputedStyle(cim).borderTopLeftRadius) || 0;
+    var max = Math.max(0, row.scrollWidth - sticky.clientWidth);
+    var offs = cards.map(function (cd) { return cd.offsetLeft + cd.offsetWidth / 2; });
+    G = { W: W, H: H, k: k, tx: S.l - F.l * k, ty: S.t - F.t * k, clip: "inset(" + c.t + "px " + (W - c.l - c.w) + "px " + (H - c.t - c.h) + "px " + c.l + "px round " + rad + "px)", max: max, offs: offs };
+    return G;
   }
-  // the tiles arrive one by one: the frame, the seal's icon drawn in gold, then a sheen across the gilt
-  if (chips.length) tl.fromTo(chips, { opacity: 0, y: 22, scale: .97 }, { opacity: 1, y: 0, scale: 1, duration: 1.4, stagger: .2, ease: "power3.out" }, D(95.4));
-  if (chips.length) tl.fromTo(chips.map(function (c) { return c.querySelector(".am-ic svg"); }), { "--draw": 80 }, { "--draw": 0, duration: 1.6, stagger: .2, ease: "power1.inOut" }, D(95.7));
-  if (chips.length) tl.fromTo(chips.map(function (c) { return c.querySelector(".am-sheen"); }), { left: "-60%" }, { left: "130%", duration: 1.5, stagger: .2, ease: "power2.inOut" }, D(96.2));
-  // v54 (12 Dec, Adewale): only when there is a finale to hand the stage to; otherwise the index (and the Reserve button under it) stay to the last frame
-  if (more) tl.to([index, count], { opacity: 0, duration: 2.5 }, D(94.5));   // the finale has the stage to itself
-  // settle into ink for Florence
-  // v33.19: phones skip the fade to black (it read as an empty screen); the finale scrolls away and the next scene rises
-  // v38: not when the building follows: the last room itself lifts away like a curtain over it (assets/building.js)
-  var nx = sec.nextElementSibling; while (nx && nx.tagName === "SCRIPT") nx = nx.nextElementSibling;
-  var curtain = !!(nx && nx.id === "building");
-  if (!curtain && !window.matchMedia("(max-width: 860px), (max-aspect-ratio: 4/5), (pointer: coarse)").matches) tl.to(ink, { opacity: 1, duration: 4, ease: "power1.in" }, END + .6);
-  tl.to({}, { duration: .4 }, TOTAL - .4);
+  function g(k) { return function () { return geo()[k]; }; }
 
-  // the index and the counter run with the playhead (right however you arrive)
-  var lastOn = -1;
+  var S0 = W0 + WD * .85, SD = 9, T0 = S0 + SD, TD = 26, END2 = T0 + TD, TOTAL2 = END2 + 4;
+  var EZ = "power2.inOut";
+  // nothing of the gallery exists until the wine has covered the hero (it is hidden in CSS too)
+  var hlWords = hls.map(function (h) { return words(h); });
+  var track = gal.querySelector(".am-prog");
+  tl.set(gal, { autoAlpha: 0 }, 0);
+  tl.set([cards, ex], { autoAlpha: 0 }, 0);
+  tl.set(gal, { autoAlpha: 1 }, S0);
+  // the cards rise in one after another, each title word by word; then the line draws and the buttons arrive
+  tl.fromTo(cards, { autoAlpha: 0, y: 80, scale: .96 }, { autoAlpha: 1, y: 0, scale: 1, duration: SD * .5, stagger: .6, ease: "power3.out", immediateRender: false }, S0);
+  hlWords.forEach(function (w, i) {
+    tl.fromTo(w, { yPercent: 115 }, { yPercent: 0, duration: 2.4, stagger: .14, ease: "power3.out", immediateRender: false }, S0 + SD * .2 + i * .6);
+  });
+  tl.fromTo(ex[0], { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, immediateRender: false }, S0 + SD * .45);
+  tl.fromTo(track, { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: SD * .45, ease: "power2.inOut", immediateRender: false }, S0 + SD * .45);
+  tl.fromTo(ctr, { autoAlpha: 0, x: -8 }, { autoAlpha: 1, x: 0, duration: 2, ease: "power2.out", immediateRender: false }, S0 + SD * .75);
+  tl.fromTo(ex[1], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: SD * .4, ease: "power3.out", immediateRender: false }, S0 + SD * .55);
+  // the walk through all eight
+  tl.fromTo(row, { x: 0 }, { x: function () { return -geo().max; }, duration: TD, ease: "none", immediateRender: false }, T0);
+  tl.to({}, { duration: TOTAL2 - END2 }, END2);
+
+  /* the counter, the progress line and the card in focus follow the row */
+  var foc = -1;
   function derived() {
-    var p = (tl.time() - H0), on = Math.max(0, Math.min(N - 1, Math.floor((p + 1) / 12.5)));
-    if (on !== lastOn) {
-      lastOn = on;
-      ticks.forEach(function (t, k) { t.classList.toggle("is-on", k === on); if (k === on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); });
-      if (count) count.querySelector("b").textContent = NUM[on];
-    }
-    if (count) count.style.setProperty("--am-p", Math.max(0, Math.min(1, p / 100)).toFixed(3));
-    if (more) more.style.pointerEvents = p > 96 ? "auto" : "none";
+    if (!G) return;
+    var x = gsap.getProperty(row, "x") || 0, w = sticky.clientWidth, sw = row.scrollWidth || 1, vis = Math.min(1, w / sw);
+    prog.style.width = (vis * 100) + "%"; prog.style.transform = "translateX(" + (G.max ? (-x / G.max) * (1 / vis - 1) * 100 : 0) + "%)";
+    var mid = w / 2 - x, b = 0, bd = 1e9;
+    G.offs.forEach(function (o, i) { var d = Math.abs(o - mid); if (d < bd) { bd = d; b = i; } });
+    if (b !== foc) { if (foc >= 0) cards[foc].classList.remove("is-focus"); cards[b].classList.add("is-focus"); foc = b; ctr.textContent = NUM[b] + " / VIII"; }
   }
   tl.eventCallback("onUpdate", derived);
-  tl.progress(1).progress(0); derived();
 
-  /* ---------- the switch: show the scene the instant it pins (raw scroll, never the smoothed playhead) ---------- */
   var on = !hero;
   if (!hero) sec.classList.add("am-on");
-  function setOn(v) { if (!hero || v === on) return; on = v; if (v) snap(); sec.classList.toggle("am-on", v); }
+  function setOn(v) { if (!hero || v === on) return; on = v; sec.classList.toggle("am-on", v); }
   var st = ST.create({
     trigger: sec, start: "top top", end: "bottom bottom", scrub: .6, animation: tl, invalidateOnRefresh: true,
-    onRefresh: function (self) { var q = tl.progress(); tl.progress(1).progress(q); derived(); if (on) snap(); setOn(self.scroll() > self.start + 1); },
+    onRefreshInit: function () { G = null; },
+    onRefresh: function (self) { G = null; geo(); var q = tl.progress(); tl.progress(1).progress(q); derived(); setOn(self.scroll() > self.start + 1); },
     onUpdate: function (self) { setOn(self.scroll() > self.start + 1); }
   });
+  // v79 (15 Dec, Adewale: "the brown blends with that background instead of half cut"): as the last screen lifts off the
+  // building, the gallery fades away first and the wine's lower edge dissolves into the night (no hard line)
+  if (document.documentElement.classList.contains("has-bdc") || (sec.nextElementSibling && sec.nextElementSibling.id === "building")) {
+    sec.classList.add("am-blend");
+    ST.create({ trigger: sec, start: "bottom bottom", end: function () { return "+=" + sticky.clientHeight * .5; }, scrub: .4, invalidateOnRefresh: true,
+      animation: gsap.fromTo(gal, { opacity: 1 }, { opacity: 0, ease: "none", immediateRender: false, paused: true }) });
+  }
+  if (!pics[0].complete) pics[0].addEventListener("load", function () { ST.refresh(); }, { once: true });
 
-  // v54 (12 Dec, Adewale): the pin's start/end follow the page: refresh once everything has loaded and whenever the document height changes
-  // (sections above/below resizing), so the scene never ends against stale heights
   var lastH = document.documentElement.scrollHeight, rt = 0;
   function recheck() { clearTimeout(rt); rt = setTimeout(function () { var h = document.documentElement.scrollHeight; if (Math.abs(h - lastH) > 2) { lastH = h; ST.refresh(); } }, 300); }
   window.addEventListener("load", function () { lastH = document.documentElement.scrollHeight; ST.refresh(); });
   if (window.ResizeObserver) new ResizeObserver(recheck).observe(document.body);
 
-  /* ---------- the index: click a room to go there ---------- */
-  function scrollTo(y) { if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: "smooth" }); }
   function yAt(time) { return st.start + (st.end - st.start) * (time / tl.duration()); }
-  ticks.forEach(function (t, k) {
-    t.addEventListener("click", function () { scrollTo(yAt(D(k === 0 ? 4 : 12.5 * k + 5.5))); });
-  });
-  // v74 (12 Dec, Adewale): every "Amenities" link (nav, menu, footer) lands on room I, fully shown, not on the
-  // section's first edge where the hero's last shot still covers it. Phones use room I's own swipe stop.
-  window.IsaAmenFirst = function () { return yAt(D(window.matchMedia("(max-width: 860px)").matches ? 6 : 4)); };
-  closeBtn.addEventListener("click", function (e) { e.preventDefault(); scrollTo(st.end + sticky.clientHeight + 2); });   // to the first frame of the next scene
-  // v48: on phones each swipe is one room (assets/steps.js): it rests where the room's words have settled
+  function timeFor(i) { var G2 = geo(); if (!G2.max) return T0; var x = Math.max(0, Math.min(G2.max, G2.offs[i] - sticky.clientWidth / 2)); return T0 + TD * (x / G2.max); }
+  function go(y, now) { if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: 1.1, force: true }); else window.scrollTo({ top: y, behavior: now ? "auto" : "smooth" }); }
+  window.IsaAmenFirst = function () { return yAt(T0); };
+  closeBtn.addEventListener("click", function (e) { e.preventDefault(); go(st.end + sticky.clientHeight + 2); });
   if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () {
-    var a = []; for (var k = 0; k < N; k++) a.push(yAt(D(k === N - 1 ? 92.6 : 12.5 * k + 6))); return a;
+    var a = [yAt(T0)]; for (var k = 1; k < N; k++) { var y = yAt(timeFor(k)); if (y - a[a.length - 1] > 24) a.push(y); } return a;
   } });
 
-  /* ---------- a breath of parallax under the pointer ---------- */
-  if (window.matchMedia("(pointer: fine)").matches) {
-    var qx = gsap.quickTo(wrap, "x", { duration: 1.2, ease: "power3.out" }), qy = gsap.quickTo(wrap, "y", { duration: 1.2, ease: "power3.out" });
-    sec.addEventListener("pointermove", function (e) { qx((e.clientX / window.innerWidth - .5) * -14); qy((e.clientY / window.innerHeight - .5) * -10); });
-    sec.addEventListener("pointerleave", function () { qx(0); qy(0); });
+  /* sideways swipes on the row move one card (phones) */
+  var sx = 0, sy = 0;
+  row.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  row.addEventListener("touchend", function (e) {
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    row.dataset.swiped = "1"; setTimeout(function () { row.dataset.swiped = ""; }, 400);
+    go(yAt(timeFor(Math.max(0, Math.min(N - 1, foc + (dx < 0 ? 1 : -1))))));
+  }, { passive: true });
+
+  /* the opened view */
+  var V = window.AmenityViewer;
+  function finishScrub() { var tw = st.getTween && st.getTween(); if (tw) tw.progress(1); tl.progress(Math.max(0, Math.min(1, (st.scroll() - st.start) / (st.end - st.start)))); derived(); }
+  if (V) {
+    V.init({
+      sel: { card: "am-card", im: ".am-cim", cap: ".am-ccap", hl: ".am-chl" },
+      cardFor: function (i) { return cards[i]; },
+      reveal: function (i) { go(yAt(timeFor(i)), true); ST.update(); finishScrub(); },
+      nextLabel: "Redefining Luxury Living",
+      onNext: function () { go(st.end + sticky.clientHeight + 2, true); },
+      onReserve: function () { var r = document.getElementById("register"); if (r) go(r.getBoundingClientRect().top + (window.lenis ? window.lenis.scroll : window.scrollY)); }
+    });
+    row.addEventListener("pointerover", function (e) { var c = e.target.closest(".am-card"); if (c) V.preload(+c.dataset.i); });
+    row.addEventListener("touchstart", function (e) { var c = e.target.closest(".am-card"); if (c) V.preload(+c.dataset.i); }, { passive: true });
+    row.addEventListener("click", function (e) { if (row.dataset.swiped) return; var c = e.target.closest(".am-card"); if (c) V.open(+c.dataset.i, { from: c }); });
+    gal.querySelector(".am-all").addEventListener("click", function () { V.open(0, { from: cards[0], fade: true }); });
   }
 })();

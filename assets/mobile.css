@@ -249,7 +249,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .bd .bd-hero { bottom: calc(34px + env(safe-area-inset-bottom)); }
   .cl .cl-cardwrap { bottom: calc(16px + env(safe-area-inset-bottom)); }
   .hv .hv-hint { bottom: calc(26px + env(safe-area-inset-bottom)); }
-  html .lo .lo-mlist { bottom: calc(18px + env(safe-area-inset-bottom)); }
+  html .lo .lo-mlist { bottom: calc(var(--mbar, 0px) + 28px + env(safe-area-inset-bottom)); padding-left: 4vw; padding-right: 4vw; left: 0; right: 0; }   /* 16 Dec: breathing room under the distance cards */
   footer.ft { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   #faq.fq2 { padding-bottom: 48px; }
 

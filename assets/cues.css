@@ -1,0 +1,26 @@
+/* ==========================================================================
+   v76 (15 Dec, review fixes): THE SCROLL CUE. One component for every scene that opens on scroll:
+   a quiet "Scroll" label over a thin gold line that draws downward, ending in a small chevron that bobs.
+   Placed in the hero, the amenities and the ascent; it fades out the moment the reader starts to scroll
+   (assets/cues.js; the amenities one is driven by that scene's own timeline).
+   ========================================================================== */
+.sc-cue { position: absolute; z-index: 7; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; color: rgba(255,248,232,.92); text-shadow: 0 1px 12px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5);
+  font: 500 var(--fs-label, 12px)/1 var(--f-label, "Poppins", system-ui, sans-serif); letter-spacing: .34em; text-indent: .34em; text-transform: uppercase; }
+.sc-cue.is-on { opacity: 1; }
+.sc-cue > span { display: block; }
+.sc-cue > i { position: relative; display: block; width: 1px; height: 38px; background: linear-gradient(rgba(244,176,62,0), rgba(244,176,62,.95)); transform-origin: top; animation: sc-line 2.4s cubic-bezier(.4,0,.2,1) infinite; }
+.sc-cue > i::after { content: ""; position: absolute; left: -4px; bottom: -1px; width: 8px; height: 8px; border-right: 1px solid #f4b03e; border-bottom: 1px solid #f4b03e; transform: rotate(45deg) translate(-1px, -1px);
+  filter: drop-shadow(0 0 6px rgba(244,176,62,.6)); animation: sc-chev 2.4s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes sc-line { 0% { transform: scaleY(0); opacity: 0; } 35% { opacity: 1; } 60%, 100% { transform: scaleY(1); } 100% { opacity: .35; } }
+@keyframes sc-chev { 0%, 40% { opacity: 0; transform: rotate(45deg) translate(-4px, -4px); } 65% { opacity: 1; } 100% { opacity: 0; transform: rotate(45deg) translate(2px, 2px); } }
+/* the hero: at the right edge, clear of the chapter pill and the Reserve button; its older vertical hint steps aside */
+#journey .jr-hint { display: none !important; }
+#journey .sc-cue--hero { left: auto; right: clamp(16px, 4.2vw, 60px); transform: none; bottom: calc(clamp(20px, 4vh, 40px) + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) { #journey .sc-cue--hero { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); } }
+/* the amenities: the scene's own timeline fades it (inline opacity); it only needs its place */
+.am .sc-cue.am-scroll { left: 0; right: 0; width: max-content; margin: 0 auto; transform: none; transition: none; animation: none; }
+@media (max-width: 860px) { .am .sc-cue.am-scroll { bottom: calc(20px + env(safe-area-inset-bottom)); } }
+/* the ascent */
+#ascent .sc-cue { bottom: calc(26px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .sc-cue > i, .sc-cue > i::after { animation: none; } .sc-cue > i::after { opacity: 1; } }

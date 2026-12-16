@@ -506,3 +506,9 @@ footer.ft .ft-cols a { display: inline; padding: 0; }
   footer.ft .ft-card .ft-res { display: inline-flex; align-self: auto; }
   footer.ft .ft-card .ft-social { flex-wrap: wrap; align-self: auto; max-width: 100%; margin-left: 0; }
 }
+
+/* 16 Dec: the card now shows only when a request could not be sent; it points to WhatsApp, centred */
+.rs .reg-success { align-items: center; justify-content: center; align-self: center; justify-self: center; width: 100%; max-width: 440px; margin-inline: auto; text-align: center; }
+.rs .reg-success p { max-width: 32ch; margin-inline: auto; }
+.rs .rs-mark--wa svg { width: 52px; height: 52px; stroke: none; fill: #25d366; }
+.rs .rs-mark--wa { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; background: rgba(37,211,102,.1); box-shadow: inset 0 0 0 1px rgba(37,211,102,.35); }

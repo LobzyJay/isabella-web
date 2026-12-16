@@ -50,11 +50,7 @@ html.env-phone .lo-card, html.env-tablet.env-portrait .lo-card { display: none !
 
 /* ---------- 4. The House cards on phones: the lead card breathes, small cards keep only what fits ---------- */
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
-  .lo-card5 .lo-no, .lo-card5 .lo-pl { font-size: 9.5px; letter-spacing: .14em; }
-  .lo-card5 .lo-nm em { font-size: 9px; letter-spacing: .16em; }
-  .lo-card5.is-small .lo-no, .lo-card5.is-small .lo-nm em { display: none; }
-  .lo-card5.is-small .lo-nm { font-size: 15px; }
-  .lo-card5.is-isa .lo-lab { bottom: 38px; }
+  /* 16 Dec: the House captions moved under the photos (layout A); their phone sizes live in location.css now */
   .lo-card5.is-isa .lo-badge { font-size: 9px; }
 }
 

@@ -58,6 +58,7 @@
       '<div class="su-fig"><div class="su-fig-a"><span>From</span><b data-su-count="' + u.price + '">' + usd(u.price) + '</b><small>' + u.sqm + ' m²</small></div>' +
       '<div class="su-fig-b"><span>Down payment</span><b>' + dep(u) + '</b><span>Expected at groundbreaking</span><b class="up">' + usd(up) + "</b></div></div>" +
       '<div class="su-acts"><a href="#register" class="rl-btn rl-btn--gold" data-su-reserve="' + esc(u.id) + '" aria-label="Reserve a Unit: ' + esc(u.name) + '"><span class="rl-btn-fill" aria-hidden="true"></span><span class="rl-btn-label">Reserve a Unit</span><span class="rl-btn-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>' +
+      '<button type="button" class="su-prev" data-su-prev aria-label="Previous residence"' + (i === 0 ? ' disabled aria-disabled="true"' : '') + '><i></i><span>Back</span></button>' +
       '<button type="button" class="su-next" data-su-next aria-label="' + (i < U.length - 1 ? "Next residence" : "Why invest now") + '"><span>' + (i < U.length - 1 ? "Next residence" : "Why invest now") + "</span><i></i></button></div>" +
       '<p class="su-note">Prices as stated by Sujimoto. The groundbreaking figure is a projection, not a guarantee.</p></div>';
   }
@@ -168,6 +169,7 @@
   card.addEventListener("click", function (e) {
     var rv = e.target.closest("[data-su-reserve]");
     if (rv) { var f = document.getElementById("rfInterest"); if (f) { f.value = rv.getAttribute("data-su-reserve"); f.dispatchEvent(new Event("change", { bubbles: true })); } return; }
+    if (e.target.closest("[data-su-prev]")) { if (cur > 0) go(cur - 1); return; }
     if (e.target.closest("[data-su-next]")) {
       if (cur < U.length - 1) go(cur + 1);
       else { var w = document.getElementById("why-invest"); if (w) { if (window.lenis) window.lenis.scrollTo(w, { duration: 1.6 }); else w.scrollIntoView({ behavior: "smooth" }); } }

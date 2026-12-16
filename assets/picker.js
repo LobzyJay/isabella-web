@@ -13,6 +13,8 @@
   var field = sel.closest(".rf-field") || sel.parentNode, label = field.querySelector('label[for="rfInterest"]');
   var SITE = {}; try { SITE = JSON.parse(document.querySelector("[data-rl-data]").textContent); } catch (e) {}
   var byId = {}; (SITE.units || []).forEach(function (u) { byId[u.id] = u; });
+  // v76: the form says "Deluxe" for the studio; the shared data and the value keep "studio"
+  var NAME = { studio: "Deluxe" }, pkName = function (u) { return NAME[u.id] || u.name; };
   var usd = function (n) { return "US$" + Math.round(n).toLocaleString("en-US"); };
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
@@ -21,7 +23,7 @@
   btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
   if (label) { label.id = label.id || "rfInterestLbl"; label.setAttribute("for", "rfInterestBtn"); btn.setAttribute("aria-labelledby", label.id + " rfInterestBtn"); }
   btn.setAttribute("aria-describedby", "rfInterestError");
-  var list = document.createElement("div"); list.className = "pk-list"; list.id = "rfInterestList"; list.setAttribute("role", "listbox"); list.tabIndex = -1;
+  var list = document.createElement("div"); list.className = "pk-list"; list.id = "rfInterestList"; list.setAttribute("role", "listbox"); list.tabIndex = -1; list.setAttribute("data-lenis-prevent", ""); list.setAttribute("data-no-steps", "");
   if (label) list.setAttribute("aria-labelledby", label.id);
   btn.setAttribute("aria-controls", list.id);
 
@@ -29,7 +31,7 @@
   function optHTML(o) {
     var u = byId[o.value];
     if (!u) return '<span class="pk-o-n"><b>' + esc(o.value === "undecided" ? "Undecided" : o.text) + "</b><small>" + (o.value === "undecided" ? "Our team will advise you" : "") + "</small></span>";
-    return '<span class="pk-o-n"><b>' + esc(u.name) + "</b><small>" + u.sqm + " m² · " + esc(u.kind) + '</small></span><span class="pk-o-p">' + usd(u.price) + "</span>";
+    return '<span class="pk-o-n"><b>' + esc(pkName(u)) + "</b><small>" + u.sqm + " m² · " + esc(u.kind) + '</small></span><span class="pk-o-p">' + usd(u.price) + "</span>";
   }
   Array.prototype.forEach.call(sel.children, function (ch) {
     if (ch.tagName === "OPTGROUP") {
@@ -53,28 +55,44 @@
     var v = sel.value, o = sel.options[sel.selectedIndex], u = byId[v];
     btn.classList.toggle("is-empty", !v);
     btn.innerHTML = !v ? '<span class="pk-ph">Choose your unit</span><i class="pk-car" aria-hidden="true"></i>'
-      : '<span class="pk-v">' + (u ? '<em class="' + (u.group === "residence" ? "res" : "hot") + '">' + esc(u.group === "residence" ? "Residence" : "Hotel apartment") + "</em><b>" + esc(u.name) + "</b><small>" + u.sqm + " m² · " + usd(u.price) + "</small>" : "<b>" + esc(o ? o.text.replace(/ — .*/, "") : v) + "</b>") + '</span><i class="pk-car" aria-hidden="true"></i>';
+      : '<span class="pk-v">' + (u ? '<em class="' + (u.group === "residence" ? "res" : "hot") + '">' + esc(u.group === "residence" ? "Residence" : "Hotel apartment") + "</em><b>" + esc(pkName(u)) + "</b><small>" + u.sqm + " m² · " + usd(u.price) + "</small>" : "<b>" + esc(o ? o.text.replace(/ — .*/, "") : v) + "</b>") + '</span><i class="pk-car" aria-hidden="true"></i>';
     opts.forEach(function (d) { d.setAttribute("aria-selected", d.getAttribute("data-v") === v ? "true" : "false"); });
     wrap.classList.toggle("is-invalid", sel.getAttribute("aria-invalid") === "true");
   }
   var at = -1;
   function hi(k) { at = Math.max(0, Math.min(opts.length - 1, k)); opts.forEach(function (d, j) { d.classList.toggle("is-hi", j === at); }); list.setAttribute("aria-activedescendant", opts[at].id); var o = opts[at]; var top = o.offsetTop, bot = top + o.offsetHeight; if (top < list.scrollTop) list.scrollTop = top - 8; else if (bot > list.scrollTop + list.clientHeight) list.scrollTop = bot - list.clientHeight + 8; }
+  /* v76 (review fix 4): the panel used to be clipped by its section (overflow: clip) and swallowed by the page's own touch handling.
+     Phones now get it as a bottom sheet over the page (moved to <body> while open, so nothing can clip it); wider screens open it
+     up or down, whichever side has room inside the section. Either way the list scrolls on its own (data-lenis-prevent, steps.js). */
+  var sheetMQ = window.matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 900px)");
+  var scrim = document.createElement("div"); scrim.className = "pk-scrim"; scrim.addEventListener("click", function () { close(true); });
+  var sheeted = false;
+  function unsheet() { if (!sheeted) return; sheeted = false; list.classList.remove("pk-sheet", "is-live"); if (scrim.parentNode) scrim.parentNode.removeChild(scrim); wrap.appendChild(list); document.documentElement.classList.remove("pk-lock"); }
   function open() {
     if (wrap.classList.contains("is-open")) return;
-    // open upward when there is no room below
-    var r = btn.getBoundingClientRect(); wrap.classList.toggle("is-up", window.innerHeight - r.bottom < 380 && r.top > window.innerHeight - r.bottom);
+    if (sheetMQ.matches) {
+      sheeted = true; list.style.maxHeight = ""; document.body.appendChild(scrim); document.body.appendChild(list);
+      list.classList.add("pk-sheet"); void list.offsetWidth; list.classList.add("is-live"); document.documentElement.classList.add("pk-lock");
+      wrap.classList.remove("is-up");
+    } else {
+      var r = btn.getBoundingClientRect(), sc = (field.closest("section") || document.body).getBoundingClientRect();
+      var below = Math.min(window.innerHeight, sc.bottom) - r.bottom, above = r.top - Math.max(0, sc.top), up = below < 300 && above > below;
+      wrap.classList.toggle("is-up", up);
+      list.style.maxHeight = Math.max(180, Math.min(420, (up ? above : below) - 16)) + "px";   // never taller than the room on that side
+    }
     wrap.classList.add("is-open"); btn.setAttribute("aria-expanded", "true");
     var k = opts.findIndex(function (d) { return d.getAttribute("data-v") === sel.value; }); hi(k < 0 ? 0 : k);
     list.focus({ preventScroll: true });
-    if (window.gsap) window.gsap.fromTo(opts, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .45, stagger: .035, ease: "power3.out" });
+    if (window.gsap) window.gsap.fromTo(opts, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .3, stagger: .025, ease: "power3.out" });
   }
-  function close(focusBtn) { if (!wrap.classList.contains("is-open")) return; wrap.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus({ preventScroll: true }); }
+  function close(focusBtn) { if (!wrap.classList.contains("is-open")) return; wrap.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); unsheet(); if (focusBtn) btn.focus({ preventScroll: true }); }
   function pick(d) {
     sel.value = d.getAttribute("data-v");
     sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true }));
     close(true);
     btn.classList.remove("is-picked"); void btn.offsetWidth; btn.classList.add("is-picked");
   }
+  ["touchstart", "touchmove", "wheel"].forEach(function (t) { list.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   btn.addEventListener("click", function () { wrap.classList.contains("is-open") ? close(true) : open(); });
   btn.addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(); } });
   list.addEventListener("click", function (e) { var d = e.target.closest(".pk-o"); if (d) pick(d); });
@@ -89,7 +107,7 @@
     else if (k === "Escape") { e.preventDefault(); close(true); }
     else if (k === "Tab") close(false);
   });
-  document.addEventListener("pointerdown", function (e) { if (!wrap.contains(e.target)) close(false); });
+  document.addEventListener("pointerdown", function (e) { if (!wrap.contains(e.target) && !list.contains(e.target)) close(false); });
   sel.addEventListener("change", paint);
   // the form's own validation marks the select; mirror it, and send focus to the button
   new MutationObserver(paint).observe(sel, { attributes: true, attributeFilter: ["aria-invalid"] });

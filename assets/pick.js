@@ -13,7 +13,7 @@
   var D = JSON.parse(data.textContent), U = D.units, N = U.length;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var usd = function (n) { return "US$" + Math.round(n).toLocaleString("en-US"); };
-  var SHORT = { "studio": "Studio", "one-bedroom": "1 Bed", "two-bedroom": "2 Bed", "three-bedroom": "3 Bed", "four-bedroom": "Penthouse" };
+  var SHORT = { "studio": "Deluxe", "one-bedroom": "1 Bed", "two-bedroom": "2 Bed", "three-bedroom": "3 Bed", "four-bedroom": "Penthouse" };
   var MAXSQM = Math.max.apply(null, U.map(function (u) { return u.sqm; }));
 
   var wrap = document.createElement("div");

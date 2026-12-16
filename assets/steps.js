@@ -102,7 +102,7 @@
   api.map = function () { var M = layout(); return { runs: M.runs, stops: M.all.map(function (s) { return s.y; }) }; };
 
   // the finger
-  var NO = "input, textarea, select, [contenteditable], #mmenu, .nx-menu, .nx-panel, [role=dialog], .rg-veil, .lo-veil, [data-no-steps]";
+  var NO = "input, textarea, select, [contenteditable], #mmenu, .nx-menu, .nx-panel, [role=dialog], .pk, .pk-list, .rg-veil, .lo-veil, [data-no-steps]";
   var g = null, lastNative = -1e9;
   var burger = document.getElementById("burger");
   function menuOpen() { return !!(burger && burger.classList.contains("open")) || !!document.querySelector(".open[role=dialog], .is-open[role=dialog]"); }

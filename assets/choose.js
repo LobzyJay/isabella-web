@@ -140,7 +140,7 @@
     if (k === "hotel") {
       var pio = D.pioneer && f >= D.pioneer[0] && f <= D.pioneer[1];
       fh.innerHTML = "Floor <em>" + f + "</em>";
-      fs.innerHTML = "Studio to three bedrooms<span>" + free(f) + " of 6 still available</span>" + (pio ? '<span class="ch-badge">Pioneer floor</span>' : "");
+      fs.innerHTML = "Deluxe to three bedrooms<span>" + free(f) + " of 6 still available</span>" + (pio ? '<span class="ch-badge">Pioneer floor</span>' : "");
     } else if (k === "penthouse") {
       fh.innerHTML = "The <em>penthouse</em>";
       fs.innerHTML = esc(z.label) + "<span>Floors " + z.from + "–" + z.to + "</span>";
@@ -335,7 +335,7 @@
 
   /* ---------- the reservation form: the selection carried in, without reselecting ---------- */
   var form = document.getElementById("regForm");
-  function label(c) { var u = UNIT[c], t = TYPE[u.type]; return u.type === "four-bedroom" ? "The penthouse, floors " + u.floors[0] + "–" + u.floors[1] + " (" + t.sqm + " m², " + usd(t.price) + ")" : "Unit " + c + ", " + ({ "studio": "studio", "one-bedroom": "one-bedroom", "two-bedroom": "two-bedroom", "three-bedroom": "three-bedroom" }[u.type] || t.name.toLowerCase()) + " " + (u.type === "three-bedroom" ? "private residence" : "hotel apartment") + ", " + ORD(u.floor).toLowerCase() + " (" + t.sqm + " m², " + usd(t.price) + ")"; }
+  function label(c) { var u = UNIT[c], t = TYPE[u.type]; return u.type === "four-bedroom" ? "The penthouse, floors " + u.floors[0] + "–" + u.floors[1] + " (" + t.sqm + " m², " + usd(t.price) + ")" : "Unit " + c + ", " + ({ "studio": "deluxe", "one-bedroom": "one-bedroom", "two-bedroom": "two-bedroom", "three-bedroom": "three-bedroom" }[u.type] || t.name.toLowerCase()) + " " + (u.type === "three-bedroom" ? "private residence" : "hotel apartment") + ", " + ORD(u.floor).toLowerCase() + " (" + t.sqm + " m², " + usd(t.price) + ")"; }
   function toForm() {
     if (!form) return;
     var box = form.querySelector("[data-rf-sel]"), list = form.querySelector("[data-rf-sel-list]"), hid = form.querySelector("[data-rf-units]"), sel = form.elements.interest, qty = form.elements.quantity;

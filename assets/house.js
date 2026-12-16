@@ -89,3 +89,38 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { play(e.target); io.unobserve(e.target); } }); }, { threshold: .3 });
   cards.forEach(function (c) { io.observe(c); });
 })();
+/* v84 (16 Dec, Adewale: "I enter the House, I see the houses, I see the numbers grow, and I go on"): the early-buyer figures
+   live on the Lucrezia and Giuliano cards. When the House's line is laid (the cards turn .is-live) the figures count up once;
+   the fine print under the deck shows with them. Reduced motion: the final figures simply stand. */
+(function () {
+  "use strict";
+  var grows = [].slice.call(document.querySelectorAll("[data-grow]"));
+  if (!grows.length) return;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches, fine = document.querySelector("[data-lo-fine]");
+  function money(n, cur, final) {
+    if (cur === "₦") { if (n >= 1000) { var b = n / 1000; return "₦" + (final ? (Math.round(b * 10) / 10).toString().replace(/\.0$/, "") : b.toFixed(2)) + " billion"; } return "₦" + Math.round(n) + " million"; }
+    if (n >= 1e6 && final) return "US$" + (Math.round(n / 1e5) / 10).toString().replace(/\.0$/, "") + " million";
+    return "US$" + Math.round(n).toLocaleString("en-US");
+  }
+  function run(g) {
+    if (g.__done) return; g.__done = true; g.classList.add("is-on");
+    var cur = g.getAttribute("data-cur"), from = +g.getAttribute("data-from"), to = +g.getAttribute("data-to"), mult = +g.getAttribute("data-mult"), pct = +g.getAttribute("data-pct");
+    var eT = g.querySelector("[data-g-to]"), eM = g.querySelector("[data-g-mult]"), eP = g.querySelector("[data-g-pct]");
+    if (reduced) return;
+    var t0 = performance.now() + 350, ms = 1700;
+    (function step(t) {
+      var p = Math.max(0, Math.min(1, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3), end = p >= 1;
+      eT.textContent = money(from + (to - from) * e, cur, end);
+      eM.textContent = (end ? mult : Math.max(1, 1 + (mult - 1) * e).toFixed(1)) + "×";
+      eP.textContent = "+" + Math.round(pct * e) + "%";
+      if (!end) requestAnimationFrame(step);
+    })(performance.now());
+  }
+  grows.forEach(function (g) {
+    var card = g.closest(".lo-card5"); if (!card) return;
+    if (!reduced) { var eT = g.querySelector("[data-g-to]"), eM = g.querySelector("[data-g-mult]"), eP = g.querySelector("[data-g-pct]");
+      eT.textContent = money(+g.getAttribute("data-from"), g.getAttribute("data-cur"), true); eM.textContent = "1.0×"; eP.textContent = "+0%"; }
+    var check = function () { var live = card.classList.contains("is-live"); if (fine) fine.classList.toggle("is-on", live); if (live) run(g); };
+    new MutationObserver(check).observe(card, { attributes: true, attributeFilter: ["class"] }); check();
+  });
+})();

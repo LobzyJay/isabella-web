@@ -374,7 +374,7 @@
 
   /* ---------- the House (v40, as it was): the coin rolls out, the iris opens, the five signatures fly to their places ---------- */
   hl = gsap.timeline({ paused: true, defaults: { ease: "none" } });   // v60 (12 Dec, Adewale): House reveal restored: scrubbed by scroll while the House's own screen is pinned
-  hl.fromTo(P, { coin: 0 }, { coin: 1, duration: 8, ease: "power3.inOut" }, .5);
+  hl.fromTo(P, { coin: 0 }, { coin: 1, duration: 8, ease: "power2.out" }, 0);   // 16 Dec: starts on entry and shows at once (was power3.inOut from .5: an empty screen first)
   hl.fromTo(P, { out: 0 }, { out: 1, duration: 5, ease: "power2.in" }, 11);
   hl.fromTo(P, { iris: 0 }, { iris: 1, duration: 6.5, ease: "power3.inOut" }, 12);
   hl.fromTo(P, { inn: 0 }, { inn: 1, duration: 4.5, ease: "power3.out" }, 16.5);
@@ -418,13 +418,15 @@
     if (t > 104 && !deckWarm) { deckWarm = true; deck.forEach(function (f) { var im = f.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }
     if (t > 121.5 && deck.length) {
       var mbar = document.querySelector(".mobile-contact-bar"), barH = mbar && getComputedStyle(mbar).display !== "none" ? mbar.offsetHeight : 0;
-      var gridTop = targetTop + tH * sc2 + (land ? 6 : phoneNow ? 10 : 18), gridBot = vh2 - (phoneNow ? barH + 14 : 26);
+      var lastK = irisIn.lastElementChild, cH = lastK && lastK.offsetParent === irisIn ? lastK.offsetTop + lastK.offsetHeight : tH;   // v87: measure to the subtitle, not the title block's empty foot
+      var gridTop = targetTop + cH * sc2 + (land ? 8 : phoneNow ? 22 : 30), gridBot = vh2 - (phoneNow ? barH + 34 : 44);   // v84: room for the fine print under the deck
       var pad = phoneNow ? vw2 * .04 : Math.max(24, vw2 * .06), W2 = Math.min(1180, vw2 - 2 * pad), L2 = (vw2 - W2) / 2, Hg = Math.max(land ? 120 : 220, gridBot - gridTop), g = phoneNow ? 8 : 16, rects = [];
       if (!phoneNow) {
-        var u = (W2 - 2 * g) / 3.2, rh = (Hg - g) / 2, c2 = L2 + 1.2 * u + g, c3 = c2 + u + g;
-        rects[2] = [L2, gridTop, 1.2 * u, Hg]; rects[0] = [c2, gridTop, u, rh]; rects[1] = [c3, gridTop, u, rh]; rects[3] = [c2, gridTop + rh + g, u, rh]; rects[4] = [c3, gridTop + rh + g, u, rh];
+        // v86 (16 Dec): layout A: Isabella tall in the middle, Lucrezia over Leonardo on the left, Giuliano over Queen Amina on the right
+        g = 26; var u = (W2 - 2 * g) / 3.15, rh = (Hg - g) / 2, c2 = L2 + u + g, c3 = c2 + 1.15 * u + g;
+        rects[2] = [c2, gridTop, 1.15 * u, Hg]; rects[0] = [L2, gridTop, u, rh]; rects[1] = [L2, gridTop + rh + g, u, rh]; rects[3] = [c3, gridTop, u, rh]; rects[4] = [c3, gridTop + rh + g, u, rh];
       } else {
-        var lh = Hg * .5, sh = (Hg - lh - 2 * g) / 2, hw = (W2 - g) / 2;
+        var lh = Hg * .56, sh = (Hg - lh - 2 * g) / 2, hw = (W2 - g) / 2;
         rects[2] = [L2, gridTop, W2, lh]; rects[0] = [L2, gridTop + lh + g, hw, sh]; rects[1] = [L2 + hw + g, gridTop + lh + g, hw, sh]; rects[3] = [L2, gridTop + lh + 2 * g + sh, hw, sh]; rects[4] = [L2 + hw + g, gridTop + lh + 2 * g + sh, hw, sh];
       }
       var dw = phoneNow ? vw2 * .3 : Math.max(120, Math.min(232, vw2 * .15)), dh = dw * 4 / 3, fcx = vw2 / 2, fcy = vh2 * .64, sp = P.spread, lab = P.lab;
@@ -488,7 +490,7 @@
   // coin, the iris, the title and the five cards are scrubbed by the scroll, as in v40. The map above is untouched and never pins.
   if (window.ScrollTrigger && hpin) {
     window.ScrollTrigger.create({
-      trigger: hpin, start: "top top", end: "bottom bottom", scrub: .6, animation: hl, invalidateOnRefresh: true,
+      trigger: hpin, start: "top 45%", end: "bottom bottom", scrub: .6, animation: hl,   // 16 Dec: begins as the House slides in (was "top top") invalidateOnRefresh: true,
       onRefresh: function () { var pr = hl.progress(); hl.progress(1).progress(pr); houseUpd(); }
     });
   }

@@ -44,7 +44,7 @@
     var el = target(); if (!el || busy) return;
     var y = yOf(el), l = window.lenis, now = l ? l.scroll : window.scrollY, far = Math.abs(y - now) > window.innerHeight * 1.6;
     if (reduced || !l) { jump(y); arrive(); return; }
-    if (!far) { busy = true; l.scrollTo(y, { duration: 1.3, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { busy = false; var y2 = yOf(el); if (Math.abs(l.scroll - y2) > 3) l.scrollTo(y2, { duration: .5 }); arrive(); } }); setTimeout(function () { busy = false; }, 2200); return; }
+    if (!far) { busy = true; l.scrollTo(y, { duration: .8, easing: function (t) { return 1 - Math.pow(1 - t, 3); }, onComplete: function () { busy = false; var y2 = yOf(el); if (Math.abs(l.scroll - y2) > 3) l.scrollTo(y2, { duration: .5 }); arrive(); } }); setTimeout(function () { busy = false; }, 1400); return; }
     busy = true;
     var v = build();
     v.classList.remove("is-off"); void v.offsetWidth; v.classList.add("is-on");
@@ -55,10 +55,10 @@
         jump(yOf(el));
         setTimeout(function () {
           v.classList.add("is-off"); arrive();
-          setTimeout(function () { v.classList.remove("is-on", "is-off"); busy = false; }, 1100);
-        }, 160);
+          setTimeout(function () { v.classList.remove("is-on", "is-off"); busy = false; }, 600);
+        }, 90);
       }); });
-    }, 720);
+    }, 400);
   }
   window.IsaReserveGo = go;
 

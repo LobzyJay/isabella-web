@@ -1,0 +1,83 @@
+/* ==========================================================================
+   v75 (15 Dec) — AMENITIES AS A SCROLL-DRIVEN GALLERY (Option E)
+   The hand-off from the hero is untouched (assets/amenities.css): the aquarium still rises over the tower.
+   Then it settles into the first card and the row slides left as you scroll. Script: assets/amenities.js
+   ========================================================================== */
+.am.am-e { height: 520vh; height: 520svh; }
+.am-e .am-index, .am-e .am-count, .am-e .am-close, .am-e .rl-c > .am-cta, .am-e .am-cta-idx { display: none !important; }
+.am-e .am-txt:not(:first-of-type) { display: none; }
+.am-e .am-imgs, .am-e .am-shade, .am-e .am-txt, .am-e .am-cover { display: none !important; }
+.am-e .am-shade { z-index: 4; }
+.am-e .am-head { z-index: 6; left: 50%; right: auto; transform: translateX(-50%); text-align: center; width: max-content; max-width: calc(100vw - 2 * var(--am-x));
+  top: calc(var(--nav-h, 104px) + clamp(10px, 2.4vh, 28px)); }
+.am-bg { position: absolute; inset: 0; z-index: 1; background: radial-gradient(120% 80% at 50% 0%, #2a1416 0%, var(--am-deep) 60%); opacity: 0; visibility: hidden; }
+
+.am-gal { --gap: clamp(14px, 1.6vw, 24px); --cw: min(calc((100vw - 2 * var(--am-x) - 3 * var(--gap)) / 3.3), calc((100svh - var(--nav-h, 104px) - 330px) * .8));
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--nav-h, 104px) + clamp(70px, 10vh, 110px)) 0 clamp(18px, 3vh, 36px); pointer-events: none; }
+.am-gal, .am-bg { visibility: hidden; opacity: 0; }
+.am-on .am-gal { pointer-events: auto; }
+.am-row { display: flex; align-items: flex-start; gap: var(--gap); padding: 0 var(--am-x); width: max-content; will-change: transform; }
+.am-card { position: relative; flex: 0 0 var(--cw); width: var(--cw); padding: 0; margin: 0; border: 0; background: none; color: var(--am-cream); font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.am-cim { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #0b0605; isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.am-cim picture, .am-cim img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.am-cim img { transition: transform 1.2s cubic-bezier(.2,.6,.2,1); }
+.am-cim::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(0deg, rgba(20,10,11,.75), transparent 38%); }
+.am-ccap { position: absolute; z-index: 3; left: clamp(16px, 1.6vw, 26px); right: clamp(16px, 1.6vw, 26px); bottom: clamp(16px, 1.6vw, 26px); margin: 0; display: block; }
+.am-ccap small { display: block; font: 400 clamp(10.5px, .85vw, 12.5px)/1.3 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--am-gold-hi); }
+.am-ccap small b { display: block; margin: 0 0 6px; font: 400 clamp(20px, 1.6vw, 24px)/1 var(--f-main); letter-spacing: .06em; color: var(--am-gold-hi); }
+.am-chl { display: block; margin-top: 14px; font: 400 clamp(18px, 1.5vw, 24px)/1.2 var(--f-main); color: var(--am-cream); text-wrap: balance; min-height: 2.4em; max-width: 13.5em; }
+.am-chl .am-w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+.am-chl .am-w > span { display: inline-block; }
+.am-cue { position: absolute; z-index: 2; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 5px 0 13px; border-radius: 999px;
+  border: 1px solid var(--am-gold); background: rgba(20,10,11,.78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--am-cream);
+  font: 400 10px var(--f-label); letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.am-cue svg { width: 22px; height: 22px; padding: 5px; border-radius: 50%; background: var(--am-gold-hi); fill: none; stroke: #1a130b; stroke-width: 1.8; }
+.am-cue-t { display: none; }
+@media (hover: hover) { .am-card:hover .am-cue, .am-card:focus-visible .am-cue { opacity: 1; } .am-card:hover .am-cim img, .am-card:focus-visible .am-cim img { transform: scale(1.06); } }
+@media (hover: none) { .am-card.is-focus .am-cue { opacity: 1; } .am-cue-h { display: none; } .am-cue-t { display: inline; } .am-row { touch-action: pan-y; } }
+.am-card:focus-visible { outline: none; } .am-card:focus-visible .am-cim { outline: 1px solid var(--am-gold-hi); outline-offset: 4px; }
+
+.am-pl { display: flex; align-items: center; gap: 16px; margin: clamp(16px, 2.6vh, 32px) var(--am-x) 0; }
+.am-prog { flex: 1; height: 2px; background: rgba(237,227,208,.14); border-radius: 2px; overflow: hidden; }
+.am-prog i { display: block; height: 100%; width: 30%; background: var(--am-gold-hi); border-radius: 2px; will-change: transform; }
+.am-ctr { font: 400 13px/1 var(--f-main); letter-spacing: .14em; color: var(--am-gold-hi); white-space: nowrap; min-width: 5.5em; text-align: right; }
+.am-ex { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: clamp(14px, 2.2vh, 26px) var(--am-x) 0; }
+.am-all { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--am-gold); background: rgba(20,10,11,.5); color: var(--am-soft);
+  font: 400 11px var(--f-label); letter-spacing: .2em; text-transform: uppercase; cursor: pointer; transition: background .35s, color .35s; }
+.am-all:hover { background: rgba(201,138,43,.16); color: var(--am-cream); }
+.am-resw { display: inline-flex; }
+.am-ex .am-res { opacity: 1 !important; transform: none !important; --h: 44px; --orb: 34px; padding-left: 22px; gap: 14px; font-size: 10.5px; }
+
+@media (max-width: 860px) {
+  .am.am-e { height: 520vh; height: 520svh; }
+  .am-gal { --cw: min(68vw, calc((100svh - 300px) * .8)); padding-top: calc(var(--nav-h, 64px) + 64px); }
+  .am-e .am-head { top: calc(var(--nav-h, 64px) + 8px); }
+  .am-chl { font-size: 19px; }
+  .am-cue { top: 12px; right: 12px; min-height: 28px; padding: 0 4px 0 11px; font-size: 9.5px; }
+  .am-cue svg { width: 20px; height: 20px; padding: 4px; }
+  .am-ex .am-res { --h: 44px; --orb: 34px; padding-left: 18px; gap: 10px; font-size: 10px; letter-spacing: .16em; }
+}
+
+/* a heading with presence: display size, capped at 56px (between section titles, 52px, and the hero and building openers, 64px) */
+html body .am-e .am-h:not(#x) { font-size: min(var(--fs-display), 56px) !important; line-height: 1.1; margin-top: 12px; }  /* a scene opener: the same size as the hero and building headlines */
+.am-e .am-head .am-k { font-size: 12px; letter-spacing: .3em; }
+.am-gal { padding-top: calc(var(--nav-h, 104px) + clamp(100px, 13vh, 150px)); --cw: min(calc((100vw - 2 * var(--am-x) - 3 * var(--gap)) / 3.3), calc((100svh - var(--nav-h, 104px) - 380px) * .8)); }
+@media (max-width: 860px) {
+  .am-gal { padding-top: calc(var(--nav-h, 64px) + 92px); --cw: min(68vw, calc((100svh - 330px) * .8)); }
+}
+
+/* v79: the seam into the building is a blend, not a cut: no gold line, and a long wine feather under the lifting screen */
+html.has-bdc .am.am-blend .am-sticky { box-shadow: none !important; }
+.am.am-blend { position: relative; z-index: 2; }
+.am.am-blend::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 20vh; height: 20svh; pointer-events: none;
+  background: linear-gradient(to bottom, var(--am-deep) 0%, rgba(20,10,11,.7) 35%, rgba(20,10,11,.25) 70%, rgba(20,10,11,0) 100%); }
+
+/* v80: no gold seams anywhere; the hero fades into the wine through a feather on the wine's top edge */
+.am-e .am-edge { display: none !important; }
+
+/* v81: the hero→wine feather sits inside the hero's stage, above its picture and shade (z 4) but under its HUD, words,
+   button and chapter bar (z 5+), and is only the foot of the frame: it hides the seam, not the image */
+.am-seam { position: absolute; left: 0; right: 0; bottom: 0; height: 18vh; height: 18svh; z-index: 4; pointer-events: none; opacity: 0;
+  background: linear-gradient(to top, #2a1416 0%, rgba(42,20,22,.75) 30%, rgba(42,20,22,.3) 65%, rgba(42,20,22,0) 100%); }
+.am-e .am-scroll { display: none !important; }

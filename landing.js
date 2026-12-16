@@ -17,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* ---------- Smooth scroll (Lenis) ---------- */
 let lenis=null;
 if(window.Lenis && !REDUCED){
-  lenis=new Lenis({duration:1.25,smoothWheel:true});
+  lenis=new Lenis({duration:.9,smoothWheel:true});
   window.lenis=lenis;
   lenis.on("scroll",ScrollTrigger.update);
   gsap.ticker.add(t=>lenis.raf(t*1000));
@@ -26,7 +26,7 @@ if(window.Lenis && !REDUCED){
 function goTo(target){
   const el=typeof target==="string"?$(target):target;
   if(!el)return;
-  if(lenis)lenis.scrollTo(el,{duration:1.6});
+  if(lenis)lenis.scrollTo(el,{duration:1});
   else el.scrollIntoView({behavior:REDUCED?"auto":"smooth"});
 }
 $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
@@ -35,7 +35,7 @@ $$('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
     /* v43: the reservation is reached the same way from everywhere (assets/reserve-go.js) */
     if((id==="#register"||id==="#plate")&&window.IsaReserveGo){window.IsaReserveGo(a);return;}
     /* v74: Amenities links land on the first room (assets/amenities.js) */
-    if(id==="#amenities"&&window.IsaAmenFirst){const y=window.IsaAmenFirst();if(lenis)lenis.scrollTo(y,{duration:1.6});else window.scrollTo({top:y,behavior:REDUCED?"auto":"smooth"});return;}
+    if(id==="#amenities"&&window.IsaAmenFirst){const y=window.IsaAmenFirst();if(lenis)lenis.scrollTo(y,{duration:1});else window.scrollTo({top:y,behavior:REDUCED?"auto":"smooth"});return;}
     goTo(id);}
 }));
 
@@ -526,9 +526,9 @@ $$(".rv").forEach(el=>io.observe(el));
 
   const units={
     studio:{
-      index:"Residence 01",name:"Hotel studio",type:"Hotel studio",area:"48",price:"US$150,000",
+      index:"Residence 01",name:"Deluxe hotel suite",type:"Deluxe hotel suite",area:"48",price:"US$150,000",
       description:"A beautifully considered private hotel residence.",
-      note:"Hotel studio · limited pre-groundbreaking price US$150,000 · US$50,000 down payment secures it."
+      note:"Deluxe hotel suite · limited pre-groundbreaking price US$150,000 · US$50,000 down payment secures it."
     },
     "one-bedroom":{
       index:"Residence 02",name:"One bedroom",type:"One-bedroom apartment",area:"100",price:"US$290,000",
@@ -666,16 +666,17 @@ $$(".rv").forEach(el=>io.observe(el));
     if(btn){btn.disabled=true;if(btnLabel)btnLabel.textContent="Sending…";}
     function done(sent){
       if(btn){btn.disabled=false;if(btnLabel)btnLabel.textContent=was;}
-      success.querySelector("h3").textContent=sent?"Your request is with the sales desk.":"Your enquiry is ready.";
+      /* 16 Dec: once sent, the sealed screen is the confirmation; the old in-form card is no longer shown and the form is cleared behind it */
+      if(sent){form.reset();Object.keys(errs).forEach(key=>setErr(key,""));try{sessionStorage.removeItem("isa-sel");}catch(_){}openSealed(d.name,contactLink.href);return;}
+      success.querySelector("h3").textContent="We couldn’t send it from here.";
       contactLabel.textContent=sent?"Also message us on WhatsApp":"Continue on WhatsApp";
       $("#rsSummary").textContent=sent
         ?`Thank you, ${d.name.split(" ")[0]}. The private sales desk has your request${d.units?" for "+d.quantity+(d.quantity===1?" unit":" units"):""} and will call you to confirm availability and terms.`
-        :"We could not send it from here. Review the WhatsApp message and tap Send to reach the Isabella sales desk.";
+        :"Send it to the private sales desk on WhatsApp instead. Your details are already in the message, so just tap Send.";
       form.style.display="none";
       success.hidden=false;
       success.querySelector("h3").focus();
       if(!REDUCED)gsap.fromTo(success,{opacity:0,y:30,filter:"blur(8px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1,ease:"power3.out"});
-      if(sent){try{sessionStorage.removeItem("isa-sel");}catch(_){}}
     }
     // the isabella-web Worker (src/enquiry.js) emails the request to info@isabellabysujimoto.com
     const params=new URLSearchParams(new FormData(form));
@@ -684,6 +685,41 @@ $$(".rv").forEach(el=>io.observe(el));
     fetch("/api/enquiry",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:params.toString()})
       .then(r=>r.ok?r.json().then(j=>done(!!j.ok)):done(false)).catch(()=>done(false));
   });
+
+  /* 16 Dec: the closing moment. Once the sales desk has the request, the sealed invitation is handed over:
+     the hands rise in, the light runs over the seal, then the words. Close (or Esc) returns to the page. */
+  const sealed=$("#sealed");let sealedFrom=null;
+  function openSealed(name,waHref){
+    if(!sealed)return;
+    const first=(name||"").trim().split(/\s+/)[0];
+    sealed.querySelector("[data-sl-msg]").textContent=(first?`Thank you, ${first}. `:"Thank you. ")+"You are now on the private list for the first fifty Pioneer suites.";
+    sealed.querySelector("[data-sl-wa]").href=waHref;
+    sealedFrom=document.activeElement;
+    sealed.hidden=false;document.documentElement.classList.add("sl-open");
+    if(window.lenis)window.lenis.stop();
+    const h=sealed.querySelector(".sl-h");h.focus({preventScroll:true});
+    if(REDUCED||!window.gsap){return;}
+    const hands=sealed.querySelector(".sl-hands"),glint=sealed.querySelector(".sl-glint"),ins=sealed.querySelectorAll("[data-sl-in]");
+    const r=hands.getBoundingClientRect(),a=sealed.querySelector(".sl-art").getBoundingClientRect();
+    glint.style.left=(r.left-a.left+r.width*.505)+"px";glint.style.top=(r.top-a.top+r.height*.5)+"px";
+    const phone=matchMedia("(max-width:860px),(max-aspect-ratio:4/5)").matches;
+    gsap.timeline()
+      .fromTo(sealed,{opacity:0},{opacity:1,duration:.5,ease:"power2.out"})
+      .fromTo(hands,{opacity:0,y:phone?60:120,rotate:-4,scale:1.06},{opacity:1,y:0,rotate:0,scale:1,duration:1.4,ease:"expo.out",clearProps:"rotate,scale,opacity"},.1)
+      .fromTo(glint,{opacity:0,scale:.4},{opacity:1,scale:1.15,duration:.5,ease:"power2.out"},.95)
+      .to(glint,{opacity:0,scale:1.6,duration:.9,ease:"power2.in"},1.45)
+      .fromTo(ins,{opacity:0,y:18},{opacity:1,y:0,duration:.8,stagger:.09,ease:"power3.out",clearProps:"transform"},.55);
+  }
+  function closeSealed(){
+    if(!sealed||sealed.hidden)return;
+    const end=()=>{sealed.hidden=true;document.documentElement.classList.remove("sl-open");if(window.lenis)window.lenis.start();if(sealedFrom&&sealedFrom.focus)sealedFrom.focus({preventScroll:true});};
+    if(REDUCED||!window.gsap)return end();
+    gsap.to(sealed,{opacity:0,duration:.45,ease:"power2.in",onComplete:end});
+  }
+  if(sealed){
+    sealed.querySelectorAll("[data-sl-close]").forEach(b=>b.addEventListener("click",closeSealed));
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSealed();});
+  }
 
   $("#rsAgain").addEventListener("click",()=>{
     success.hidden=true;form.style.display="";

@@ -23,6 +23,18 @@
         "/private/tmp/claude-501/s/643693065380/scratchpad/v51"
       ],
       "port": 8102
+    },
+    {
+      "name": "v3",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8110",
+        "--directory",
+        "/Users/lobzy/Documents/GitHub/isabella-web-v3"
+      ],
+      "port": 8110
     }
   ]
 }

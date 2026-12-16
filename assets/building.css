@@ -269,7 +269,7 @@ html.has-bd .bd:not(.bd-on) .bd-sticky { visibility: hidden; pointer-events: non
    hem; the scene is one screen longer, so all of it still plays once the curtain is up. The way out is a plain
    scroll: From Florence to Lagos follows as an ordinary page. */
 html.has-bdc .bd { z-index: 1; margin-top: -100vh; margin-top: -100svh; height: 1060vh; }
-html.has-bdc .am-sticky { box-shadow: 0 2px 0 -1px #e9c27a, 0 0 24px 1px rgba(244,190,110,.35), 0 40px 70px 10px rgba(8,3,4,.6); }
+html.has-bdc .am-sticky { box-shadow: none; }   /* v80: no gold seam; the wine blends into the night (amenities-e.css) */
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   html.has-bdc .bd { height: auto; }
   html.has-bdc .bd-pin { height: 920vh; }

@@ -12,7 +12,7 @@
 (function () {
   "use strict";
   var html = document.documentElement, op = document.querySelector("[data-op]"), HX = window.HX, lenis = window.lenis;
-  var HAND = 3300, END = 4300;   // v33.25: a second longer, so the house line and Hotel · Residences · Apartments can be read
+  var HAND = 1800, END = 2400;   // v33.25: a second longer, so the house line and Hotel · Residences · Apartments can be read
 
   function handOver() {
     html.classList.remove("op-on"); window.ISA_OP = false;

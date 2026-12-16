@@ -163,6 +163,7 @@
   var CURTAIN = !!(prev && prev.id === "amenities"), SHEET = false;
   if (CURTAIN) document.documentElement.classList.add("has-bdc");
   function lift() { return CURTAIN ? sticky.clientHeight : 0; }
+  var PH = .55;   // phones: share of the curtain lift before the scene starts playing
   function sheetOn() { return SHEET && !phoneMQ.matches; }
   var gsap = window.gsap, ST = window.ScrollTrigger;
   gsap.registerPlugin(ST);
@@ -231,7 +232,7 @@
     else b = mixBox(rideBox(1), finBox(), P.back);
     // the camera: a little turn as the tower lifts off, a turn around it as the line rides down
     var arc = Math.sin(Math.PI * P.box), tiltX = t < 30.2 ? 4 * arc : t < 72.2 ? lp(-2.5, 5, P.ride) : lp(5, 0, P.back);
-    D.ry = -8 * arc; D.az = 10 * arc; D.spin = -48 * soft(P.ride);
+    D.ry = -4 * arc; D.az = 5 * arc; D.spin = -14 * soft(P.ride);   // 16 Dec: calmer, the turn was too much
     tw.style.left = b.x.toFixed(1) + "px"; tw.style.top = b.y.toFixed(1) + "px"; tw.style.width = b.w.toFixed(1) + "px"; tw.style.height = b.h.toFixed(1) + "px";
     tw.style.transform = "perspective(1800px) rotateY(" + D.ry.toFixed(2) + "deg) rotateX(" + tiltX.toFixed(2) + "deg)";
     glow.style.transform = "translate(" + (b.x + b.w / 2).toFixed(1) + "px," + (b.y + b.h * .55).toFixed(1) + "px)";
@@ -349,7 +350,7 @@
     glint.style.setProperty("--gp", (140 - ph * 180).toFixed(1) + "%");
     // the slow orbit once settled; coming back up, it finds the nearest whole turn
     // v48 (the user): on phones the settled tower stands still (no slow turn): the page simply moves on
-    if (settled && !G.phone) orbit += dt * 7; else orbit += (Math.round(orbit / 360) * 360 - orbit) * .06;
+    orbit += (Math.round(orbit / 360) * 360 - orbit) * .06;   // 16 Dec: no slow spin once settled; the tower holds still
     S3.spin = D.spin + orbit;
     S3.az = D.az + ptr.x * 5;
     if (!loaded || !sec.classList.contains("bd-3d")) tw.style.transform = tw.style.transform.replace(/rotateY\([^)]*\)/, "rotateY(" + (D.ry + ptr.x * 3).toFixed(2) + "deg)");
@@ -367,7 +368,9 @@
     trigger: pin || sec, scrub: .6, animation: play, invalidateOnRefresh: true,
     // v74 (12 Dec, Adewale: "the text doesn't appear on time"): on phones the scene plays from the start of the curtain's lift, so the
     // headline arrives as the amenities' last room lifts away (it waited a whole screen of dark before)
-    start: function () { return "top+=" + (phoneMQ.matches ? 0 : lift()) + " top"; },
+    // v79 (15 Dec, Adewale: "the text animates before I can see it"): on phones it starts once the curtain is over halfway up, so the
+    // headline plays as the building comes into view, not underneath the lifting screen
+    start: function () { return "top+=" + (phoneMQ.matches ? lift() * PH : lift()) + " top"; },
     end: function () { return sheetOn() ? "bottom-=" + sticky.clientHeight + " bottom" : "bottom bottom"; },
     // v53 (12 Dec, Adewale): on every resize/refresh the scan band and feather follow the layout too (they were set once)
     onRefreshInit: function () { G = layout(); S3.W = G.W; S3.H = G.H; S3.scale = G.k; S3.band = G.phone ? 40 : 70; S3.feather = G.phone ? 50 : 90; },
@@ -381,7 +384,7 @@
     onRefresh: function (self) { ENTER = self.progress; derived(); } });
 
   if (CURTAIN) {
-    var landY = function () { return st.start + (phoneMQ.matches ? lift() : 0); };
+    var landY = function () { return st.start + (phoneMQ.matches ? lift() * (1 - PH) : 0); };
     var land = function (now) { var y = landY(); if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: now ? 0 : 1.6, immediate: !!now, force: true }); else window.scrollTo({ top: y, behavior: now ? "auto" : "smooth" }); };
     document.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href="#building"]'); if (!a || a.hasAttribute("data-bd-see")) return;

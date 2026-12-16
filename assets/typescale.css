@@ -1,0 +1,55 @@
+/* ==========================================================================
+   v76 (15 Dec, review fixes): ONE TYPE SCALE, applied to every scene. Loaded last.
+   Tokens live in assets/type-system.css (--fs-display / -h2 / -h3 / -body / -small / -label), each a clamp().
+   Group MD + Marketing: "text too big on small screens; the sub-section fonts on the landing are too small
+   and inconsistent". Titles now share one fluid size, every kicker one label size, every lead one body size.
+   (The hero headline and the opening seal keep their own tuned sizes.)
+   ========================================================================== */
+
+/* section titles */
+html body :is(.su-h, .cl-title, .rs-h, .lo-title, .lo-house-t, .bd-h2, .hg-h, .ft-h, .rl-title, .fq2-h, .hv-h, .fp-h, .ceo-t, .fx-h, .tl-h, .vw-h):not(#x) {
+  font-size: var(--fs-h2) !important; line-height: 1.12; text-wrap: balance; }
+/* sub-section titles */
+html body :is(.hs-pt, .am-h, .su-nm, .cl-ph-name):not(#x) { font-size: var(--fs-h3) !important; line-height: 1.15; }
+/* kickers and tags: the same size everywhere (was 9.5 to 19px) */
+html body :is(.su-k, .cl-k, .hs-k, .lo-k, .rs-k, .am-k, .fq2-k, .rl-kicker, .hg-k, .bd-k, .hv-k, .fx-k, .tl-k, .vw-k, .fq-desk-k, .hx-eyebrow, .ceo-k, .lt-k):not(#x) {
+  font-size: var(--fs-label) !important; line-height: 1.35; }
+/* copy under titles */
+html body :is(.su-sub, .cl-sub, .lo-p, .lo-house-p, .bd-p, .am-p, .hg-p, .hv-p, .rs-lead, .rt-sub, .fq2-sub, .su-line, .fx-p, .tl-p):not(#x) {
+  font-size: var(--fs-body) !important; line-height: 1.6; }
+/* phones: titles never wider than the screen, and comfortable at 375 */
+@media (max-width: 480px) {
+  html body :is(.su-h, .cl-title, .rs-h, .lo-title, .lo-house-t, .bd-h2, .hg-h, .ft-h, .rl-title, .fq2-h, .hv-h):not(#x) { overflow-wrap: anywhere; }
+}
+
+/* ==========================================================================
+   v76 (15 Dec, review fixes): the opening hero, tidied. Same layout, calmer arrangement: one gutter for the HUD, a headline on the scale
+   (never wider than the screen), a kicker on the label size, and even spacing between kicker, headline and the Reserve button.
+   ========================================================================== */
+#journey { --jr-gut: clamp(18px, 4.2vw, 60px); }
+html body #journey .jr-where, html body #journey .jr-level { left: var(--jr-gut); }
+html body #journey .jr-geo { right: var(--jr-gut); }
+html body #journey .jr-head h2 { font-size: min(var(--fs-display), 64px) !important; line-height: 1.12 !important; letter-spacing: 0 !important; text-wrap: balance; margin-top: clamp(10px, 1.4vh, 16px); }
+html body #journey .jr-head small { font-size: var(--fs-label) !important; letter-spacing: .22em !important; line-height: 1.3; }
+html body #journey .jr-kicker { font-size: var(--fs-label) !important; letter-spacing: .26em !important; }
+html body #journey .jr-label { font-size: var(--fs-h3) !important; }
+html body #journey .jr-geo p { font-size: var(--fs-small) !important; }
+html body #journey .jr-geo small { font-size: var(--fs-label) !important; letter-spacing: .2em; }
+html body #journey .jr-level small { font-size: var(--fs-label); }
+@media (max-width: 760px) {
+  html body #journey .jr-where { top: calc(var(--nav-h, 64px) + 18px); }
+  html body #journey .jr-head { width: calc(100% - 2 * var(--jr-gut)); }
+  html body #journey .jr-cta p { font-size: var(--fs-h2) !important; }
+}
+
+/* ==========================================================================
+   v82 (15 Dec, Adewale: "all the subtitle text in Poppins that sits above the main text should be swapped to the approved one"):
+   every kicker / eyebrow above a title is set in the house serif (Marcellus, as the hero's "Sky pool and sky bar"), in wide-spaced
+   capitals. Size and colour stay on the scale; buttons, chips and small print keep Poppins.
+   ========================================================================== */
+/* v83 (Adewale: "switch back to Poppins in some areas"): only the kicker that opens a section is in the serif. Stat labels
+   (.am-k reused in the handover and the building), small tags, chapter marks, the House's "The Developer" and the footer stay in Poppins. */
+html body :is(.su-k, .cl-k, .hs-k, .lo-k, .fq2-k, .rl-kicker, .bd-k, .bd-kick, .hv-k, .fx-k, .fx-kicker, .tl-k, .vw-k,
+  .vw-eyebrow, .hx-eyebrow, .ceo-k, .lt-k, #amenities .am-head .am-k):not(#x) {
+  font-family: var(--f-main) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .24em !important;
+  font-size: calc(var(--fs-label) * 1.15) !important; }  /* the serif reads smaller than Poppins at the same size */
