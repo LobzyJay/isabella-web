@@ -93,3 +93,6 @@ html.av-lock,html.av-lock body{overflow:hidden}
 .vx-img{position:absolute;left:0;top:0;max-width:none;display:block;transform-origin:0 0;will-change:transform}
 .vx-grad{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;will-change:transform,opacity;background:linear-gradient(0deg,rgba(20,10,11,.75),transparent 38%)}
 .vx-capw{z-index:2;pointer-events:none;display:block;background:none;border:0}
+
+/* 16 Dec: the viewer travels up and down, so its buttons point up (previous) and down (next) */
+.av-pn.pv svg,.av-pn.nx svg{transform:rotate(90deg)}
