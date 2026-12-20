@@ -525,6 +525,13 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
 <link rel="stylesheet" href="assets/accent.css?v=90"><!-- v90 (19 Dec, Adewale): one accent-word size and baseline site-wide -->
 <link rel="stylesheet" href="assets/reserve-unify.css?v=7c">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/build/three.module.js","three/addons/":"./assets/vendor/three/jsm/"}}</script>
+<style>/* v133 (20 Dec, Adewale): each photo shows a ~1 KB blurred copy of itself the moment its box appears, then the full photo
+   arrives soft and sharpens (0.7s). The full photos are untouched. Cut-outs (seals, logos, signatures) have no placeholder. */
+img[data-ph]{background-size:cover;background-position:50% 50%;background-repeat:no-repeat}
+img[data-ph].ph-in{animation:ph-sharp .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ph-sharp{from{filter:blur(12px) saturate(1.06)}to{filter:none}}
+@media (prefers-reduced-motion: reduce){img[data-ph].ph-in{animation:none}}
+</style>
 </head>
 <body class="landing">
 
@@ -623,14 +630,14 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
   <div class="am-sticky">
     <canvas class="am-cover" data-am-cover aria-hidden="true"></canvas>
     <div class="am-imgs" data-am-imgs>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/aquarium-m.webp"><img loading="lazy" src="assets/amenities/aquarium-1920.webp" srcset="assets/amenities/aquarium-1200.webp 1200w, assets/amenities/aquarium-1920.webp 1920w" sizes="100vw" alt="The lobby aquarium" decoding="async"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/skypool-m.webp"><img loading="lazy" src="assets/amenities/skypool-1920.webp" srcset="assets/amenities/skypool-1200.webp 1200w, assets/amenities/skypool-1920.webp 1920w" sizes="100vw" alt="The sky pool" decoding="async"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/spa-m.webp"><img src="assets/amenities/spa-1920.webp" srcset="assets/amenities/spa-1200.webp 1200w, assets/amenities/spa-1920.webp 1920w" sizes="100vw" alt="Spa in the sky" decoding="async" loading="lazy"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/dining-m.webp"><img src="assets/amenities/dining-1920.webp" srcset="assets/amenities/dining-1200.webp 1200w, assets/amenities/dining-1920.webp 1920w" sizes="100vw" alt="Restaurants and lounge" decoding="async" loading="lazy"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/boutiques-m.webp"><img src="assets/amenities/boutiques-1920.webp" srcset="assets/amenities/boutiques-1200.webp 1200w, assets/amenities/boutiques-1920.webp 1920w" sizes="100vw" alt="The boutiques" decoding="async" loading="lazy"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/casino-m.webp"><img src="assets/amenities/casino-1920.webp" srcset="assets/amenities/casino-1200.webp 1200w, assets/amenities/casino-1920.webp 1920w" sizes="100vw" alt="Casino and billiards" decoding="async" loading="lazy"></picture>
-      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/golf-b-m.webp"><img src="assets/amenities/golf-b-1920.webp" srcset="assets/amenities/golf-b-1200.webp 1200w, assets/amenities/golf-b-1920.webp 1920w" sizes="100vw" alt="The virtual golf bar" decoding="async" loading="lazy"></picture>
-      <picture class="am-img am-img--arcade" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/arcade-1920.webp"><img src="assets/amenities/arcade-1920.webp" srcset="assets/amenities/arcade-1200.webp 1200w, assets/amenities/arcade-1920.webp 1920w" sizes="100vw" alt="The kids’ arcade" decoding="async" loading="lazy"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/aquarium-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAACQBACdASoYAA4APtFUo0uoJKMhsAgBABoJbACdMoMYPYDF/wGvtLbIFaN45oAA/ux/je4Kz9VluOhrlnqmNTUn/yW0BalC//e70iV0pdpgAFDC3LVvFsHbO6f0TxM/uF2mHa3uf7zqOSSGHDnrvmnnkM7LWlsmY7crp0Uvtf+7UaZHzHkaOy2xhtj6B6dj+uqWs0abhS7gV7OfSpoZ1UMnTOliCRoFyF6WfdARyfgAAA==)" loading="lazy" src="assets/amenities/aquarium-1920.webp" srcset="assets/amenities/aquarium-1200.webp 1200w, assets/amenities/aquarium-1920.webp 1920w" sizes="100vw" alt="The lobby aquarium" decoding="async"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/skypool-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADQBACdASoYAA4APtFWpEuoJKOhsAgBABoJZACdMoMYJn/AeQnLQVxzOq3jk4fTAAD+8Ht7FpMVKmX0awmvm1v0255UrTDX//fzX+/F8DsF4riDVRZs8LLM4y+ymKYy75GrDdg3UefELHY/S/qMNRpBjaKGVvvx8ra/wUiN+lPXYpwWs/n6WdBKqWus+5u7ydGD8Ln4XPUMyJQMaP9lk8fHX/8FmpYVsaqCgAAA)" loading="lazy" src="assets/amenities/skypool-1920.webp" srcset="assets/amenities/skypool-1200.webp 1200w, assets/amenities/skypool-1920.webp 1920w" sizes="100vw" alt="The sky pool" decoding="async"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/spa-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAwBACdASoYAA4APtFUo0uoJKMhsAgBABoJQBOl65AvfIjZT8RV7M84mgAA/umO4sps7amAQdYj7IcxrNwgdCbB0Y1oqKdxViDODAWk0dEQYDsTHuPr9/k3JbwKfWxDabff8DPITS8Ei2fOPWjmGVBEDd1U3CgZE+OOT2t37+Di5eqsXOeEYs+zMU4NIDusAAcQAA==)" src="assets/amenities/spa-1920.webp" srcset="assets/amenities/spa-1200.webp 1200w, assets/amenities/spa-1920.webp 1920w" sizes="100vw" alt="Spa in the sky" decoding="async" loading="lazy"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/dining-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAACwBACdASoYAA4APtFUo0uoJKMhsAgBABoJagCdMoB3SxGjZ901WNutW2/m9jyAAP7dzy1CruCpQn0mCuGB/M4VlW4LGFCOIo5AurpCYBWx7mXD6+/2t9LbefO/Ebkw91oc3qk7f/PHD1xsI1cC6UTURKoVDEbEpIzveoznlZyj/hG078vbvNaepx4Jkf6OOiZbdz2Vso5RMAJbSqpa7hfX1a5ER/IjKXWs3d8VrU0BBV9Uy2rQ1/aOgBXpWdR5GcAAAA==)" src="assets/amenities/dining-1920.webp" srcset="assets/amenities/dining-1200.webp 1200w, assets/amenities/dining-1920.webp 1920w" sizes="100vw" alt="Restaurants and lounge" decoding="async" loading="lazy"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/boutiques-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAAAQBQCdASoYAA4APtFUo0uoJKMhsAgBABoJYgCdMoKNmcQIYAHk4S0FusfeV/L9KtRAAP7AfyRtKxRE30FBMXEVY5FOA1Eav8yNQPzM7ARazsboK92PkjhvGbD9Alb0ilhdu5q8VWUXvxYEedYveMmMFXCtwBFdKSwJUPytnoRDo98nm8JuSEd4tiHFlT9fVtUAE/s71ykw05oRTONri+hrZA2von85zWoEnnY27WGvNgzuUzgWqDgxUEP0g05QzD7zRT82AAA=)" src="assets/amenities/boutiques-1920.webp" srcset="assets/amenities/boutiques-1200.webp 1200w, assets/amenities/boutiques-1920.webp 1920w" sizes="100vw" alt="The boutiques" decoding="async" loading="lazy"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/casino-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAACwBACdASoYAA4APtFUo0uoJKMhsAgBABoJbACdMoRwAdB9F1Phg3ss8+qhrK0AAP7qSZF9nOV8xChluMzgIv76ycNUrFTSQcWEEMtoxwnU9Fccl9SFIzcPyknoRPJiD0ZHFdpsGGcbnwTSJN1wemNjdWEL8S0Wg4sv38bKBUaKvfsTJEcwSpBMjDwUmWgRCYxp277kTt16ToMOg7svNagybeHzflbbnDLcT+9aPp3hVNe3QEQxfqedvMfgQ04TiQOoAA==)" src="assets/amenities/casino-1920.webp" srcset="assets/amenities/casino-1200.webp 1200w, assets/amenities/casino-1920.webp 1920w" sizes="100vw" alt="Casino and billiards" decoding="async" loading="lazy"></picture>
+      <picture class="am-img" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/golf-b-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAADQBACdASoYAA4APtFUo0uoJKMhsAgBABoJaACdH8BDgCjwn/BBAikYg6Tv3cfyAAD+7JuiDm6blezqS0m5H5VMuuD9FDfFZeOSazhiFhMUI5GNAMNRaw8hT1sBxruTmuaBUfMyQm+D0QPt2tc7Zt7vbWeWdJOuQVzveLIIGHzMl/LllB94onTZFSzyJIQRpAHjFYeZBNO2enuJz6abT+GP24EGhZDEkA3MAoABQUO2fGWuIQIAAA==)" src="assets/amenities/golf-b-1920.webp" srcset="assets/amenities/golf-b-1200.webp 1200w, assets/amenities/golf-b-1920.webp 1920w" sizes="100vw" alt="The virtual golf bar" decoding="async" loading="lazy"></picture>
+      <picture class="am-img am-img--arcade" data-am-img><source media="(max-aspect-ratio: 3/4)" srcset="assets/amenities/arcade-1920.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAADQBACdASoYAA4APtFUo0uoJKMhsAgBABoJagCdMoMYOSOJsD25HE05nRa72k6pgAD+BIZlxnZkZHCY8kuBQxdcODz7a5BI0/2ZqqB14uQxZNkgLEGKaX/4NUvlzaWZuuhkTAciXU06GpgFlM6N3GhHKN7yzI8flGQos96rCGsSkvGlC8N2+V8W4FZ/TDt8nE4yiGe4kj8XLlTI+04w78/dNv/HNrgxYlq8mj+JmvO/oo11bQvB8OQaPv9cAA==)" src="assets/amenities/arcade-1920.webp" srcset="assets/amenities/arcade-1200.webp 1200w, assets/amenities/arcade-1920.webp 1920w" sizes="100vw" alt="The kids’ arcade" decoding="async" loading="lazy"></picture>
     </div>
     <span class="am-edge" data-am-edge aria-hidden="true"></span>
     <div class="am-shade" aria-hidden="true"></div>
@@ -987,7 +994,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
       <canvas class="lo-motes" data-lo-motes aria-hidden="true"></canvas>
       <div class="lo-deck" data-lo-deck>
         <a class="lo-card5" data-k="0" href="https://sujimotonig.com/projects/" target="_blank" rel="noopener">
-          <img src="assets/opt/project-lucrezia-768.webp" alt="Lucrezia by Sujimoto, Banana Island, Ikoyi, Lagos" loading="lazy" decoding="async">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAADQBACdASoYABEAPtFcqk2oJSQiKAqpABoJZQCsMxgBqfhfGFxCuNteY2fYE58YAAD+9COGCTpoEjmSGP/YMyBn85Ija4ZtOpRide2l/OcI+wLkj9r7s7CbRCAM3w03eLOKng9redeU4n2Z91lB8iF9/NGVpoU1EsqE52TWXOgc2xZ1HbmS8tK860rzrSvOraNMj8kAAAA=)" src="assets/opt/project-lucrezia-768.webp" alt="Lucrezia by Sujimoto, Banana Island, Ikoyi, Lagos" loading="lazy" decoding="async">
           
           <span class="lo-go">Explore →</span>
           <span class="lo-grow" data-grow data-cur="US$" data-from="850000" data-to="4000000" data-mult="4.7" data-pct="371" aria-hidden="true">
@@ -999,21 +1006,21 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
           <i class="lo-fr" aria-hidden="true"></i>
         </a>
         <a class="lo-card5" data-k="1" href="https://sujimotonig.com/projects/" target="_blank" rel="noopener">
-          <img src="assets/opt/project-leonardo-768.webp" alt="Leonardo by Sujimoto, Ikoyi, Lagos" loading="lazy" decoding="async">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABQBACdASoYAA4APtFUo0uoJKMhsAgBABoJZACdAB4gLHLnbPGi1yugXKQAAP7xH5Qk4qhaZ49ms1ptd9qJxw2/OmW/021nQli722NbDTDpEs8p6lZ3jqYUq0Zm5FKF6e4Nd6FfiTwJqM5+lYHe9tXmGKyO7hoDht0RkbPlLAT9+/nztyUgBlMRU8GSrcOVQH1c7TPtIAA=)" src="assets/opt/project-leonardo-768.webp" alt="Leonardo by Sujimoto, Ikoyi, Lagos" loading="lazy" decoding="async">
           
           <span class="lo-go">Explore →</span>
           <span class="lo-lab"><span class="lo-no">N° 02</span><span class="lo-nm">Leonardo <em>by Sujimoto</em></span><span class="lo-pl">Ikoyi, Lagos</span></span>
           <i class="lo-fr" aria-hidden="true"></i>
         </a>
         <a class="lo-card5 is-isa" data-k="2" href="#register">
-          <img src="assets/house/isabella-aerial.webp" alt="Isabella de’ Medici by Sujimoto, Victoria Island, Lagos, from the air at sunset" loading="lazy" decoding="async">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRjIBAABXRUJQVlA4ICYBAADQBgCdASoYACIAPtFYqk4oJKQiKrgKAQAaCUAW2QQEuJ4iv/gC2LOcunVGmdeRzgUEeXKuH5SMkWkS4LyBvmAA/jM4V2QtOckdTJzma+BVTqypS3v6hPZXyr+NsbLsqqgQFIWDfjMnbEmx0wTXEYPxeMpOtz2//lWfzH4n7q25OrUosmz5PmcxEDESS6q4CW0zSNXA+nbGHidM1j5e/RJ4Je3pZqNK7xPAARYRMyLo8AFQyg5/Pmj+W1fPTLjKaQFL29F+7VGSnTZErcMhPMKEKpWPdQ5//GnYXgwrvlIbsO7lmM+SmTOn5xzs2A8H/NC0+CAiH9b/D432GrGiYPTbGaxcB0IbXUzQqNIag5lcphzC3kemARE1M2aiJSdc2aqNGm8AAAA=)" src="assets/house/isabella-aerial.webp" alt="Isabella de’ Medici by Sujimoto, Victoria Island, Lagos, from the air at sunset" loading="lazy" decoding="async">
           <span class="lo-badge">Now reserving · the first fifty</span>
           <span class="lo-go rl-btn rl-btn--gold"><span class="rl-btn-fill" aria-hidden="true"></span><span class="rl-btn-label">Reserve a Unit</span><span class="rl-btn-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></span>
           <span class="lo-lab"><span class="lo-no">N° 05 · The masterpiece</span><span class="lo-nm">Isabella de’ Medici <em>by Sujimoto</em></span><span class="lo-pl">Victoria Island, Lagos</span></span>
           <i class="lo-fr" aria-hidden="true"></i>
         </a>
         <a class="lo-card5" data-k="3" href="https://sujimotonig.com/projects/" target="_blank" rel="noopener">
-          <img src="assets/opt/project-giuliano-768.webp" alt="Giuliano by Sujimoto, Ikoyi, Lagos" loading="lazy" decoding="async">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRuwAAABXRUJQVlA4IOAAAAAwBQCdASoYABAAPtFUo0uoJKMhsAgBABoJbACdMoHgdFqJaDDlqxKf6qd7ow78tSF/oAD+6FDnMJA9lKMd0KHbAMTmcuM7rK53TKnRSuiCxIkbjbR/jVwiM9avc9wpMKNIm65soaLv0a5myaTjee0AwCqDIjCOnY2hVYcUh43SlfXjnuOQLEc3zP5rQxXmAraPB7y71yW0bc8GJ4oq4r7/jeUOqhrzSQ7D579UFmi3pvRsADTreZtonMY5I/UpGuglR3qORxf+IPZ9mRQ/AHofuxkQDF3Y6hOdFFvC6gAAAA==)" src="assets/opt/project-giuliano-768.webp" alt="Giuliano by Sujimoto, Ikoyi, Lagos" loading="lazy" decoding="async">
           
           <span class="lo-go">Explore →</span>
           <span class="lo-grow" data-grow data-cur="₦" data-from="285" data-to="3000" data-mult="10.5" data-pct="953" aria-hidden="true">
@@ -1025,7 +1032,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
           <i class="lo-fr" aria-hidden="true"></i>
         </a>
         <a class="lo-card5" data-k="4" href="https://sujimotonig.com/projects/" target="_blank" rel="noopener">
-          <img src="assets/opt/project-queenamina-768.webp" alt="Queen Amina by Sujimoto, Abuja, FCT" loading="lazy" decoding="async">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAADwBQCdASoYABEAPtFUpk2oJCOiMBgIAQAaCWMXgD9AAfhUgaCAZ8AlYS0hSSl62VBqUVh3kTxEAADxsX2aRvcV5wP0wiDtYOjyNxuPX3drqCxLCkwy23oIZuvYt1TOeGP9TiBx+ycF4uQxkFUD4RN6KzvH1BnBklk+0nIiaB52sIsDGBB2qudjzeo5emLVg6CI1Iaa+9ttDjwqqq63cUgIXwAAAA==)" src="assets/opt/project-queenamina-768.webp" alt="Queen Amina by Sujimoto, Abuja, FCT" loading="lazy" decoding="async">
           
           <span class="lo-go">Explore →</span>
           <span class="lo-lab"><span class="lo-no">N° 04</span><span class="lo-nm">Queen Amina <em>by Sujimoto</em></span><span class="lo-pl">Abuja, FCT</span></span>
@@ -1057,7 +1064,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
       </div>
       <div class="lt-foot">
         <div class="lt-who">
-          <figure class="lt-portrait" data-lt-in><img decoding="async" loading="lazy" src="assets/opt/ceo-sijibomi-717.webp" width="717" height="1000" alt="Sijibomi Ogundele, Group Managing Director, Sujimoto Group"></figure>
+          <figure class="lt-portrait" data-lt-in><img data-ph style="background-image:url(data:image/webp;base64,UklGRlIBAABXRUJQVlA4IEYBAABwBwCdASoYACEAPtFio06oJaKiKrgKAQAaCUAYoXB3QcaXGA61Afvi3DgzDyei17cXCzMB40t2glcPPW9BU65cERhTAAD+azOYRFR3+TymBR/cOxAxfBX+GLNedf90W+0gP87e1m2/RPqIGz2RTyp4GL2n2a+gzF0IOcgCRksKI+0AAzr8YTs56xjRRnxjO5DYzd2GHv/0nx7fYKgAhgUkfKZhQj9PCBukCjC7T/nMnpCLx7AzPw7TGe8xLjKCeJO67e5b3eMcXjWD/G4rCpAVq8SjLqedPr9b+RZSv0tRl3hVKXIxR/Bol/R+Wo83k2gLVKfNiMFfcqxtEwOJ2J4eJEBnnRkt0iqN+q4GGvMM5FdohZomL5pd15/Cura/WEkTLu4+OnHivgogL4ODnXRsjKgrP6MnEDkCKPlMqn8dEd2MM4mAAA==)" decoding="async" loading="lazy" src="assets/opt/ceo-sijibomi-717.webp" width="717" height="1000" alt="Sijibomi Ogundele, Group Managing Director, Sujimoto Group"></figure>
           <div>
             <div class="lt-sign" data-lt-sign><img decoding="async" loading="lazy" src="assets/ceo-signature.png" width="760" height="280" alt="D. Sijibomi Ogundele, LLB, GMD Sujimoto Group"></div>
             <span class="lt-name" data-lt-in>Dr. Sijibomi Ogundele<br>Group Managing Director, Sujimoto Group</span>
@@ -1288,7 +1295,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
     <div class="interior-story">
       <div class="interior-scenes">
       <figure class="interior-scene">
-        <div class="interior-media"><img loading="lazy" src="assets/opt/sujimoto_isabella_living_room_fireplace-1280.webp" srcset="assets/opt/sujimoto_isabella_living_room_fireplace-768.webp 768w, assets/opt/sujimoto_isabella_living_room_fireplace-1280.webp 1280w" sizes="100vw" alt="Isabella residence living room with sculptural marble, warm lighting and a linear fireplace" decoding="async"></div>
+        <div class="interior-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAADwBQCdASoYABgAPtFQokyoJCMiMBgMAQAaCWcAuwHdoYTyzay87xWwwnKBOgNcUk0nrHzIV7ZQAAD9N+3MjzCCH1aT+N2oO/mY8hVkrfKKAdsI1Dq62If4zoP+JLe9n+DR4flibZ7JP9VhptGcOc8FrdAmHDbqZZVfRNgX9taSYBdfxs/PtqWW4RDXatD1YiLP7Beye7Z53YdSpH00lKPlh0zBwmIau05k2XqoZMzMQnWQf0EKjPs5vRXei6MDKLU/vQH3WCCRfEEzre+4mruRF4CjXOM4+rLtf3V6Cu8KtpuNk+pXJAcoS9lhn6AA)" loading="lazy" src="assets/opt/sujimoto_isabella_living_room_fireplace-1280.webp" srcset="assets/opt/sujimoto_isabella_living_room_fireplace-768.webp 768w, assets/opt/sujimoto_isabella_living_room_fireplace-1280.webp 1280w" sizes="100vw" alt="Isabella residence living room with sculptural marble, warm lighting and a linear fireplace" decoding="async"></div>
         <figcaption class="interior-caption">
           <div class="interior-step">01 / OWN</div>
           <h3>Choose your place.</h3>
@@ -1297,7 +1304,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
         </figcaption>
       </figure>
       <figure class="interior-scene">
-        <div class="interior-media"><img loading="lazy" src="assets/opt/sujimoto_isabella_dining_room_marble-1280.webp" srcset="assets/opt/sujimoto_isabella_dining_room_marble-768.webp 768w, assets/opt/sujimoto_isabella_dining_room_marble-1280.webp 1280w" sizes="100vw" alt="Isabella residence dining room with a marble feature wall and sculptural dining table" decoding="async"></div>
+        <div class="interior-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAACQBACdASoYAAwAPtFUo0uoJKMhsAgBABoJZwCdMoADEFqpMKiAjpdEP/CxLQAA/trPuYROZq4Zv3Qn02nwL8BCXFmMNoB664coh2vn7oVmzuIjhMHivrbT7jJ0I2DAs0RqyaM3dDT6VP4Y96DpRefZwTUep/YJVYWrWWP/sUgPzKIm0rz5BzdW3pfyNBaiR98zoFCfJ1eAAA==)" loading="lazy" src="assets/opt/sujimoto_isabella_dining_room_marble-1280.webp" srcset="assets/opt/sujimoto_isabella_dining_room_marble-768.webp 768w, assets/opt/sujimoto_isabella_dining_room_marble-1280.webp 1280w" sizes="100vw" alt="Isabella residence dining room with a marble feature wall and sculptural dining table" decoding="async"></div>
         <figcaption class="interior-caption">
           <div class="interior-step">02 / EARN</div>
           <h3>Let hospitality work for you.</h3>
@@ -1306,7 +1313,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
         </figcaption>
       </figure>
       <figure class="interior-scene">
-        <div class="interior-media"><img loading="lazy" src="assets/opt/sujimoto_isabella_master_bedroom_beige_led-1280.webp" srcset="assets/opt/sujimoto_isabella_master_bedroom_beige_led-768.webp 768w, assets/opt/sujimoto_isabella_master_bedroom_beige_led-1280.webp 1280w" sizes="100vw" alt="Isabella master bedroom with upholstered furnishings and warm integrated lighting" decoding="async"></div>
+        <div class="interior-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAAAQBACdASoYABAAPtFUpEuoJKOhsAgBABoJYwCdACPTEo2XEHFNZ7DkAAD64fcnY79M9NOc+iMYXu4VTpvky89PXxKwWFBafsHBha6j04plq8SCCzC9jX3vJpOcXxRfqsk5h1+k1kwXZsjIS+V2YXWl0gFoO58CCt4quZrY3JzLCEg+HpK0OiAAgd48TnQ3x14bAXElwAA=)" loading="lazy" src="assets/opt/sujimoto_isabella_master_bedroom_beige_led-1280.webp" srcset="assets/opt/sujimoto_isabella_master_bedroom_beige_led-768.webp 768w, assets/opt/sujimoto_isabella_master_bedroom_beige_led-1280.webp 1280w" sizes="100vw" alt="Isabella master bedroom with upholstered furnishings and warm integrated lighting" decoding="async"></div>
         <figcaption class="interior-caption">
           <div class="interior-step">03 / ENJOY</div>
           <h3>Make time for Isabella.</h3>
@@ -1315,7 +1322,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
         </figcaption>
       </figure>
       <figure class="interior-scene">
-        <div class="interior-media"><img loading="lazy" src="assets/opt/sujimoto_isabella_closet_corridor_mirror-1024.webp" srcset="assets/opt/sujimoto_isabella_closet_corridor_mirror-768.webp 768w, assets/opt/sujimoto_isabella_closet_corridor_mirror-1024.webp 1024w" sizes="100vw" alt="Isabella dressing suite with mirrored wardrobes and a softly lit corridor" decoding="async"></div>
+        <div class="interior-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAACwBgCdASoYAB4APtFWpk2oJCOiMBgIAQAaCWMAnTLajoGTMADLMiw6X9HkVCH9nLZzJ9kBuyDxCNsIJGXgAAD+8tS9T43EUmKnCoLHEDva8LIyRIsbwOTY+VY+zDOQrJSb2LKd/eWyvak7oIdFw+p6o1nY+wT3+kvV29Ka9iAT5vDBfEzps+YKjF0j/CwJwcCEE9d3talaLwMBBJFVHMvSvMwk+4M6Lu9pR0U3SH6P/OBaHM2EoNLgups+idrlyyxt2T5IXzq50NzBOcpYZVcYnEbIklEyLbVV/DMtxrjYC5iT9/H7TTDoNtLzrNZ1svDwAA==)" loading="lazy" src="assets/opt/sujimoto_isabella_closet_corridor_mirror-1024.webp" srcset="assets/opt/sujimoto_isabella_closet_corridor_mirror-768.webp 768w, assets/opt/sujimoto_isabella_closet_corridor_mirror-1024.webp 1024w" sizes="100vw" alt="Isabella dressing suite with mirrored wardrobes and a softly lit corridor" decoding="async"></div>
         <figcaption class="interior-caption">
           <div class="interior-step">04 / BELONG</div>
           <h3>Keep the real estate. Leave the rest to the experts.</h3>
@@ -1510,7 +1517,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
   <div class="ascent-sticky">
     <canvas id="ascentCanvas"></canvas>
     <div class="ascent-fallback" id="ascentFallback" hidden>
-      <img decoding="async" loading="lazy" src="assets/opt/amen-kiddies-1280.webp" srcset="assets/opt/amen-kiddies-768.webp 768w, assets/opt/amen-kiddies-1280.webp 1280w, assets/opt/amen-kiddies-1323.webp 1323w" sizes="(max-width: 700px) 100vw, 50vw" alt="The Isabella kindergarten — a Montessori-inspired children's world">
+      <img data-ph style="background-image:url(data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAAAwBQCdASoYABEAPtFcpk6oJKMiKAqpABoJQBOmUGYPGgOV6Rr51pN4d2hppC1dbgFKQAD+sAr2xJHXtFkXEvO6jwMeObuGzdmoWGrkXUIjfliR4PCtfWd/z1LU9pQC5xALZGGaHR385fe76OGEMq1YiuNUwOaaneQlsNhXQUSFLviQw6nSYd8wOfC7CITFc1Hfniacir4TvBsMohmV1geMd4Qhsd+0ayyIByARotiAfHOHUMVBhflfMDKIiZt25ErpDsZq3QAAAA==)" decoding="async" loading="lazy" src="assets/opt/amen-kiddies-1280.webp" srcset="assets/opt/amen-kiddies-768.webp 768w, assets/opt/amen-kiddies-1280.webp 1280w, assets/opt/amen-kiddies-1323.webp 1323w" sizes="(max-width: 700px) 100vw, 50vw" alt="The Isabella kindergarten — a Montessori-inspired children's world">
     </div>
     <div class="a-cap" id="amenCap">
       <div class="ac-no" id="amenNo">01 — 08</div>
@@ -1528,23 +1535,23 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
   <div class="film-sticky">
 
     <figure class="f-scene" data-fs="0">
-      <div class="f-media"><img decoding="async" loading="lazy" src="assets/opt/vertical-world_arrival-entrance-d-1280.webp" srcset="assets/opt/vertical-world_arrival-entrance-d-768.webp 768w, assets/opt/vertical-world_arrival-entrance-d-1280.webp 1280w, assets/opt/vertical-world_arrival-entrance-d-1920.webp 1920w" sizes="100vw" alt="The arrival court of Isabella de’ Medici at sunset"></div>
+      <div class="f-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAABwBACdASoYAA4APtFUo0uoJKMhsAgBABoJYgCdMoACxKnRuSrUUQHI8T13IAD+5GiKDDt+NFT3DCPZCnZoAVTVuxazKBpkYmpcCZ2fjR8iTJs7ehUID/mS39ltzLuVg/8gmxcJU4/cMMS7PcQpmNt9W9HqtOthRdow2bOn5XJV9MMpNEbF9sl9KsPL7qTRwwzCvkhvZrNitx41WVvg/He2SVRtcr+pKBivI57n5ljxo7QwAAA=)" decoding="async" loading="lazy" src="assets/opt/vertical-world_arrival-entrance-d-1280.webp" srcset="assets/opt/vertical-world_arrival-entrance-d-768.webp 768w, assets/opt/vertical-world_arrival-entrance-d-1280.webp 1280w, assets/opt/vertical-world_arrival-entrance-d-1920.webp 1920w" sizes="100vw" alt="The arrival court of Isabella de’ Medici at sunset"></div>
     </figure>
 
     <figure class="f-scene" data-fs="1">
-      <div class="f-media"><img decoding="async" loading="lazy" src="assets/opt/hero-film_s_pool-d-1280.webp" srcset="assets/opt/hero-film_s_pool-d-768.webp 768w, assets/opt/hero-film_s_pool-d-1280.webp 1280w, assets/opt/hero-film_s_pool-d-1920.webp 1920w" sizes="100vw" alt="The podium pool terrace of Isabella de’ Medici at sunset"></div>
+      <div class="f-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACwBACdASoYAA4APtFUo0uoJKMhsAgBABoJZgCdMoMYA0fBSMsYfGwrXNhNC2/AAP7c/jjVngM/iyq0UJB3hHxBoGkjVavBOUDfdaFbZD/NLlvGs8ZG3DHwUuw377JLPHlV0HGfVNnx8WyIVrbcMaVPIpif5BTqpgZ2mLn4aGwOwzQKunGGEq4rdmq3Pph22ybl+RgTkdfp4l9KECkqQ1LreNWgjdbqHDIBS3goTShk8RHDg4AAAA==)" decoding="async" loading="lazy" src="assets/opt/hero-film_s_pool-d-1280.webp" srcset="assets/opt/hero-film_s_pool-d-768.webp 768w, assets/opt/hero-film_s_pool-d-1280.webp 1280w, assets/opt/hero-film_s_pool-d-1920.webp 1920w" sizes="100vw" alt="The podium pool terrace of Isabella de’ Medici at sunset"></div>
     </figure>
 
     <figure class="f-scene" data-fs="2">
-      <div class="f-media"><img decoding="async" loading="lazy" src="assets/opt/hero-film_s_facade-d-1280.webp" srcset="assets/opt/hero-film_s_facade-d-768.webp 768w, assets/opt/hero-film_s_facade-d-1280.webp 1280w, assets/opt/hero-film_s_facade-d-1920.webp 1920w" sizes="100vw" alt="The curved balconies of the Isabella de’ Medici façade"></div>
+      <div class="f-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRtoBAABXRUJQVlA4IM4BAAAQCQCdASoYACsAPtFep04oJSOiKrgKAQAaCWMAuyELif+6AOyc82fzW5X/j7YFM18nn0aCuhYlhHodPU0jF3XEHVh/vI0gubaYdMESWDZQ+AAA4gTCAiTfxGL/cvFaEg5Amtg3+QLJ67ws8KH3dUQksp0qpCC1cmfTt1y81V2ePqgl8v4lQkLIGygwPGWZpvpzzK3jj1F6LphgJ3sHqSQPrwsO2Lm0KIBEIFprEK4fGzWp/Z5D61baQmuhpLzP5fMy5XYQ8f7c8mSIRMT8yWFYpkoyBjbrlnMw/3G3C8gTtHzsiMDXQgT+aAeXNhJ+Mq0Tvab2LD0KZf16Azaf7PfrHi0roI2+uD/PvjL9ltGzDLn3N1UPPIWhy1Vo83iixkZtYP16+Tj+OIo7X2HM7VEra1tXHbTbyNLSZfw2jpHKnxFd1prCmj16Jd+WaDrkHASSk86VG9g+r+mgh/EkvmLlNyQOnJp49Kc7KXIgND+xQPjP61N1hNH98lz9wq/W6+PTkKaXX9cUlmH+aWQU6fJY5oIn6lKy4WQpRD3znzWDCWPHy2VPEtZl3FXWr+sJB0BwDOnBzG4Jp2H/O6xvnnfPWYaJygEhlv8IFyhAAAA=)" decoding="async" loading="lazy" src="assets/opt/hero-film_s_facade-d-1280.webp" srcset="assets/opt/hero-film_s_facade-d-768.webp 768w, assets/opt/hero-film_s_facade-d-1280.webp 1280w, assets/opt/hero-film_s_facade-d-1920.webp 1920w" sizes="100vw" alt="The curved balconies of the Isabella de’ Medici façade"></div>
     </figure>
 
     <figure class="f-scene" data-fs="3">
-      <div class="f-media"><img decoding="async" loading="lazy" src="assets/opt/vertical-world_sky-pool-brochure-d-1280.webp" srcset="assets/opt/vertical-world_sky-pool-brochure-d-768.webp 768w, assets/opt/vertical-world_sky-pool-brochure-d-1280.webp 1280w, assets/opt/vertical-world_sky-pool-brochure-d-1348.webp 1348w" sizes="100vw" alt="The infinity-edge sky pool above the sea"></div>
+      <div class="f-media"><img data-ph style="background-image:url(data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAABwBQCdASoYABEAPs1QokunpKMht/VYAPAZiWYAuzNaO1iBOf4B5rflEh1ZP6m0w5gmAqcAAP6P+0UwqoIlb3fKlAzoHdHmbaZrEdQ98xTGjiw9uCHuNzJe+1jIqx33AKK/IqrCivzYN819wW/5GsFAC8V/O0w3Mn1oAK2d6UqnbRvzO8PgYEBFKns1zdj2rPA6wRONJ7rqgv/75R5UjZ/UbARkNP827tQ6zqeCaAA/0AAA)" decoding="async" loading="lazy" src="assets/opt/vertical-world_sky-pool-brochure-d-1280.webp" srcset="assets/opt/vertical-world_sky-pool-brochure-d-768.webp 768w, assets/opt/vertical-world_sky-pool-brochure-d-1280.webp 1280w, assets/opt/vertical-world_sky-pool-brochure-d-1348.webp 1348w" sizes="100vw" alt="The infinity-edge sky pool above the sea"></div>
     </figure>
 
     <figure class="f-scene" data-fs="4">
-      <div class="f-media"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/opt/release_cine-tower-m-768.webp 768w, assets/opt/release_cine-tower-m-900.webp 900w" sizes="100vw"><img decoding="async" loading="lazy" src="assets/opt/release_cine-tower-d-1280.webp" srcset="assets/opt/release_cine-tower-d-768.webp 768w, assets/opt/release_cine-tower-d-1280.webp 1280w, assets/opt/release_cine-tower-d-1920.webp 1920w" sizes="100vw" alt="Isabella de’ Medici rising over Victoria Island at golden hour"></picture></div>
+      <div class="f-media"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/opt/release_cine-tower-m-768.webp 768w, assets/opt/release_cine-tower-m-900.webp 900w" sizes="100vw"><img data-ph style="background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwBACdASoYAA4APtFUpEuoJKOhsAgBABoJYwCdACGqvB7gOaXxzi2NFkAAzeAHWPPOaTXEEFz60iOdfVNEKllq8oxzER577OiIe39heJ2l3rIwKWgGzOSvnX8P4tnNZBS9DBAYue3AuJQb2JL9k9LWFxOP0CapzoI+fVR04AA=)" decoding="async" loading="lazy" src="assets/opt/release_cine-tower-d-1280.webp" srcset="assets/opt/release_cine-tower-d-768.webp 768w, assets/opt/release_cine-tower-d-1280.webp 1280w, assets/opt/release_cine-tower-d-1920.webp 1920w" sizes="100vw" alt="Isabella de’ Medici rising over Victoria Island at golden hour"></picture></div>
     </figure>
 
     <div class="f-cap" data-fs="0">
@@ -1597,7 +1604,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
       </article>
 
       <figure class="fx-cell fx-cell--img" style="--d:1">
-        <div class="fx-img"><img src="assets/opt/vertical-world_arrival-lobby-d-1280.webp" srcset="assets/opt/vertical-world_arrival-lobby-d-768.webp 768w, assets/opt/vertical-world_arrival-lobby-d-1280.webp 1280w, assets/opt/vertical-world_arrival-lobby-d-1920.webp 1920w" sizes="100vw" alt="The planned hotel-lobby aquarium at Isabella de’ Medici" loading="lazy" decoding="async"><span class="fx-caustic" aria-hidden="true"></span></div>
+        <div class="fx-img"><img data-ph style="background-image:url(data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAABwBACdASoYAA4APtFUo0uoJKMhsAgBABoJZgCdMoAlxRinzZ5PJat5vJvgAAD+uzTd5i06P3MqO9EGDZaRiWar6lJBLorGEoAyksZ6LR2eAZrHBF0oGKWGGpEhY+gixVvMg6C+6MmU/K6n8zEoa2n/E77GgfvXB9K4+OGgV1Z8U/XmhgqPUPJzNNpuqSrodVK7yG8UJna6CQAA)" src="assets/opt/vertical-world_arrival-lobby-d-1280.webp" srcset="assets/opt/vertical-world_arrival-lobby-d-768.webp 768w, assets/opt/vertical-world_arrival-lobby-d-1280.webp 1280w, assets/opt/vertical-world_arrival-lobby-d-1920.webp 1920w" sizes="100vw" alt="The planned hotel-lobby aquarium at Isabella de’ Medici" loading="lazy" decoding="async"><span class="fx-caustic" aria-hidden="true"></span></div>
         <figcaption>
           <p class="fx-meta"><b>02</b><span>Arrival</span></p>
           <p class="fx-word">Africa’s <em>largest</em></p>
@@ -1704,7 +1711,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
       <div class="rl-cine-media" data-rl-cinemedia>
         <picture>
           <source media="(max-aspect-ratio: 4/5)" srcset="assets/release/cine-tower-m.webp">
-          <img src="assets/opt/release_cine-tower-d-1280.webp" srcset="assets/opt/release_cine-tower-d-768.webp 768w, assets/opt/release_cine-tower-d-1280.webp 1280w, assets/opt/release_cine-tower-d-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="Rendered view of Isabella de’ Medici at golden hour" decoding="async" loading="lazy">
+          <img data-ph style="background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwBACdASoYAA4APtFUpEuoJKOhsAgBABoJYwCdACGqvB7gOaXxzi2NFkAAzeAHWPPOaTXEEFz60iOdfVNEKllq8oxzER577OiIe39heJ2l3rIwKWgGzOSvnX8P4tnNZBS9DBAYue3AuJQb2JL9k9LWFxOP0CapzoI+fVR04AA=)" src="assets/opt/release_cine-tower-d-1280.webp" srcset="assets/opt/release_cine-tower-d-768.webp 768w, assets/opt/release_cine-tower-d-1280.webp 1280w, assets/opt/release_cine-tower-d-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="Rendered view of Isabella de’ Medici at golden hour" decoding="async" loading="lazy">
         </picture>
       </div>
       <div class="rl-cine-shade" aria-hidden="true"></div>
@@ -1738,12 +1745,12 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
       <div class="rl-shots" aria-hidden="true">
         <div class="rl-shot rl-shot-tower" data-shot="tower">
           <div class="rl-shot-in" data-rl-towerin>
-            <picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/tower-m.webp"><img src="assets/opt/release_v5_tower-d-1280.webp" srcset="assets/opt/release_v5_tower-d-768.webp 768w, assets/opt/release_v5_tower-d-1280.webp 1280w, assets/opt/release_v5_tower-d-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="" decoding="async" loading="lazy"></picture>
+            <picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/tower-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBACdASoYAA4APtFYpEwoJSOiMAgBABoJYwCdH8AC/ptwmUsawELiIADN4AdY884SfPlxT8ELeuowN8QqWWryjHMRHnvsg5WLylo7hx/cdLgbsGyasOF53U/K2M1ws1NlRkoHq9l3n0MTBtQVuS/yRVy8ytTESNnad8AAAAA=)" src="assets/opt/release_v5_tower-d-1280.webp" srcset="assets/opt/release_v5_tower-d-768.webp 768w, assets/opt/release_v5_tower-d-1280.webp 1280w, assets/opt/release_v5_tower-d-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 50vw" alt="" decoding="async" loading="lazy"></picture>
             <button type="button" class="rl-band" data-rl-band tabindex="-1" aria-hidden="true"><span class="rl-band-glow"></span></button>
           </div>
         </div>
-        <div class="rl-shot" data-shot="living"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/living-m.webp"><img src="assets/opt/release_v5_living-d-1280.webp" srcset="assets/opt/release_v5_living-d-768.webp 768w, assets/opt/release_v5_living-d-1280.webp 1280w, assets/opt/release_v5_living-d-1672.webp 1672w" sizes="(max-width: 700px) 100vw, 50vw" alt="" decoding="async" loading="lazy"></picture></div>
-        <div class="rl-shot" data-shot="bath"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/bath-m.webp"><img src="assets/release/v5/bath-d.webp" alt="" decoding="async" loading="lazy"></picture></div>
+        <div class="rl-shot" data-shot="living"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/living-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAABQBACdASoYAA4APtFUo0uoJKMhsAgBABoJYwCdAdwLfhcCzZ/liqwZs8WgAPa+j0TG+BcC9/DT8yTZmSvqzAw6rA2FNIZMli/ZL87+H5QLTrKqFGre0Z8ztJ5F68W4kLX8EcmHNk2VRtfPAj69ljAxkc6t4vdbHYCZdBCN3EF7zByHAzxqWze6G85N1nfT/YmbZ/6cmHygfd+C/gzU2c67gR0ZkXEpMYlhhzjJHnJtkoFRiknZun/EmMtWDwAA)" src="assets/opt/release_v5_living-d-1280.webp" srcset="assets/opt/release_v5_living-d-768.webp 768w, assets/opt/release_v5_living-d-1280.webp 1280w, assets/opt/release_v5_living-d-1672.webp 1672w" sizes="(max-width: 700px) 100vw, 50vw" alt="" decoding="async" loading="lazy"></picture></div>
+        <div class="rl-shot" data-shot="bath"><picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/release/v5/bath-m.webp"><img data-ph style="background-image:url(data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAABwBACdASoYAA4APtFUo0uoJKMhsAgBABoJQBOgMZeWzJlkP5W72qRzVS4ZmAD+rY9Xs2L1+lc+YUBIoRQGhZWJQ0M9MxNzgZ/dDe27mxG8Xk0zxXPQIBAE71IYnF2Q2GdqfFBJVQ4dq58V40UD4Nkg3fZ2rXlbgCtlOwgGdds9xfPpJFzoMPQbTagfiiDWZ3gEvPgKfZqIWEGyyzBEhXPyS+z+uwLpvDYHCwZ2iAAAAA==)" src="assets/release/v5/bath-d.webp" alt="" decoding="async" loading="lazy"></picture></div>
         <span class="rl-flare"></span>
       </div>
       <div class="rl-fly-shade" aria-hidden="true"></div>
@@ -1845,7 +1852,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
           <span class="rl-why-n"><b>Reason 01</b><i></i><small>of 06</small></span><h4>Private Real-Estate <em>Ownership</em></h4>
           <p>Investors directly own an individual suite or apartment, not the wider hospitality operation.</p>
           <div class="rl-why-vis rl-v-own">
-            <figure class="rl-v-arch"><img src="assets/release/why/bedroom.webp" alt="" loading="lazy" decoding="async"></figure>
+            <figure class="rl-v-arch"><img data-ph style="background-image:url(data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAAAQBACdASoYAA8APtFUo0uoJKMhsAgBABoJYwCw7BjMHC4QaYL4ZA8kZAD9+1uqSaBnebrovZHtmKCeEyBB9D3XEF2881MDOeTJeW1eDyrj+APfarUbd6Uct+iTpKpBRUH0ZsWTthby9ew/EvapuLbP49uIf1ZKD/CsmercAZdKMNBV/NkcFe8AHkKSiakmBRuWxT5m6Y1VgXUu8599SbriqHIx8+SgAAA=)" src="assets/release/why/bedroom.webp" alt="" loading="lazy" decoding="async"></figure>
             <ul>
               <li class="is-yes"><i></i><span>Your suite</span><b>Owned by you</b></li>
               <li><i></i><span>The hotel operation</span><b>Run by professional management</b></li>
@@ -1867,7 +1874,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
           <span class="rl-why-n"><b>Reason 03</b><i></i><small>of 06</small></span><h4>Victoria Island, <em>Lagos</em></h4>
           <p>Isabella is proposed for the Victoria Island waterfront, where Lagos does business: embassies, international banks, restaurants and the city’s best addresses, minutes away.</p>
           <div class="rl-why-vis rl-v-place">
-            <figure><img src="assets/release/why/tower-bw.webp" alt="" loading="lazy" decoding="async"></figure>
+            <figure><img data-ph style="background-image:url(data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoYAA4APtFWo0uoJKMhsAgBABoJaQAAWxV5AOv6jKD1sAD+b2SbPHNZZ3r+F/g9czTTPLY89ad7KfioTJKkMQ36LGJi2WP+Ev52IRM3xSOMjLXtmbqaM9HZo2V1T9Xf+zgpeD/qZbKn5gAA)" src="assets/release/why/tower-bw.webp" alt="" loading="lazy" decoding="async"></figure>
             <svg class="rl-v-compass" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="38"/><path d="M50 8 L56 50 L50 92 L44 50 Z"/><path class="n" d="M50 8 L56 50 L44 50 Z"/><text x="50" y="6">N</text></svg>
             <span class="rl-v-pin"><i></i>Victoria Island · Lagos <small>Proposed location</small></span>
           </div>
@@ -1897,7 +1904,7 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
           </div>
         </article>
         <article class="rl-why-step rl-why-now" data-step="6">
-          <figure class="rl-v-arch rl-now-arch"><img src="assets/release/why/balcony.webp" alt="" loading="lazy" decoding="async"></figure>
+          <figure class="rl-v-arch rl-now-arch"><img data-ph style="background-image:url(data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAADwBgCdASoYACsAPtFeqE8oJSOiJWsxABoJaQASB8gOEg1rCq+ye51HTv3LL2cWRAKvNnDrwQm7g9/yAcRGv9aAAP7xfhqWfqUG/XuxJHhCNyzD2N/sUw3NBJpflk2uCUGe4w9QFfB43adOa8mIGmsxa6ZP9PYlrQ8yzvepK8g5uSDWimSg4JR8U87KG3HTJY7S6z8ZgZXiLfGpjTgTeZYOKPMtbJhEM55QXGGV6lZboZVwdlJHTpacznCCN9K0B0cMvmmqeAFgkfzZncAksDMkAIccAkTFP2CwyWZE0MkCPz4IXJb9MpYD+3Y5uzrmhWaQlYZmRycaeuwhOXYP/Kt7TI/o6pWZ+tApPq2RVH3r3CUH/qOy+EYtJAieJblFVQydaGF+TNfgHcyisgIJI+lUZ8u9DzO9Cp2YWn/TkZth761Z5knEZovjHEyxWAAA)" src="assets/release/why/balcony.webp" alt="" loading="lazy" decoding="async"></figure>
           <div class="rl-now-copy">
             <span class="rl-why-n"><b>The hour</b><i></i><small>Now</small></span>
             <blockquote>“Opportunity is a haughty goddess who wastes no time with the pessimist, the unprepared and inactive.”</blockquote>
@@ -2331,5 +2338,10 @@ setTimeout(function(){if(document.visibilityState!=="hidden")go()},v2?20000:7000
 <script src="assets/opening.js?v=8"></script>
 <script src="assets/isabella-type.js?v=2" defer></script>
 <script src="assets/wa-dodge.js?v=2" defer></script><!-- v101 (19 Dec, Adewale): WhatsApp bubble steps aside from buttons -->
+<script>/* v133: blur-to-sharp. Listens in the capture phase, so cards that scripts clone from these photos sharpen too; once
+   sharp, the placeholder is dropped so nothing paints under the photo. */
+(function(){function done(im){im.style.backgroundImage="none";im.classList.remove("ph-in")}
+document.addEventListener("load",function(e){var im=e.target;if(!im||im.tagName!=="IMG"||!im.hasAttribute("data-ph")||im.dataset.phDone)return;im.dataset.phDone="1";
+im.classList.add("ph-in");im.addEventListener("animationend",function(){done(im)},{once:true});setTimeout(function(){done(im)},1200)},true);})();</script>
 </body>
 </html>
