@@ -940,7 +940,7 @@ img[data-ph].ph-in{animation:ph-sharp .7s cubic-bezier(.2,.7,.2,1) both}
         <div class="lo-lean" data-lo-lean>
           <div class="lo-paper" data-lo-paper>
             <div class="lo-zoom" data-lo-zoom>
-              <img class="lo-img" src="assets/location/map-2020.webp?v=43" srcset="assets/location/map-1200.webp?v=43 1200w, assets/location/map-2020.webp?v=43 2020w" sizes="(max-width: 860px) 100vw, 900px" alt="Antique scroll map of Victoria Island, Lagos, with Isabella by Sujimoto marked" width="2020" height="1125" decoding="async" loading="lazy">
+              <img data-ph data-warm style="background-image:url(data:image/webp;base64,UklGRmQBAABXRUJQVlA4WAoAAAAQAAAAHwAAEQAAQUxQSHwAAAABcFzb1vF0909j27adNJA+0pht3ft9MWYZRsQEDHpFfSxdSUTDDk/WEokWQ/58vBRMFLx2g0dV7u/kj9crQuApCQIA8ZQkIeZr+VMhF/+vFQmQeCQA4jkBUMj5Tv72tB12NbWkyx+NtssRTz0TdZXT6VynELAnK7GgEp4AVlA4IMIAAACQBQCdASogABIAPrVMn0mnJCKhMAgA4BaJYwC7BagBt0OpU1rbkx5HtzOR44HaUUfVnDLyyAD+WoBjXFQU83KLsj7/ZeyjAs4kVUzOCYh4zh9WaNIoUzmsxQ6gjMk0nEFd9cqL8U9E+NP/CsseRaCf9Iezp+DU88acBzP/gSTjrBCU1JwVqEYGNLy0yelWPr2ByUYUS9/hEOpdpVQF403tM06WIcpEfaPiuDNpiRAAhQ5dIEU2NefPfyAjjoBL8AAAAA==)" class="lo-img" src="assets/location/map-2020.webp?v=43" srcset="assets/location/map-1200.webp?v=43 1200w, assets/location/map-2020.webp?v=43 2020w" sizes="(max-width: 860px) 100vw, 900px" alt="Antique scroll map of Victoria Island, Lagos, with Isabella by Sujimoto marked" width="2020" height="1125" decoding="async" loading="lazy">
               <svg class="lo-routes" data-lo-routes viewBox="0 0 2020 1125" aria-hidden="true">
                 <defs data-lo-defs></defs>
                 <g data-lo-rivers></g>
@@ -2343,5 +2343,10 @@ img[data-ph].ph-in{animation:ph-sharp .7s cubic-bezier(.2,.7,.2,1) both}
 (function(){function done(im){im.style.backgroundImage="none";im.classList.remove("ph-in")}
 document.addEventListener("load",function(e){var im=e.target;if(!im||im.tagName!=="IMG"||!im.hasAttribute("data-ph")||im.dataset.phDone)return;im.dataset.phDone="1";
 im.classList.add("ph-in");im.addEventListener("animationend",function(){done(im)},{once:true});setTimeout(function(){done(im)},1200)},true);})();</script>
+<script>/* v134 (20 Dec, Adewale): once the top of the page has loaded and the browser is idle, the map (and any [data-warm]
+   picture) downloads quietly in the background, so a fast scroll never opens the scroll on blank parchment. */
+(function(){function warm(){document.querySelectorAll("img[data-warm]").forEach(function(im){im.loading="eager"})}
+function later(){(window.requestIdleCallback||function(f){setTimeout(f,1500)})(warm,{timeout:4000})}
+if(document.readyState==="complete")later();else addEventListener("load",later);})();</script>
 </body>
 </html>
