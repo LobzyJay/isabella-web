@@ -581,7 +581,7 @@ html body .lo-iris-in .mini:not(#x) { font-family: var(--f-main) !important; fon
 .lo-deck .lo-card5:not(#x) .lo-gm em { font-size: clamp(9px, 5cqw, 12px); letter-spacing: .06em; color: #f4b03e; }
 .lo-deck .lo-card5:not(#x) .lo-gp { order: 5; margin-top: 5px; display: flex; flex-wrap: nowrap; gap: 5px; font: 400 clamp(8px, 4.9cqw, 12px)/1.3 var(--f-label); letter-spacing: .02em; text-transform: none; white-space: nowrap; color: rgba(237,227,208,.78); }
 /* Explore / Reserve: a small link under the text, off the photo */
-.lo-deck .lo-card5:not(#x) .lo-go, .lo-deck .lo-card5.is-isa:not(#x) .lo-go, .lo-deck .lo-card5.is-isa.is-live:hover:not(#x) .lo-go { order: 9; position: static; left: auto; right: auto; top: auto; bottom: auto; width: auto; margin-top: auto; padding-top: 10px; transform: none; text-align: left; white-space: nowrap; font: 500 clamp(8px, 4cqw, 10.5px)/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: #d9b77a; }
+.lo-deck .lo-card5:not(#x) .lo-go, .lo-deck .lo-card5.is-isa:not(#x) .lo-go { order: 9; position: static; left: auto; right: auto; top: auto; bottom: auto; width: auto; margin-top: auto; padding-top: 10px; transform: none; text-align: left; white-space: nowrap; font: 500 clamp(8px, 4cqw, 10.5px)/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: #d9b77a; } /* v127: the Isabella hover selector removed; it gave her button margin-top:auto on hover and threw her title to the top */
 .lo-deck .lo-card5.is-live:hover:not(#x) .lo-go { color: #ffd27a; }
 /* Isabella: everything INSIDE the card, over the lower photo on a scrim; the tower is centred; no badge */
 .lo-deck .lo-card5.is-isa:not(#x) { padding: 0 clamp(12px, 3cqw, 22px) clamp(12px, 3cqw, 20px); justify-content: flex-end; align-items: center; text-align: center; }
@@ -635,3 +635,49 @@ html body .lo-iris-in .lo-house-p { text-align: center !important; text-wrap: ba
    word's line-height to 0; these words are inline blocks painted with a clipped gold gradient, so at 0 they were 0px tall
    and "of Sujimoto." never showed. */
 html body .lo-house-t em .lo-w { line-height: 1.15 !important; vertical-align: baseline; }
+
+/* v124 (20 Dec, Adewale: "the gradient swipe on all the cards, I don't want it… swipe up when you interact, subtle"): no gleam as the cards land; one soft gleam sweeps diagonally from the top-left corner (v125b) through a card when it is hovered, focused or pressed */
+html body .lo-card5.is-gilt .lo-gild,
+html body .lo-card5.is-gilt.is-isa .lo-gild { animation: none; }
+html body .lo-card5 .lo-gild {
+  background: linear-gradient(135deg, rgba(255,226,150,0) 40%, rgba(255,226,150,.12) 47%, rgba(255,246,222,.2) 50%, rgba(255,226,150,.12) 53%, rgba(255,226,150,0) 60%);
+  background-size: 300% 300%; background-position: 100% 100%; opacity: 0;
+}
+@keyframes lo-gild-diag { 0% { opacity: 1; background-position: 100% 100%; } 100% { opacity: 1; background-position: 0% 0%; } }
+html body .lo-card5.is-live:focus-visible .lo-gild,
+html body .lo-card5.is-live:active .lo-gild { animation: lo-gild-diag 1.5s cubic-bezier(.4,0,.2,1) forwards; }
+@media (hover: hover) {
+  html body .lo-card5.is-live:hover .lo-gild { animation: lo-gild-diag 1.5s cubic-bezier(.4,0,.2,1) forwards; }
+}
+@media (prefers-reduced-motion: reduce) { html body .lo-card5 .lo-gild { animation: none !important; } }
+
+/* v126 (20 Dec, Adewale): phones have no hover, so each card's soft gleam plays once as it comes into view */
+@media (hover: none) {
+  html body .lo-card5.is-gilt .lo-gild,
+  html body .lo-card5.is-gilt.is-isa .lo-gild { animation: lo-gild-diag 1.5s cubic-bezier(.4,0,.2,1) .2s forwards; }
+}
+@media (prefers-reduced-motion: reduce) { html body .lo-card5 .lo-gild, html body .lo-card5.is-gilt .lo-gild, html body .lo-card5.is-gilt.is-isa .lo-gild { animation: none !important; } }
+
+/* v125 (20 Dec, Adewale): no gold edge on the House cards; size, badge and button carry the hierarchy. The dark drop shadow stays. */
+html body .lo-card5::before,
+html body .lo-card5:not(#x)::before,
+html body .lo-card5.is-live:hover::before,
+html body .lo-card5.is-live:hover:not(#x)::before,
+html body .lo-card5:focus-visible::before { box-shadow: 0 24px 48px -22px rgba(8,3,3,.85) !important; }
+html body .lo-card5.is-isa::before,
+html body .lo-card5.is-isa:not(#x)::before,
+html body .lo-card5.is-isa.is-live:hover::before,
+html body .lo-card5.is-isa.is-live:hover:not(#x)::before,
+html body .lo-card5.is-isa:focus-visible::before { box-shadow: 0 30px 60px -24px rgba(8,3,3,.9) !important; }
+html body .lo-card5.is-live:hover:not(.is-isa)::before { box-shadow: 0 30px 60px -24px rgba(8,3,3,.9) !important; }
+html body .lo-card5, html body .lo-card5:focus, html body .lo-card5:focus-visible { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
+html body .lo-card5 .lo-fr { display: none !important; border: 0 !important; }
+
+/* v126 (20 Dec, Adewale): the location sits right of the name, on the same line, at every width, to save a row (Isabella's caption, over her photo, is left alone) */
+html body .lo-deck .lo-card5:not(.is-isa):not(#x) .lo-lab { display: flex !important; flex-flow: row wrap; align-items: baseline; column-gap: 10px; order: 2; position: static !important; width: 100%; height: auto !important; padding: 0 !important; margin-top: clamp(9px, 4cqw, 13px); opacity: 1 !important; transform: none !important; }
+html body .lo-deck .lo-card5:not(.is-isa):not(#x) .lo-nm { order: 1; flex: 1 1 auto; min-width: 0; margin-top: 0; }
+html body .lo-deck .lo-card5:not(.is-isa):not(#x) .lo-pl { order: 2; flex: 0 1 auto; margin: 0 0 0 auto; text-align: right; align-self: baseline; max-width: 50%; }
+/* v128 (20 Dec, Adewale): phones: Lucrezia's location reads "Banana Island" alone so it sits on one line beside her name; desktop keeps ", Lagos" */
+@media (max-width: 860px) { html body .lo-pl-city { display: none; } }
+/* v129 (20 Dec, Adewale): the Isabella card's Reserve keeps the site's gold-button hover: dark flood, cream label (the v107 rule kept the label dark, so it vanished) */
+html body .lo-deck .lo-card5.is-isa:not(#x) .lo-go.rl-btn:hover, html body .lo-deck .lo-card5.is-isa:not(#x) .lo-go.rl-btn:focus-visible { color: #f6e2b4 !important; }

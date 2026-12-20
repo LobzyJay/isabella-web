@@ -256,6 +256,7 @@ html.env-reduced .isa-gem, html.env-reduced .isa-gem::after { animation: none; }
 @media (min-width: 761px) and (max-width: 860px) and (min-height: 600px) {
   html #journey .jr-res.rl-btn { display: inline-flex; position: absolute; z-index: 6; left: 50%; right: auto; margin: 0; width: max-content; transform: translate(-50%, 0); bottom: 98px; }
   html #journey .jr-head { bottom: 166px; }
+  html #journey .jr-cta { bottom: 98px; }   /* v130 (20 Dec, Adewale): the closing headline and its Reserve sit just above the chapter chips, like the rest of the hero (23vh floated them high on tall screens) */
   html #journey .jr-head small { color: #f4b03e; font-size: 13.5px; letter-spacing: .14em; text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.7); }   /* the kicker reads over the sky, as on phones */
   html #journey .jr-stage:has(.jr-cta.on) .jr-res { opacity: 0; pointer-events: none; transform: translate(-50%, 10px); }
 }

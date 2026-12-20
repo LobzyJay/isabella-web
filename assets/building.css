@@ -339,3 +339,58 @@ html body .bd.bd-ph .bd-sky, html body .bd.bd-ph .bd-stars { -webkit-mask-image:
 }
 /* v119: from 861px wide the top bar carries its own Reserve a Unit, so the facts screen leaves its copy out (one Reserve on screen) */
 @media (min-width: 861px) { .bd.bd-fx .bd-res-w { display: none !important; } }
+
+/* ---------- v75 (20 Dec): phones, the tower explorer (assets/building.js buildX / paintX) ----------
+   The whole tower, sharp, centred under the header; the amenity's floors lit on it in gold; a rail of the six
+   numerals beside it, each at its own floors; beneath, the card: the amenity's numeral and place, its name, its line.
+   Swipe for the next amenity, draw a finger sideways to turn the tower, tap a numeral or the tower to choose a floor. */
+.bdx { display: none; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .bd.bd-x .bdx { display: block; position: absolute; inset: 0; z-index: 8; pointer-events: none; --xv: 0; --xp: .1667; }
+  .bd.bd-x .bd-calls, .bd.bd-x .bd-leads, .bd.bd-x .bd-scan { display: none; }
+  .bdx-shade { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--bdx-top, 62%) - 110px); opacity: var(--xv);
+    background: linear-gradient(180deg, rgba(14,6,7,0) 0%, rgba(14,6,7,.62) 34%, rgba(12,5,6,.9) 66%, rgba(10,4,5,.96) 100%); }
+  .bdx-hit { position: absolute; inset: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .bd.bdx-on .bdx-hit, .bd.bdx-on .bdx-r { pointer-events: auto; }
+  .bd.bdx-on .bdx-hit { cursor: grab; } .bd.bdx-turning .bdx-hit { cursor: grabbing; }
+  .bdx-band { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; opacity: var(--xv); mix-blend-mode: screen;
+    border-top: 1px solid rgba(244,176,62,.9); border-bottom: 1px solid rgba(244,176,62,.9);
+    background: linear-gradient(90deg, rgba(244,176,62,0), rgba(244,176,62,.3) 18%, rgba(255,214,140,.42) 50%, rgba(244,176,62,.3) 82%, rgba(244,176,62,0)); }
+  .bd.bd-x:not(.bd-3d) .bdx-band { display: block; }
+  .bdx-lead { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; opacity: var(--xv); }
+  .bdx-lead line { stroke: rgba(244,176,62,.85); stroke-width: 1; }
+  .bdx-lead circle { fill: #ffd98a; stroke: rgba(244,176,62,.45); stroke-width: 5; }
+  .bdx-rail { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; opacity: var(--xv); }
+  .bdx-rail li { position: absolute; right: 8px; top: 0; transform: translateY(-50%); }
+  .bdx-r { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 50px; min-height: 44px; padding: 0 6px; margin: 0; border: 0; background: none;
+    color: rgba(255,240,218,.66); font: 400 13px/1 var(--f-main); letter-spacing: .04em; text-shadow: 0 1px 10px rgba(26,10,10,.55); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .45s; }
+  .bdx-r i { flex: none; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid rgba(201,138,43,.75); transition: background-color .45s, border-color .45s, box-shadow .45s; }
+  .bdx-r b { font-weight: 400; min-width: 1.7em; text-align: left; transform-origin: 0 50%; transition: transform .45s cubic-bezier(.16,1,.3,1); }
+  .bdx-r.is-on { color: #ffd98a; }
+  .bdx-r.is-on i { background: #f4b03e; border-color: #f4b03e; box-shadow: 0 0 10px rgba(244,176,62,.9); }
+  .bdx-r.is-on b { transform: scale(1.2); }
+  .bdx-r:focus-visible { outline: 1px solid rgba(244,176,62,.8); outline-offset: 2px; }
+  .bdx-card { position: absolute; left: 6vw; right: 6vw; top: var(--bdx-top, 62%); bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
+    opacity: var(--xv); transform: translateY(calc((1 - var(--xv)) * 18px)); }
+  .bdx-slides { display: grid; }
+  .bdx-s { grid-area: 1 / 1; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+  .bdx-s.is-up { transform: translateY(-14px); }
+  .bdx-s.is-on { opacity: 1; transform: none; transition-delay: .08s; }
+  .bdx-k { margin: 0; display: flex; align-items: baseline; gap: 12px; font: 500 10.5px/1 var(--f-label); letter-spacing: .26em; text-transform: uppercase; color: #f4b03e; }
+  .bdx-k b { font: 400 16px/1 var(--f-main); letter-spacing: .04em; color: #ffd98a; }
+  .bdx-n { margin: 12px 0 0; font: 400 clamp(25px, 7.4vw, 31px)/1.12 var(--f-main); letter-spacing: .005em; color: #fffdf8; text-wrap: balance; }
+  .bdx-l { margin: 8px 0 0; font: 300 14.5px/1.5 var(--f-text); color: rgba(255,248,236,.78); }
+  .bdx-foot { margin-top: auto; padding-top: 13px; border-top: 1px solid rgba(201,138,43,.3); display: flex; align-items: center; justify-content: space-between;
+    font: 500 10px/1 var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: rgba(255,248,236,.62); }
+  .bdx-pg { display: flex; align-items: center; gap: 10px; }
+  .bdx-pg b { font-weight: 500; color: #ffd98a; }
+  .bdx-pg i { position: relative; width: 56px; height: 1px; background: rgba(255,248,236,.22); overflow: hidden; }
+  .bdx-pg s { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #f4b03e; text-decoration: none; transform-origin: 0 50%; transform: scaleX(var(--xp)); transition: transform .6s cubic-bezier(.16,1,.3,1); }
+  .bdx-hint { display: flex; align-items: center; gap: 9px; white-space: nowrap; transition: opacity .6s; }
+  .bdx-hint svg { width: 30px; height: 12px; fill: none; stroke: #f4b03e; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; animation: bdx-sway 2.6s ease-in-out infinite; }
+  .bd.bdx-turned .bdx-hint { opacity: .5; } .bd.bdx-turned .bdx-hint svg { animation: none; }
+  @keyframes bdx-sway { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
+  @media (max-height: 700px) { .bdx-n { font-size: 23px; margin-top: 9px; } .bdx-l { font-size: 13.5px; margin-top: 6px; } }
+}
+@media (prefers-reduced-motion: reduce) { .bdx-hint svg { animation: none; } .bdx-s, .bdx-s.is-up { transform: none; transition: opacity .3s; } }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .bd.bd-x:not(.bd-3d) .bdx-hint { visibility: hidden; } }   /* without WebGL the cut-out does not turn */

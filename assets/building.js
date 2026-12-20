@@ -16,6 +16,9 @@
      86–98   pull back: the tower settles beside "Fifty-five storeys. One Address."
      98–110  settled: the tower turns slowly on its own; the figures count up; the leaders
              carry light, the diamonds pulse
+   Phones (v75, 20 Dec): after the headline the tower lifts into THE TOWER EXPLORER (buildX below): the whole
+   tower, sharp, above a card; one swipe per amenity, its floors lit in gold as the tower turns; drag sideways
+   to turn it, tap a floor or a numeral to go there. The ride, the pull back and the directory are wide screens' only.
    The tower is drawn by assets/tower3d.js (the designer's isabella_v3 model) from the box
    this script publishes every frame (window.BD3D); until WebGL is ready, or without it,
    the designer's cut-out plays the same part.
@@ -43,6 +46,119 @@
   leads.forEach(function (g, k) { var t = document.createElementNS("http://www.w3.org/2000/svg", "text"), n = calls[k] && calls[k].querySelector(".bd-n"); t.textContent = n ? n.textContent : ""; g.appendChild(t); });
   var TA = 1007 / 2560;                            // the tower's aspect (the designer's cut-out)
   var nums = $$("[data-bd-num]").map(function (dt) { return { el: dt, to: +dt.getAttribute("data-bd-num"), from: +(dt.getAttribute("data-bd-from") || 0) }; });
+
+  /* ---------- v75 (20 Dec): THE TOWER EXPLORER (phones) ----------
+     The ride and the directory gave a phone a huge, soft tower sliding past and its floors in small type. In their place:
+     the whole tower, sharp (assets/tower3d.js draws phones at their own pixel density now), standing above a card. Each
+     swipe lights the next amenity's floors on the tower in gold and turns the tower a sixth of the way round; the card
+     gives the amenity's name and line (the approved copy, read from the floors' own markup, data-bd-call). A finger drawn
+     sideways turns the tower freely (it carries on and slows, as a real thing would); a tap on the tower, or on a numeral
+     of the rail beside it, goes to that floor; left alone, the tower keeps turning, slowly. Wide screens: untouched. */
+  var XB = [[.865, .985], [.705, .775], [.515, .605], [.35, .43], [.185, .255], [0, .085]];   // each amenity's floors, as fractions of the height from the base (about Z)
+  var XSTEP = 60, XDIR = -1, XDEG = .55;   // the turn from one amenity to the next; its sense; degrees per pixel of a sideways drag
+  var X = { built: false, idx: -1, user: 0, vel: 0, v1: 0, drift: 0, drag: null, idleAt: 0, on: false, turned: false, box: null, turn: 0, go: null, still: false, sig: "" };
+  window.__isaX = X;   // for checking on a device (as window.__isa3d)
+  var FL = calls.map(function (c) {
+    var q = function (s) { var e = c.querySelector(s); return e ? e.textContent.replace(/\s+/g, " ").trim() : ""; };
+    return { n: q(".bd-n"), k: q(".am-k"), name: q("strong"), line: q("em") };
+  });
+  function esc(v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function clx(x) { return Math.max(0, Math.min(1, x)); }
+  function sfx(x) { return x * x * (3 - 2 * x); }
+  function buildX() {
+    if (X.built) return; X.built = true;
+    var root = document.createElement("div"); root.className = "bdx"; root.setAttribute("role", "group"); root.setAttribute("aria-label", "The floors of Isabella");
+    root.innerHTML = '<div class="bdx-shade"></div><div class="bdx-band" aria-hidden="true"></div><div class="bdx-hit" aria-hidden="true"></div>' +
+      '<svg class="bdx-lead" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/><circle r="2.8" cx="0" cy="0"/></svg>' +
+      '<ol class="bdx-rail">' + FL.map(function (f, k) { return '<li><button type="button" class="bdx-r" data-k="' + k + '" aria-label="' + esc(f.k + ": " + f.name) + '"><i></i><b>' + esc(f.n) + '</b></button></li>'; }).join("") + '</ol>' +
+      '<div class="bdx-card"><div class="bdx-slides" aria-live="polite">' +
+      FL.map(function (f, k) { return '<div class="bdx-s" data-k="' + k + '"><p class="bdx-k"><b>' + esc(f.n) + '</b><span>' + esc(f.k) + '</span></p><h3 class="bdx-n">' + esc(f.name) + '</h3><p class="bdx-l">' + esc(f.line) + '</p></div>'; }).join("") +
+      '</div><div class="bdx-foot"><span class="bdx-pg"><b>01</b><i><s></s></i><span>' + (FL.length < 10 ? "0" : "") + FL.length + '</span></span>' +
+      '<span class="bdx-hint"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M4 7.6C9 4.4 21 4.4 26 7.6M22.6 5.4 26 7.6l-3.1 2.6M7.4 5.4 4 7.6l3.1 2.6"/></svg>Drag to turn</span></div></div>';
+    view.appendChild(root);
+    X.root = root; X.hit = root.querySelector(".bdx-hit"); X.band = root.querySelector(".bdx-band"); X.lead = root.querySelector(".bdx-lead");
+    X.line = X.lead.querySelector("line"); X.dot = X.lead.querySelector("circle");
+    X.rail = Array.prototype.slice.call(root.querySelectorAll(".bdx-r")); X.slides = Array.prototype.slice.call(root.querySelectorAll(".bdx-s"));
+    X.pg = root.querySelector(".bdx-pg b");
+    X.rail.forEach(function (bt) { bt.addEventListener("click", function () { if (X.go) X.go(+bt.getAttribute("data-k")); }); });
+    // the finger: drawn sideways it turns the tower (an up or down swipe stays the page's: assets/steps.js); a tap goes to the floor under it
+    var hit = X.hit;
+    hit.addEventListener("pointerdown", function (e) {
+      if (!X.on || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var now = performance.now();
+      X.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now, lx: e.clientX, lt: now, mode: 0 }; X.vel = 0; X.v1 = 0; X.idleAt = now;
+    });
+    hit.addEventListener("pointermove", function (e) {
+      var d = X.drag; if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.mode) {
+        if (Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) { d.mode = 1; try { hit.setPointerCapture(e.pointerId); } catch (_) {} sec.classList.add("bdx-turning"); }
+        else if (Math.abs(dy) > 9) d.mode = 2;
+      }
+      if (d.mode !== 1) return;
+      var now = performance.now(), deg = (e.clientX - d.lx) * XDEG, dt = Math.max(8, now - d.lt);
+      X.user += deg; X.v1 = X.v1 * .4 + (deg / dt * 1000) * .6; d.lx = e.clientX; d.lt = now; X.idleAt = now;
+      if (X.still && X.paint) X.paint();
+    });
+    function up(e) {
+      var d = X.drag; if (!d || e.pointerId !== d.id) return;
+      X.drag = null; sec.classList.remove("bdx-turning");
+      var now = performance.now(); X.idleAt = now;
+      if (d.mode === 1) {
+        // the turn carries on at the finger's last speed, less the longer the finger rested before it lifted
+        if (!X.still) X.vel = Math.max(-540, Math.min(540, X.v1 * Math.exp(-Math.max(0, now - d.lt - 40) / 110)));
+        if (!X.turned) { X.turned = true; sec.classList.add("bdx-turned"); }
+      } else if (!d.mode && e.type === "pointerup" && now - d.t < 450) tapX(e.clientY);
+    }
+    hit.addEventListener("pointerup", up); hit.addEventListener("pointercancel", up);
+  }
+  // a tap on the tower: the amenity whose floors are nearest the finger
+  function tapX(cy) {
+    var b = X.box; if (!b || !X.go) return;
+    var f = (1 - (cy - view.getBoundingClientRect().top - b.y) / b.h) / fitX();
+    if (f < -.04 || f > 1.04) return;
+    var best = 0, bd = 1e9;
+    XB.forEach(function (z, k) { var d = (f < z[0] ? z[0] - f : f > z[1] ? f - z[1] : 0) * 4 + Math.abs(f - (z[0] + z[1]) / 2); if (d < bd) { bd = d; best = k; } });
+    X.go(best);
+  }
+  // the explorer's state: b the tower's box; pc where the reading is (0 the roof ... 5 the ground, between them a glide);
+  // vis how far it has arrived (0 → 1)
+  function paintX(b, pc, vis) {
+    X.box = b;
+    var k0 = Math.min(4, Math.floor(pc)), f = pc - k0, e = sfx(clx((f - .22) / .56));
+    var lo = XB[k0][0] + (XB[k0 + 1][0] - XB[k0][0]) * e, hi = XB[k0][1] + (XB[k0 + 1][1] - XB[k0][1]) * e, idx = Math.min(FL.length - 1, Math.round(pc));
+    X.turn = XDIR * XSTEP * (k0 + e);
+    S3.hiOn = vis; S3.hi0 = lo; S3.hi1 = hi; S3.scanY = NaN; S3.scanO = 0; S3.bp = 0; S3.lockWorld = 1;
+    X.root.style.setProperty("--xv", vis.toFixed(3));
+    var fit = fitX();
+    X.yc = b.y + b.h * (1 - fit * (lo + hi) / 2); X.ground = idx === FL.length - 1; leadX();
+    // without WebGL: the same floors lit over the cut-out (its tower stands in .18 → .82 of the box, its crown at .93 of the height)
+    if (fit < 1) {
+      X.band.style.transform = "translate(" + (b.x + b.w * .18).toFixed(1) + "px," + (b.y + b.h * (1 - fit * hi)).toFixed(1) + "px)";
+      X.band.style.width = (b.w * .64).toFixed(1) + "px"; X.band.style.height = (b.h * fit * (hi - lo)).toFixed(1) + "px";
+    }
+    var sig = Math.round(b.y) + "," + Math.round(b.h) + "," + fit;
+    if (sig !== X.sig) { X.sig = sig; X.rail.forEach(function (bt, k) { bt.parentNode.style.top = (b.y + b.h * (1 - fit * (XB[k][0] + XB[k][1]) / 2)).toFixed(1) + "px"; }); }
+    if (idx !== X.idx) setX(idx);
+    var on = vis > .6; if (on !== X.on) { X.on = on; sec.classList.toggle("bdx-on", on); if (!on) X.drag = null; }
+  }
+  // the leader: from the tower's own right side at the lit floors (the 3D measures it as the tower turns: BD3D.edgeX) to the rail
+  function leadX() {
+    var b = X.box; if (!b) return;
+    var x1 = isFinite(S3.edgeX) && loaded3D() ? S3.edgeX + 4 : b.x + b.w * (X.ground ? .9 : .78), x2 = G.vw - 60, yc = X.yc;
+    X.ex = S3.edgeX;
+    X.line.setAttribute("x1", (x1 + 6).toFixed(1)); X.line.setAttribute("x2", Math.max(x1 + 8, x2).toFixed(1)); X.line.setAttribute("y1", yc.toFixed(1)); X.line.setAttribute("y2", yc.toFixed(1));
+    X.dot.setAttribute("cx", x1.toFixed(1)); X.dot.setAttribute("cy", yc.toFixed(1));
+  }
+  function loaded3D() { return sec.classList.contains("bd-3d"); }
+  function fitX() { return loaded3D() ? 1 : .93; }   // the 3D tower fills its box; the cut-out's crown stands at .93 of it
+  function setX(idx) {
+    X.idx = idx; X.idleAt = performance.now();
+    X.slides.forEach(function (sl, k) { sl.classList.toggle("is-on", k === idx); sl.classList.toggle("is-up", k < idx); sl.setAttribute("aria-hidden", k === idx ? "false" : "true"); });
+    X.rail.forEach(function (bt, k) { bt.classList.toggle("is-on", k === idx); if (k === idx) bt.setAttribute("aria-current", "true"); else bt.removeAttribute("aria-current"); });
+    X.pg.textContent = (idx < 9 ? "0" : "") + (idx + 1);
+    X.root.style.setProperty("--xp", ((idx + 1) / FL.length).toFixed(4));
+  }
 
   function flood() { $$(".rl-btn").forEach(function (b) { var o = b.querySelector(".rl-btn-orb"); if (o && o.offsetWidth) b.style.setProperty("--flood", (2.3 * b.offsetWidth / o.offsetWidth).toFixed(2)); }); }
 
@@ -113,10 +229,16 @@
       g.slotLeft = function (i) { return gx + (i % 2) * (colW + gap); };
       g.slotTop = function (i) { return dTop + Math.floor(i / 2) * rowH; }; g.slotH = rowH - 8;
       g.rideCall = { x: vw * .06, y: vh - 108, w: vw * .88 };   // during the ride, the floor being read sits at the foot of the screen (v49: no bar beneath it)
+      // v75 (20 Dec): the explorer: the whole tower centred under the header, its card beneath it
+      var xh = Math.round(Math.min((vh - nh) * (shortV ? .6 : .69), vh - nh - (shortV ? 196 : 228)));   // the card keeps room for a two-line name
+      g.ex = { x: vw / 2 - xh * TA / 2, y: nh + (shortV ? 4 : 10), w: xh * TA, h: xh };
+      g.exCard = g.ex.y + xh + (shortV ? 14 : 24);
     }
     leadsSvg.setAttribute("width", g.W); leadsSvg.setAttribute("height", g.H); leadsSvg.setAttribute("viewBox", "0 0 " + g.W + " " + g.H);
     calls.forEach(function (c, i) { c.style.top = g.slotTop(i) + "px"; c.style.height = g.slotH + "px"; c.style.left = g.slotLeft ? g.slotLeft(i) + "px" : ""; });
     sec.classList.toggle("bd-dir", !!g.dir);
+    sec.classList.toggle("bd-x", !!g.ex);
+    if (g.ex) { buildX(); X.root.style.setProperty("--bdx-top", g.exCard.toFixed(0) + "px"); X.sig = ""; }
     $(".bd-calls").style.left = g.callX + "px"; $(".bd-calls").style.width = g.callW + "px";
     sealL.style.setProperty("--sw", g.S + "px");
     $$(".bd-stats > div").forEach(function (d) { d.style.setProperty("--rw", d.offsetWidth + "px"); });
@@ -133,7 +255,7 @@
     var c = document.createElement("canvas"), ok = false;
     try { ok = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) {}
     if (!ok) return;
-    import("./tower3d.js?v=16").then(function (m) { return m.mount(host3d); }).then(function () { sec.classList.add("bd-3d"); })
+    import("./tower3d.js?v=17").then(function (m) { return m.mount(host3d); }).then(function () { sec.classList.add("bd-3d"); })
       .catch(function (e) { if (window.console) console.warn("[isabella] 3D tower unavailable, the cut-out stays", e); });
   }
   // fetched early (once the page has loaded and gone quiet), so the tower is live long before anyone reaches it;
@@ -153,10 +275,18 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !window.gsap || !window.ScrollTrigger) {
     sec.classList.add("is-static");
-    var f = G.phone ? G.heroB : G.fin;
+    var f = G.ex || (G.phone ? G.heroB : G.fin);
     tw.style.cssText = "left:" + f.x + "px;top:" + f.y + "px;width:" + f.w + "px;height:" + f.h + "px";
     Object.assign(S3, { live: 1, x: f.x, y: f.y, w: f.w, h: f.h });
     if (!G.phone) { hero.style.display = "none"; } else { sec.appendChild(info); }
+    // v75: phones: the explorer, still. A tap on a numeral or on the tower chooses the floor; a drag turns the tower
+    if (G.ex) {
+      hero.style.display = "none"; X.still = true; X.sel = 0;
+      X.paint = function () { paintX(G.ex, X.sel, 1); S3.spin = X.turn + X.user; S3.az = 0; };
+      X.go = function (k) { X.sel = k; X.paint(); };
+      X.paint();
+      setInterval(function () { if (S3.edgeX !== X.ex && !(isNaN(S3.edgeX) && isNaN(X.ex))) leadX(); }, 400);   // the leader finds the tower's edge once it is drawn
+    }
     info.style.cssText = G.phone ? "position:relative;left:auto;top:auto;width:auto;padding:48px 6vw 72px" : "";
     return;
   }
@@ -216,6 +346,9 @@
     veil = document.createElement("i"); veil.className = "bd-veil"; veil.setAttribute("aria-hidden", "true"); stage.insertBefore(veil, info);
     tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 3, ease: "power2.inOut" }, 86.8);
     tl.to([$(".bd-calls"), leadsSvg], { opacity: 0, y: -18, duration: 2.4, ease: "power2.in" }, 86.6);
+  } else if (FXOK) {   // v122: built wide, narrowed later: the veil still comes behind the words (unstyled, so invisible, on desktop)
+    veil = document.createElement("i"); veil.className = "bd-veil"; veil.setAttribute("aria-hidden", "true"); stage.insertBefore(veil, info);
+    tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 2.4, ease: "power2.inOut" }, 73.6);
   }
   tl.fromTo(info.querySelector(".am-k"), { opacity: 0, letterSpacing: ".5em" }, { opacity: 1, letterSpacing: ".14em", duration: 4, ease: "power2.out" }, 76.2 + IO);
   tl.fromTo(h2.words, { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 3, stagger: .35, ease: "power3.out" }, 76.8 + IO);
@@ -225,7 +358,7 @@
   });
   tl.fromTo(".bd-p", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 3, ease: "power2.out" }, 79.6 + IO);
   $$(".bd-stats > div").forEach(function (d, i) { tl.fromTo(d, { "--rule": 0, opacity: 0 }, { "--rule": 1, opacity: 1, duration: 3, ease: "power2.out" }, 80.6 + IO + i * .6); });
-  if (FX) tl.fromTo(info.querySelector(".bd-res-w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 2.4, ease: "power2.out" }, 95.6);
+  if (FX || FXOK) tl.fromTo(info.querySelector(".bd-res-w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 2.4, ease: "power2.out" }, FX ? 95.6 : 83.2);   // v123: built wide then narrowed: the Reserve button fades in with the words, not under the explorer
   tl.to({}, { duration: 1 }, FX ? 99.2 : 95.2);
 
   /* ---------- everything that follows the playhead ---------- */
@@ -239,15 +372,20 @@
   function derived() {
     var t = tl.time(), b;
     if (t < 30.2) {
-      b = mixBox(G.heroB, rideBox(0), P.box);
+      b = mixBox(G.heroB, G.ex || rideBox(0), P.box);   // v75: phones lift off into the explorer's place
       // v34: the arrival. As this page scrolls up into view the tower comes up out of the ground into its place
       if (ENTER < 1) { var e = 1 - ENTER; e = e * e * (3 - 2 * e); b = { x: b.x, y: b.y + G.H * .62 * e, w: b.w, h: b.h }; }
     }
+    else if (G.ex) b = G.ex;
     else if (t < 72.2) b = rideBox(P.ride);
     else b = mixBox(rideBox(1), finBox(), P.back);
+    // v75: phones, the explorer: the reading runs over what was the ride (30.2 → 72.2), one sixth of it per amenity
+    // v122: the explorer always gives way before the words: at 86.6 with the phone ending (FX), at 73.4 when the timeline was built wide and the window was narrowed afterwards
+    if (G.ex) paintX(b, Math.max(0, Math.min(FL.length - 1, cl((t - 30.2) / 42) * FL.length - .5)), soft(cl((t - 25.6) / 4.2)) * (1 - soft(cl((t - (FX ? 86.6 : 73.4)) / 2.4))));
+    else if (S3.hiOn || S3.lockWorld) { S3.hiOn = 0; S3.lockWorld = 0; }   // turned to the wide layout: no highlight, the world still
     // the camera: a little turn as the tower lifts off, a turn around it as the line rides down
-    var arc = Math.sin(Math.PI * P.box), tiltX = t < 30.2 ? 4 * arc : t < 72.2 ? lp(-2.5, 5, P.ride) : lp(5, 0, P.back);
-    D.ry = -4 * arc; D.az = 5 * arc; D.spin = -14 * soft(P.ride);   // 16 Dec: calmer, the turn was too much
+    var arc = Math.sin(Math.PI * P.box), tiltX = t < 30.2 ? 4 * arc : G.ex ? 0 : t < 72.2 ? lp(-2.5, 5, P.ride) : lp(5, 0, P.back);
+    D.ry = -4 * arc; D.az = 5 * arc; D.spin = G.ex ? X.turn : -14 * soft(P.ride);   // 16 Dec: calmer, the turn was too much
     tw.style.left = b.x.toFixed(1) + "px"; tw.style.top = b.y.toFixed(1) + "px"; tw.style.width = b.w.toFixed(1) + "px"; tw.style.height = b.h.toFixed(1) + "px";
     tw.style.transform = "perspective(1800px) rotateY(" + D.ry.toFixed(2) + "deg) rotateX(" + tiltX.toFixed(2) + "deg)";
     glow.style.transform = "translate(" + (b.x + b.w / 2).toFixed(1) + "px," + (b.y + b.h * .55).toFixed(1) + "px)";
@@ -266,11 +404,13 @@
     tw.style.setProperty("--bp", (t < 30.2 ? 0 : P.mask * (1 - P.bpOut)).toFixed(3));
     S3.x = b.x; S3.y = b.y; S3.w = b.w; S3.h = b.h;
     S3.scanY = t >= 30.2 && t < 76.2 ? (t < 72.2 ? LY : b.y + b.h + 2) : NaN; S3.scanO = sO; S3.bp = t < 30.2 ? 0 : P.mask * (1 - P.bpOut);
+    // v75: phones, the explorer: no scan line, no blueprint; the finished building throughout (its floors lit by paintX)
+    if (G.ex) { S3.scanY = NaN; S3.scanO = 0; S3.bp = 0; scan.style.opacity = "0"; tw.style.setProperty("--cut", "100%"); tw.style.setProperty("--a", "1"); tw.style.setProperty("--bp", "0"); }
     // the seal: how far it has turned, and how close it has come; the flash's exposure, gone once the scene has settled
     D.angle = P.roll * 360; D.rush = P.rush;
     // the six floors: each arrives as the scan line reaches it, its leader drawn out from the floor; then they hold
     var hot = -1;
-    calls.forEach(function (c, k) {
+    if (!G.ex) calls.forEach(function (c, k) {   // v75: phones have the explorer in their place
       // v53 (12 Dec, Adewale): the trigger is the floor itself (1 - Z[k], the same fraction of the tower's height the scan
       // line is measured in: rel = (LY - b.y) / b.h, the 3D scan uses the same), no longer 2% (20px) early. The leader
       // draws from the floor over .05 of the tower's height once the line is on it, then the words come in after it.
@@ -366,8 +506,17 @@
     // the slow orbit once settled; coming back up, it finds the nearest whole turn
     // v48 (the user): on phones the settled tower stands still (no slow turn): the page simply moves on
     orbit += (Math.round(orbit / 360) * 360 - orbit) * .06;   // 16 Dec: no slow spin once settled; the tower holds still
-    S3.spin = D.spin + orbit;
-    S3.az = D.az + ptr.x * 5;
+    // v75: phones, the explorer: a sideways drag's turn carries on and slows; left alone the tower keeps turning, slowly
+    var xs = 0;
+    if (G.ex) {
+      if (!X.drag && X.vel) { X.user += X.vel * dt; X.vel *= Math.exp(-dt * 2.4); if (Math.abs(X.vel) < 3) X.vel = 0; }
+      // (it rests after half a minute untouched, to spare the battery; a swipe, a drag or a tap wakes it)
+      if (X.on && !X.drag && !X.vel && now - X.idleAt > 2400 && now - X.idleAt < 32000) X.drift += XDIR * dt * 4.5;
+      xs = X.user + X.drift;
+      if (X.box && S3.edgeX !== X.ex && !(isNaN(S3.edgeX) && isNaN(X.ex))) leadX();   // the tower turned: the leader follows its edge
+    }
+    S3.spin = D.spin + orbit + xs;
+    S3.az = D.az + (G.ex ? 0 : ptr.x * 5);
     if (!loaded || !sec.classList.contains("bd-3d")) tw.style.transform = tw.style.transform.replace(/rotateY\([^)]*\)/, "rotateY(" + (D.ry + ptr.x * 3).toFixed(2) + "deg)");
   }
   function setLive(v) {
@@ -393,6 +542,14 @@
     onUpdate: function (self) { setOn(self.scroll() > self.start + 1); }
   });
   ST.create({ trigger: sec, start: "top bottom", end: "bottom top", onToggle: function (self) { setLive(self.isActive); } });
+  // the page's scroll position for a moment of the timeline
+  function yOfT(t) { return st.start + (st.end - st.start) * ((t - T0) / (tl.duration() - T0)); }
+  // v75: phones, the explorer: a numeral or a tap on the tower glides the page to that amenity's moment (as a swipe would)
+  function xT(k) { return 30.2 + 42 * (k + .5) / FL.length; }
+  X.go = function (k) {
+    var y = yOfT(xT(k)), d = Math.min(2, .9 + .16 * Math.abs(k - X.idx));
+    if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: d, force: true }); else window.scrollTo({ top: y, behavior: "smooth" });
+  };
   // v34: the arrival, driven by the approach: the tower rises as the page comes up, and is in place as it lands
   ST.create({ trigger: pin || sec, start: CURTAIN ? "top top" : "top bottom", end: CURTAIN ? function () { return "+=" + lift(); } : "top 8%", invalidateOnRefresh: true,
     onUpdate: function (self) { ENTER = self.progress; derived(); },
@@ -413,14 +570,13 @@
   // "See the building": to the settled composition
   if (see) see.addEventListener("click", function (e) {
     e.preventDefault();
-    var y = st.start + (st.end - st.start) * ((86.2 - T0) / (tl.duration() - T0));
+    var y = yOfT(G.ex ? xT(0) : 86.2);   // v75: phones, the explorer's first floor
     if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: 2.4 }); else window.scrollTo({ top: y, behavior: "smooth" });
   });
 
   // v48: on phones each swipe is one beat of the building (assets/steps.js): the headline; each floor as the
   // scan line reads it (worked out from the same geometry the ride uses); the pull back; the settled facts
   if (window.IsaSteps) {
-    var yOfT = function (t) { return st.start + (st.end - st.start) * ((t - T0) / (tl.duration() - T0)); };
     var hotAt = function (t) {
       var u = cl((t - 30.2) / 42), ride = -(Math.cos(Math.PI * u) - 1) / 2, b = rideBox(ride), Y = G.scanY, s = u;
       var LY = s < .3 ? lp(Y[0], Y[1], soft(s / .3)) : s < .7 ? Y[1] : lp(Y[1], Y[2], soft((s - .7) / .3)), rel = cl((LY - b.y) / b.h), hot = -1;
@@ -429,7 +585,9 @@
     };
     window.IsaSteps.add({ sec: sec, stops: function () {
       var out = [yOfT(13.5)];
-      if (G && G.rideCall && G.scanY) {
+      // v75: phones, the explorer: one swipe per amenity, then the facts (no pull back: the explorer is the settled view)
+      if (G && G.ex) { for (var k = 0; k < FL.length; k++) out.push(yOfT(xT(k))); }
+      else if (G && G.rideCall && G.scanY) {
         var cur = -2, t0 = 0;
         for (var t = 30.6; t <= 72.2; t += .1) {
           var h = t < 72.15 ? hotAt(t) : -3;
@@ -438,7 +596,8 @@
       }
       // the pull back, then the facts beneath the pinned tower (where the section's last screen shows them whole)
       var y0 = 0, n = sec; while (n) { y0 += n.offsetTop; n = n.offsetParent; }
-      out.push(yOfT(86.2), Math.max(yOfT(tl.duration()), y0 + sec.offsetHeight - window.innerHeight));
+      if (!(G && G.ex)) out.push(yOfT(86.2));
+      out.push(Math.max(yOfT(tl.duration()), y0 + sec.offsetHeight - window.innerHeight));
       // and one more swipe brings the next page up whole (the heritage), so the building hands over cleanly
       out.push(y0 + sec.offsetHeight);
       return out;

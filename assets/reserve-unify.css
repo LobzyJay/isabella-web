@@ -87,3 +87,9 @@ html body .cl .cl-res, html body .cl a.cl-res { display: none !important; }
   html body footer.ft .ft-bust { display: none !important; }
   html body footer.ft .ft-body { padding: 40px 32px 24px !important; }
 }
+
+/* v121 (20 Dec, Adewale): the hero's Reserve is centred by left/right 0 + auto margins, so it must keep its content width (width:auto above stretched it across the screen) */
+html body #journey .jr-res.rl-btn.rl-btn--gold { width: max-content !important; }
+
+/* v123 (20 Dec, Adewale): the WhatsApp bubble steps out while the tower explorer is in use; the explorer needs the whole screen */
+html body:has(#building.bdx-on) #waFab { opacity: 0 !important; transform: translateY(12px) scale(.9) !important; pointer-events: none !important; }
