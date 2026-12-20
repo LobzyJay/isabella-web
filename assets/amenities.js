@@ -26,7 +26,7 @@
     var ps = Array.prototype.slice.call(sec.querySelectorAll("[data-am-img]")), ts = sec.querySelectorAll("[data-am-txt]"), ns = sec.querySelectorAll("[data-am-go] span:last-child");
     window.AMENITIES = ps.map(function (p, i) {
       var t = ts[i], src = (p.querySelector("img").getAttribute("src") || "").split("/").pop();
-      var pic = p.cloneNode(true); pic.removeAttribute("class"); pic.removeAttribute("data-am-img"); var im = pic.querySelector("img"); im.removeAttribute("loading");
+      var pic = p.cloneNode(true); pic.removeAttribute("class"); pic.removeAttribute("data-am-img"); var im = pic.querySelector("img"); im.setAttribute("loading", "lazy");   /* v131: a detached clone without "lazy" downloads at once */
       return { n: ns[i] ? ns[i].textContent : "", r: NUMS[i], k: t.querySelector(".am-k").textContent, t: t.querySelector(".am-t").textContent, p: t.querySelector(".am-p").textContent,
         i: src.replace(/-(1920|1200|m)\.webp$/, ""), f: FOCUS[i], pic: pic.outerHTML };
     });
@@ -55,7 +55,7 @@
     var tiles = AMG.map(function (a, i) {
       var tmp = document.createElement("div"); tmp.innerHTML = a.pic;
       var src = tmp.querySelector("source"); if (src) src.remove();
-      var im = tmp.querySelector("img"); im.setAttribute("sizes", "80vw"); im.setAttribute("loading", i < 4 ? "eager" : "lazy"); im.style.objectPosition = CARDPOS[i] || "50% 50%";
+      var im = tmp.querySelector("img"); im.setAttribute("sizes", "80vw"); im.setAttribute("loading", "lazy");   /* v131: all lazy; the observer below turns them eager 1.5 screens ahead */ im.style.objectPosition = CARDPOS[i] || "50% 50%";
       im.removeAttribute("srcset"); im.setAttribute("src", a.i === "spa" ? "assets/amenities/spa-centre.webp" : "assets/amenities/" + a.i + "-1200.webp");   // v112 (19 Dec, Adewale): the spa card uses a crop with the massage in the middle
       if (a.i === "spa") im.style.objectPosition = "50% 50%";
       return '<button type="button" class="am-card" data-i="' + i + '" aria-label="' + a.r + ". " + (SHORT[i] || a.n) + '. ' + a.t + '. Open the amenities view"><span class="am-cim">' + tmp.innerHTML +

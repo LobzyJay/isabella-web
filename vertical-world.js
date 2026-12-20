@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var root = document.querySelector("[data-vw]");
-  if (!root) return;
+  if (!root || getComputedStyle(root.closest("section") || root).display === "none") return;   /* v131: parked chapter fetches nothing */
   var $ = function (s, el) { return (el || root).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || root).querySelectorAll(s)); };
   var data = JSON.parse($("[data-vw-data]").textContent);

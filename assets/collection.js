@@ -163,7 +163,7 @@
     // v48: each reason plays as a short film: three frames that take turns by themselves, each pushing in slowly,
     // dissolving into the next (assets/why-film/; the reason's own photograph if it has no film)
     // v87 (19 Dec, Adewale): one still per reason, centred on its subject (STILLPOS); no cycling, no push-in
-    if (r.img) vis = FILM[j] ? '<img class="cl-still" src="' + (STILLSRC[FILM[j]] || 'assets/why-film/' + FILM[j] + '-1.webp') + '" alt="" decoding="async" style="object-position:' + (STILLSRC[FILM[j]] ? '50% 50%' : STILLPOS[j]) + '">'
+    if (r.img) vis = FILM[j] ? '<img class="cl-still" loading="lazy" src="' + (STILLSRC[FILM[j]] || 'assets/why-film/' + FILM[j] + '-1.webp') + '" alt="" decoding="async" style="object-position:' + (STILLSRC[FILM[j]] ? '50% 50%' : STILLPOS[j]) + '">'
       : '<img class="cl-still" src="' + esc(r.img) + '" alt="" decoding="async"' + (r.pos ? ' style="object-position:' + esc(r.pos) + '"' : "") + '>';
     if (r.bars) vis = (r.img ? vis + '<span class="cl-scrim" aria-hidden="true"></span>' : "") + '<span class="cl-plus" data-cl-num="' + esc(r.fig) + '">' + esc(r.fig) + '</span><div class="cl-bars">' + r.bars.map(function (b, k) { return '<div class="cl-bar' + (k ? " b" : "") + '"><span><b>' + esc(b[0]) + "</b>" + esc(b[1]) + '</span><i style="width:' + (b[2] * 100) + '%"></i></div>'; }).join("") + "</div>";
     if (r.chips) vis = '<div class="cl-chipring">' + r.chips.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>";

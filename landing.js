@@ -113,6 +113,7 @@ $$(".rv").forEach(el=>io.observe(el));
 (function residenceJourney(){
   const section=$("#ownership"),canvas=$("#interiorCanvas");
   if(!section||!canvas||REDUCED||!window.THREE||!window.ScrollTrigger)return;
+  if(getComputedStyle(section).display==="none")return;   /* v131: a parked chapter (reserve.css) builds nothing and fetches nothing */
   const cards=Array.from(section.querySelectorAll(".interior-scene"));
   const images=cards.map(card=>card.querySelector(".interior-media img"));
   const count=section.querySelector(".interior-count b");
@@ -291,6 +292,7 @@ $$(".rv").forEach(el=>io.observe(el));
   const section=$("#ascent"), canvas=$("#ascentCanvas"), fallback=$("#ascentFallback");
   const dots=$$(".a-progress i"), floorEl=$("#floorNow");
   const capNo=$("#amenNo"), capName=$("#amenName"), capLine=$("#amenLine");
+  if(!section||getComputedStyle(section).display==="none")return;   /* v131: parked chapter: no WebGL, no 16 photos fetched */
 
   const WORLDS=[
     {img:"assets/opt/amen-kiddies-1280.webp", depth:"assets/amen-kiddies-depth.jpg",  name:'The <em>Children’s World</em>', line:"Planned children's arcade, playground and crèche."},
@@ -477,7 +479,7 @@ $$(".rv").forEach(el=>io.observe(el));
    THE FILM — pinned product chapters (masked reveals)
    ============================================================ */
 (function film(){
-  const section=$("#film");if(!section)return;
+  const section=$("#film");if(!section||getComputedStyle(section).display==="none")return;   /* v131: parked */
   const scenes=$$(".f-scene"),caps=$$(".f-cap"),dots=$$(".film-progress i");
   const N=scenes.length;
   if(REDUCED){ /* static stack */

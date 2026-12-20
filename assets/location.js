@@ -474,7 +474,7 @@
     if (crest) crest.style.transform = "rotateY(" + (90 * (1 - Math.min(1, inn * 1.4))).toFixed(1) + "deg)"; if (crest) crest.style.opacity = sc2 > .7 && !phoneNow ? Math.max(0, 1 - lf * 1.6).toFixed(3) : "";   // 16 Dec: at full size the lifted crest would sit under the menu bar
     tWords.forEach(function (w, i) { var q = Math.max(0, Math.min(1, (inn - .12 - i * .025) / .4));   /* v113 (19 Dec, Adewale): the words rise almost together, so a paused scroll never leaves "The House" alone and off to one side with "of Sujimoto." still invisible */ w.style.opacity = q.toFixed(3); w.style.transform = "translateY(" + (38 * (1 - q)).toFixed(1) + "px)"; w.style.filter = q < 1 ? "blur(" + (6 * (1 - q)).toFixed(1) + "px)" : ""; });
     // the five signatures: dealt into a fan, then laid out as the House's line (the v32 cards)
-    if (t > 104 && !deckWarm) { deckWarm = true; deck.forEach(function (f) { var im = f.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }
+    if (t > 104 && !deckWarm && sec.getBoundingClientRect().top < innerHeight * 2.5) {   /* v131: only once the House is near (the timeline reads "past 104" before the first scroll, which fetched all five at page load) */ deckWarm = true; deck.forEach(function (f) { var im = f.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }
     if (t > 121.5 && deck.length) {
       var gx0 = hGeo(), rects = gx0.rects;   // v88 (19 Dec, Adewale): the grid's geometry comes from hGeo (square photos, measured captions, any width)
       applyFine(gx0);

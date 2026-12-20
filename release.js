@@ -149,8 +149,7 @@
     var arch = document.createElement("div"); arch.className = "rl-arch";
     var inner = document.createElement("div"); inner.className = "rl-arch-in";
     var imgs = u.views.map(function (v, k) {
-      var im = document.createElement("img"); im.src = v.src; im.alt = ""; im.decoding = "async";
-      if (n > 1) im.loading = "lazy";
+      var im = document.createElement("img"); im.loading = "lazy"; im.src = v.src; im.alt = ""; im.decoding = "async";   /* v131: lazy set BEFORE src (after it, the fetch had already started); the gallery sits far below the hero */
       if (v.pos) im.style.objectPosition = v.pos;
       if (k === 0) im.className = "is-on is-first";
       inner.appendChild(im); return im;
@@ -160,7 +159,7 @@
     hit.addEventListener("click", function (e) { if (moved) { e.preventDefault(); return; } if (n !== current) goResidence(n); });
     arch.appendChild(inner); arch.appendChild(frame); arch.appendChild(hit); deck.appendChild(arch);
     arches.push(arch); archIn.push(inner); archImgs.push(imgs);
-    var ai = document.createElement("img"); ai.src = u.views[0].src; ai.alt = ""; ai.decoding = "async"; ai.loading = "lazy"; amb.appendChild(ai); ambImgs.push(ai);
+    var ai = document.createElement("img"); ai.loading = "lazy"; ai.src = u.views[0].src; ai.alt = ""; ai.decoding = "async"; amb.appendChild(ai); ambImgs.push(ai);
     var li = document.createElement("li"), t = document.createElement("button");
     t.type = "button"; t.setAttribute("role", "tab"); t.setAttribute("aria-selected", "false");
     t.innerHTML = '<span class="n">' + two(n + 1) + '</span><span class="t">' + (u.short || u.name) + '</span><span class="s">' + u.sqm + ' sqm</span><span class="sz"><i style="--sz:' + (u.sqm / maxSqm * 100).toFixed(1) + '%"></i></span><span class="bar"></span>';
