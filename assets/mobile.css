@@ -210,7 +210,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   /* ---------- the building on phones, settled: the tower centred, its floors as a directory (assets/building.js .bd-dir) ---------- */
-  .bd.bd-dir .bd-lead polyline, .bd.bd-dir .bd-lead .bd-dm { display: none; }
+  .bd.bd-dir .bd-lead .bd-dm { display: none; }
+  .bd.bd-dir.bd-ph .bd-lead polyline { display: block; stroke-width: 1px; }
+  .bd.bd-dir:not(.bd-ph) .bd-lead polyline { display: none; }
   .bd .bd-lead text { display: none; }
   .bd.bd-dir .bd-lead text { display: block; font: 500 9.5px var(--f-label); letter-spacing: .06em; fill: #f4c97a; paint-order: stroke; stroke: rgba(20,9,9,.75); stroke-width: 2.5px; }
   .bd.bd-dir .bd-lead circle { r: 3.2px; }
@@ -219,7 +221,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .bd.bd-dir .bd-call span { gap: 3px; }
   .bd.bd-dir .bd-call .am-k { font-size: 8.5px; letter-spacing: .14em; }
   .bd.bd-dir .bd-call strong { font-size: 14px; line-height: 1.22; }
-  .bd.bd-dir .bd-call:not(.is-hot) em { display: none; }
+  .bd.bd-dir:not(.bd-ph) .bd-call:not(.is-hot) em { display: none; }
+  .bd.bd-dir.bd-ph .bd-call em { display: none; }
   /* the riding floor (one at a time, at the foot of the screen) keeps its full line */
   .bd.bd-dir .bd-call.is-hot { grid-template-columns: 34px minmax(0, 1fr); align-items: center; border-top-color: rgba(244,176,62,.85); }
   .bd.bd-dir .bd-call.is-hot strong { font-size: 16px; }
@@ -271,6 +274,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) {
   /* the building's facts are a page of their own: a full screen, nothing of the tower's directory left above them */
-  .bd .bd-info { min-height: 100vh; min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 40px; }
+  /* v89 (19 Dec, Adewale): no forced full screen; the facts sit under the tower in the pinned scene (building.css .bd-ph) */
+  .bd:not(.bd-ph) .bd-info { min-height: 0; box-sizing: border-box; justify-content: flex-start; padding-top: 36px; padding-bottom: 56px; }
 }
 @media (max-width: 380px) { .cl .cl-res { padding-left: 12px; letter-spacing: .14em; gap: 8px; right: 3vw; } }

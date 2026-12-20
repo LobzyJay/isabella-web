@@ -71,7 +71,7 @@
   var arcs = [el("path", { "class": "arc r", d: arc(266, 15, 195), pathLength: 1 }, face), el("path", { "class": "arc w", d: arc(266, 195, 345), pathLength: 1 }, face)];
   var lbls = el("g", { "class": "g-lbl" }, face);
   var t1 = el("text", { "class": "lbl r" }, lbls), tp1 = el("textPath", { href: "#clArcR", startOffset: "50%", "text-anchor": "middle" }, t1); tp1.textContent = "Why invest now";
-  var t2 = el("text", { "class": "lbl w" }, lbls), tp2 = el("textPath", { href: "#clArcW", startOffset: "50%", "text-anchor": "middle" }, t2); tp2.textContent = "The hour approaches";
+  var t2 = el("text", { "class": "lbl w" }, lbls), tp2 = el("textPath", { href: "#clArcW", startOffset: "50%", "text-anchor": "middle" }, t2); tp2.textContent = "";   // v114: no "hour" past VI
   var nowDot = el("circle", { "class": "now", cx: 0, cy: -266, r: 5 }, face);
   // jewels at the hours; the hour on show is lit
   var gJ = el("g", { "class": "g-jewels" }, face), jewels = [];
@@ -118,6 +118,11 @@
   }
   function dep(u) { return usd(D.deposit) + (u.price * D.depositPct > D.deposit ? " or " + pct(D.depositPct) : ""); }
   function title2(n) { var w = n.split(" "), last = w.pop(); return (w.length ? esc(w.join(" ")) + " " : "") + "<em>" + esc(last) + "</em>"; }
+  /* v93 (19 Dec, Adewale): ONE PHOTOGRAPH PER RESIDENCE, NO SLIDESHOW. Each residence shows the single view that
+     sells it: Deluxe the bedroom at dusk, One bedroom its balcony, Two bedrooms the living room, Three bedrooms the
+     dining room, the penthouse its crown. */
+  var PICK = { "studio": "studio-dusk", "one-bedroom": "one-balcony", "two-bedroom": "two-living", "three-bedroom": "three-dining", "four-bedroom": "ph-crown" };
+  RES.forEach(function (u) { var w = PICK[u.id], hit = w && u.views.filter(function (v) { return v.src.indexOf(w) > -1; })[0]; if (u.views.length) u.views = [hit || u.views[0]]; });
   function views(u) {
     return u.views.map(function (v, k) { return '<figure class="cl-vw' + (k ? "" : " on") + '"><img src="' + esc(v.src) + '" alt="' + esc(u.name + ", " + v.label) + '" decoding="async"' + (v.pos ? ' style="object-position:' + esc(v.pos) + '"' : "") + '><figcaption>' + esc(v.label) + "</figcaption></figure>"; }).join("");
   }
@@ -134,8 +139,12 @@
       "</div></div>";
   }
   var FILM = ["name", "price", "place", "income", "engines", "wellness"];
+  // v112 (19 Dec, Adewale): the ring and the massage come from crops with the subject in the middle, so they sit centred in
+  // every frame from the first paint (no script resizing them afterwards, which made them jump)
+  var STILLSRC = { engines: "assets/why-film/ring-centre.webp?v=2", wellness: "assets/amenities/spa-centre.webp" };
+  var STILLPOS = ["50% 55%", "50% 55%", "42% 50%", "50% 60%", "80% 50%", "50% 50%"];   // v87 (19 Dec, Adewale): where each still's subject sits (x y)
   // v53 (12 Dec, Adewale): all eighteen film frames are fetched and decoded before the section is reached, so a card change never waits on the network
-  var FILMSRC = []; FILM.forEach(function (f) { [1, 2, 3].forEach(function (n) { FILMSRC.push("assets/why-film/" + f + "-" + n + ".webp"); }); });
+  var FILMSRC = []; FILM.forEach(function (f) { [1].forEach(function (n) { FILMSRC.push("assets/why-film/" + f + "-" + n + ".webp"); }); });
   var KEEP = [], preloaded = false;
   function preloadFilm() {
     if (preloaded) return; preloaded = true;
@@ -148,12 +157,14 @@
     var ps = $$(".cl-vis img, .cl-ph img", root).map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); });
     return Promise.race([Promise.all(ps), new Promise(function (r) { setTimeout(r, 700); })]);
   }
+  // v105 (19 Dec, Adewale): each reason card ends with its own Reserve a Unit (the section-head one is gone)
   function whyHTML(j) {
     var r = WHY[j], vis = "";
     // v48: each reason plays as a short film: three frames that take turns by themselves, each pushing in slowly,
     // dissolving into the next (assets/why-film/; the reason's own photograph if it has no film)
-    if (r.img) vis = FILM[j] ? '<div class="cl-film" aria-hidden="true">' + [1, 2, 3].map(function (n) { return '<img src="assets/why-film/' + FILM[j] + "-" + n + '.webp" alt="" decoding="async" style="--n:' + (n - 1) + '">'; }).join("") + "</div>"
-      : '<img class="cl-kb" src="' + esc(r.img) + '" alt="" decoding="async"' + (r.pos ? ' style="object-position:' + esc(r.pos) + '"' : "") + '>';
+    // v87 (19 Dec, Adewale): one still per reason, centred on its subject (STILLPOS); no cycling, no push-in
+    if (r.img) vis = FILM[j] ? '<img class="cl-still" src="' + (STILLSRC[FILM[j]] || 'assets/why-film/' + FILM[j] + '-1.webp') + '" alt="" decoding="async" style="object-position:' + (STILLSRC[FILM[j]] ? '50% 50%' : STILLPOS[j]) + '">'
+      : '<img class="cl-still" src="' + esc(r.img) + '" alt="" decoding="async"' + (r.pos ? ' style="object-position:' + esc(r.pos) + '"' : "") + '>';
     if (r.bars) vis = (r.img ? vis + '<span class="cl-scrim" aria-hidden="true"></span>' : "") + '<span class="cl-plus" data-cl-num="' + esc(r.fig) + '">' + esc(r.fig) + '</span><div class="cl-bars">' + r.bars.map(function (b, k) { return '<div class="cl-bar' + (k ? " b" : "") + '"><span><b>' + esc(b[0]) + "</b>" + esc(b[1]) + '</span><i style="width:' + (b[2] * 100) + '%"></i></div>'; }).join("") + "</div>";
     if (r.chips) vis = '<div class="cl-chipring">' + r.chips.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>";
     if (r.engines) vis = (r.img ? vis + '<span class="cl-scrim" aria-hidden="true"></span>' : "") + '<div class="cl-engines' + (r.img ? " on-img" : "") + '">' + r.engines.map(function (e) { return '<div><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="40"/><circle class="s" cx="43" cy="43" r="34"/></svg><b data-cl-num="' + esc(e[0]) + '">' + esc(e[0]) + "</b><span>" + esc(e[1]) + "</span><small>" + esc(e[2]) + "</small></div>"; }).join("") + "</div>";
@@ -162,14 +173,14 @@
       '<div class="cl-body"><span class="cl-rn">The advantage</span><h3 class="cl-name">' + esc(r.title) + " <em>" + esc(r.em) + "</em></h3>" +
       '<p class="cl-say">' + esc(r.say) + "</p>" + extra +
       '<ol class="cl-facts">' + (r.facts || []).map(function (f, k) { return '<li><i>' + (k + 1) + "</i>" + esc(f) + "</li>"; }).join("") + "</ol>" +
-      '<div class="cl-acts"><button type="button" class="cl-next" data-cl-next>' + (j < 5 ? "Next reason" : "Strike the hour") + "<i></i></button><span class='cl-of'>" + (j + 1) + " / 6</span></div></div></div>";
+      '<div class="cl-acts">' + jewel("Reserve a Unit", "") + (j < 5 ? '<button type="button" class="cl-next" data-cl-next>Next reason<i></i></button>' : "") + "<span class='cl-of'>" + (j + 1) + " / 6</span></div></div></div>";
   }
   var sel = 0;
   function nowHTML() {
     var u = RES[sel];
     return '<div class="cl-c cl-now"><div class="cl-ph cl-ph-now">' + views(u) + '<span class="cl-badge"><b>XII</b>Your hour</span><span class="cl-ph-name">' + title2(u.name) + "<small>" + esc(u.kind) + " · " + u.sqm + ' m²</small></span></div><div class="cl-body">' +
       '<p class="cl-quote">' + esc(D.now.quote) + "</p>" +
-      '<div class="cl-pick" role="radiogroup" aria-label="Choose a residence">' + RES.map(function (r, k) { return '<button type="button" role="radio" aria-checked="' + (k === sel) + '" data-cl-pick="' + k + '"><b>' + esc(r.short) + "</b>" + r.sqm + " m²</button>"; }).join("") + "</div>" +
+      '<div class="cl-pick-h"><span>Choose your residence</span><small>Tap to compare</small></div><div class="cl-pick" role="radiogroup" aria-label="Choose a residence">' + RES.map(function (r, k) { return '<button type="button" role="radio" aria-checked="' + (k === sel) + '" data-cl-pick="' + k + '"><b>' + esc(r.short) + "</b>" + r.sqm + " m²</button>"; }).join("") + "</div>" +
       '<div class="cl-sum"><div class="big"><span>From</span><b data-cl-count="' + u.price + '">' + usd(u.price) + '</b></div><div><span>Down payment</span><b>' + dep(u) + '</b></div><div><span>Expected at groundbreaking</span><b data-cl-count="' + Math.round(u.price * (1 + D.rise) / 1000) * 1000 + '">' + usd(Math.round(u.price * (1 + D.rise) / 1000) * 1000) + '</b></div><div><span>Held</span><b>In your name</b></div></div>' +
       '<ol class="cl-stages">' + D.now.stages.map(function (s) { return "<li><b>" + esc(s[0]) + "</b>" + esc(s[1]) + "</li>"; }).join("") + "</ol>" +
       '<div class="cl-acts">' + jewel("Reserve a Unit", u.id) + '<span class="cl-note">Projections are targets, not guarantees, and remain subject to approved terms.</span></div>' +
@@ -199,7 +210,7 @@
         "At groundbreaking the price is expected to rise 30%. With the fiftieth name, the first terms close. The first price is offered now."][ph];
       if (gsap) gsap.fromTo([title, sub], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .8, stagger: .1, ease: "power3.out" });
     }
-    kick.textContent = h <= 6 ? "Why invest now · " + ROMAN[h] + " of VI" : HOT(h) ? "Why invest now · the hour approaches" : "Why invest now · the hour";
+    kick.textContent = h <= 6 ? "Why invest now · " + ROMAN[h] + " of VI" : "Why invest now";   // v108 (19 Dec, Adewale): no "the hour" wording
   }
   function show(h, instant) {
     if (h === hour) return; var dir = h > hour ? 1 : -1; var prev = hour; hour = h;
@@ -210,6 +221,7 @@
     // passing VII–XI the sixth reason stays on the card; only XII brings the next one
     if (HOT(h) && prev >= 6 && prev <= 11) return;
     if (HOT(h)) h = 6;
+    sec.classList.toggle("is-nowcard", h > 6);   // v87 (19 Dec, Adewale): the section-head Reserve hides while the card carries its own
     var html = h <= 6 ? whyHTML(h - 1) : nowHTML();
     // v62 (12 Dec, Adewale): card morph. One continuous card: the outgoing words lift away, the picture's frame grows or shrinks
     // from its old height to its new one (the words beneath ride along), the new picture dissolves in with a slow settle, then the new words rise in.
@@ -259,7 +271,8 @@
     countUp(nu);
   }
   // the photographs of a residence take turns while it is on show
-  setInterval(function () {
+  /* v93: the photographs no longer take turns (one per residence) */
+  if (false) setInterval(function () {
     if (!sec.classList.contains("is-live") || sec.classList.contains("is-paused")) return;
     var ph = $(".cl-c:last-child .cl-ph", card); if (!ph) return;
     var im = $$(".cl-vw", ph); if (im.length < 2) return;
@@ -306,8 +319,8 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function goHour(h) {
     if (!st) { show(h, true); return; }
-    if (HOT(h)) h = 12;
-    var u = h === 12 ? 66 : 8 + (h - 1) * 8 + 1.5, y = st.start + (st.end - st.start) * (u / tl.duration());
+    if (h > 6) return;   // v114: only I to VI are stops
+    var u = 8 + (h - 1) * 8 + 1.5, y = st.start + (st.end - st.start) * (u / tl.duration());
     if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo({ top: y, behavior: "smooth" });
   }
   marks.forEach(function (m) { m.addEventListener("click", function () { goHour(+m.getAttribute("data-h")); }); });
@@ -336,9 +349,9 @@
   tl.fromTo(P, { h: 0 }, { h: 1, duration: 1.8, ease: "power2.inOut" }, 6.2);
   for (var hh = 1; hh < 6; hh++) tl.to(P, { h: hh + 1, duration: 3, ease: "power2.inOut" }, 8 + (hh - 1) * 8 + 5);
   // the strike: from VI the hand sweeps round to XII in one long breath; light gathers, and the hour rings
-  tl.to(P, { h: 12, duration: 9, ease: "power3.inOut" }, 53);
-  tl.fromTo(P, { ring: 0 }, { ring: 1, duration: 3, ease: "power2.out" }, 61.5);
-  tl.to({}, { duration: 1 }, 73);
+  // v114 (19 Dec, Adewale): Why invest ends at reason VI. No sweep to XII and no "hour" card: choosing a residence lives
+  // only in Residences. A short hold after VI, then the page moves on.
+  tl.to({}, { duration: 1 }, 56);
 
   function derived() {
     var t = tl.time();
@@ -363,7 +376,7 @@
 
   st = ST.create({
     trigger: pin || sec, start: "top top", end: "bottom bottom", scrub: TOUCH ? .2 : .6, animation: tl, invalidateOnRefresh: true,
-    snap: TOUCH && !(window.IsaSteps && window.IsaSteps.on) ? { snapTo: [0, 9.5, 17.5, 25.5, 33.5, 41.5, 49.5, 66, 74].map(function (u) { return u / 74; }), duration: { min: .22, max: .5 }, delay: .06, ease: "power2.out", directional: true, inertia: false } : false,
+    snap: TOUCH && !(window.IsaSteps && window.IsaSteps.on) ? { snapTo: [0, 9.5, 17.5, 25.5, 33.5, 41.5, 49.5, 57].map(function (u) { return u / 57; }), duration: { min: .22, max: .5 }, delay: .06, ease: "power2.out", directional: true, inertia: false } : false,
     onRefreshInit: function () { layout(); },
     onRefresh: function () { var pr = tl.progress(); tl.progress(1).progress(pr); derived(); flood(card); }
   });
@@ -379,9 +392,10 @@
   window.addEventListener("load", function () { ST.refresh(); });
 
   // v48: on phones each swipe moves the clock one hour (assets/steps.js): I to VI, then XII, where it rests
-  if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () { var d = tl.duration(); return [9.5, 17.5, 25.5, 33.5, 41.5, 49.5, 66].map(function (u) { return st.start + (st.end - st.start) * u / d; }); } });
+  if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () { var d = tl.duration(); return [9.5, 17.5, 25.5, 33.5, 41.5, 49.5].map(function (u) { return st.start + (st.end - st.start) * u / d; }); } });
   // v39 — the clock plays itself: I to VI, then the long sweep to XII, where it rests
-  if (window.IsaTour) {
+  // v93 (19 Dec, Adewale): no auto-play. The reader moves the clock; it never moves on its own.
+  if (false && window.IsaTour) {
     var HOURS = [9.5, 17.5, 25.5, 33.5, 41.5, 49.5, 66];
     window.IsaTour.create({
       sec: sec,

@@ -18,9 +18,13 @@
 (function () {
   "use strict";
   var mq = window.matchMedia("(pointer: coarse) and (max-width: 900px)");
+  // v110 (19 Dec, Adewale: "if people scroll fast, they will miss everything"): on every narrow layout (the phone layout,
+  // up to 900px) a mouse wheel, a trackpad or the keyboard also moves exactly one resting point per gesture inside a scene.
+  // Off below 500px of height (a phone on its side), with reduced motion, and outside the scenes.
+  var mqW = window.matchMedia("(max-width: 900px) and (min-height: 500px)");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var scenes = [];
-  var api = { on: mq.matches && !reduced, add: function (s) { if (s && s.sec && s.stops) scenes.push(s); } };
+  var api = { on: (mq.matches || mqW.matches) && !reduced, add: function (s) { if (s && s.sec && s.stops) scenes.push(s); } };
   window.IsaSteps = api;
   if (!api.on) return;
   document.documentElement.classList.add("has-steps");
@@ -133,6 +137,56 @@
     step(dy < 0 ? 1 : -1);
   }, { capture: true, passive: true });
   window.addEventListener("touchcancel", function () { g = null; }, { capture: true, passive: true });
+
+  /* v110: THE WHEEL AND THE TRACKPAD. A burst of wheel events is one gesture: a mouse notch, or a trackpad swipe with all
+     of its momentum tail. The first 25px of a gesture inside a scene moves one resting point; everything after it is
+     swallowed until the wheel has been quiet for 200ms and the glide has finished (1.6s at most), so no fling, however
+     hard, can run past a reason. A clearly new swipe during the momentum tail (a delta 1.5x the last, after it had faded)
+     counts as a new gesture and queues one more step. At a scene's first and last moment the wheel scrolls the page on,
+     so nobody is held. Outside the scenes it is never touched. */
+  var w = { lock: false, acc: 0, t: 0, last: 0, peak: 0, since: 0, quiet: 0 };
+  function wFree() { clearTimeout(w.quiet); w.quiet = setTimeout(function () { if (gliding && performance.now() - w.since < 1600) { wFree(); return; } w.lock = false; w.acc = 0; }, 200); }
+  function swallow(e) { e.__isaSw = true; if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }
+  // v116 (20 Dec, Adewale): the smooth scroller asks this before it moves the page for a wheel event (landing.js), so the
+  // end of a fling that the steps swallowed can never nudge the page off its resting point after the glide
+  api.holds = function (e) { return !!e && e.type === "wheel" && (e.__isaSw || (mqW.matches && (w.lock || gliding))); };   // v116: immediate, so the smooth scroller on the same window never sees a swallowed tail and drifts the page off its stop
+  window.addEventListener("wheel", function (e) {
+    if (!mqW.matches || e.ctrlKey || e.metaKey) return;                                    // pinch zoom, a wide layout
+    var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * vh() : e.deltaY;
+    if (Math.abs(e.deltaX) > Math.abs(dy)) return;                                        // sideways: the swipe rows
+    if (menuOpen() || document.documentElement.classList.contains("op-on") || (e.target && e.target.closest && e.target.closest(NO))) return;
+    var now = e.timeStamp || performance.now(), a = Math.abs(dy), gap = now - w.t;   // the event's own time: a heavy frame does not fake a pause
+    var fresh = (gap > 200 && a >= 6 && (w.last === 0 || a > w.last * 1.5)) || (w.last > 0 && a >= w.last * 2 && w.last < w.peak * .5 && a >= w.peak * .8 && a > 20 && now - w.since > 350);   // v116 (20 Dec, Adewale): a trackpad's momentum tail jitters; only a push nearly as strong as the swipe itself counts as a new swipe, so a single fling can no longer carry the page past Amenities   // v111: a fading tail never counts as a new swipe, even when a heavy frame holds its events back
+    w.t = now;
+    if (fresh) { w.peak = a; w.acc = 0; } else w.peak = Math.max(w.peak, a);
+    w.last = a;
+    var dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+    if (w.lock || gliding) {
+      if (fresh && w.lock && dir && plan(gliding ? target : sy(), dir) !== null) { swallow(e); queued = dir; w.since = now; wFree(); return; }
+      if (gliding || plan(sy(), dir || 1) !== null) swallow(e);
+      wFree(); return;
+    }
+    if (!dir) return;
+    if (plan(sy(), dir) === null) return;                                                 // the edge of a scene, or no scene: the page scrolls
+    swallow(e);
+    w.acc += dy;
+    if (Math.abs(w.acc) < 25) return;                                                     // a graze, not a gesture
+    w.lock = true; w.acc = 0; w.since = now; wFree(); step(dir);
+  }, { capture: true, passive: false });
+
+  /* v110: THE KEYBOARD. Down, Page Down and Space go to the next moment; Up, Page Up and Shift+Space to the one before,
+     inside a scene. Not while typing, and not with Cmd, Ctrl or Alt held. Home and End are left to the page. */
+  window.addEventListener("keydown", function (e) {
+    if (!mqW.matches || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    var t = e.target; if (t && t.closest && t.closest("input, textarea, select, button, [contenteditable], [role=dialog], #mmenu")) { if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || (t.closest && t.closest("input, textarea, select, [contenteditable]"))) return; }
+    var k = e.key, dir = 0;
+    if (k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) dir = 1;
+    else if (k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) dir = -1;
+    if (!dir || menuOpen()) return;
+    if (gliding) { e.preventDefault(); queued = dir; return; }
+    if (plan(sy(), dir) === null) return;
+    e.preventDefault(); step(dir);
+  });
 
   // a fling of the page's own scroll that stops half-way through a scene settles on its next moment
   var lastY = sy(), lastDir = 0, idleT = 0;

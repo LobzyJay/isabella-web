@@ -274,3 +274,68 @@ html.has-bdc .am-sticky { box-shadow: none; }   /* v80: no gold seam; the wine b
   html.has-bdc .bd { height: auto; }
   html.has-bdc .bd-pin { height: 920vh; }
 }
+
+/* v89 (19 Dec, Adewale): narrow screens, pinned scene: 1 the tower with "The building" beneath it; 2 small callouts on the tower
+   (a short thin leader and a brief label); 3 the six floors listed beneath the tower. Geometry comes from assets/building.js. */
+.bd.bd-ph .bd-info { position: absolute; left: 6vw; top: 60%; width: 88vw; gap: 9px; padding: 14px 0 0; align-items: flex-start; }
+.bd.bd-ph .bd-info:not(.is-on) { visibility: hidden; }
+.bd-fold { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; background: linear-gradient(180deg, rgba(20,9,9,0), #160a0a 34px, #1a0e0e); }
+.bd .bd-info:not(.is-on) .bd-res-w { visibility: hidden; }
+.bd.bd-ph .bd-call { grid-template-columns: 30px minmax(0, 1fr); align-items: center; min-height: 0; padding: 0; }
+.bd.bd-ph .bd-call span { gap: 2px; }
+.bd.bd-ph .bd-call strong { font-size: 14px; line-height: 1.2; }
+.bd.bd-ph .bd-calls::before { display: none; }
+.bd.bd-ph .bd-h2 { font-size: clamp(24px, 7.4vw, 34px); }
+.bd.bd-ph .bd-p { font-size: 14px; line-height: 1.5; }
+.bd.bd-ph .bd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 2px 0 0; width: 100%; }
+@media (min-width: 600px) { .bd.bd-ph .bd-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* v89 (19 Dec, Adewale): the four facts are equal small cards: number on top, a one-line label at the foot */
+.bd.bd-ph .bd-stats > div { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 64px; padding: 9px 11px 8px; border: 1px solid rgba(201,138,43,.3); border-radius: 12px; background: rgba(42,16,18,.55); }
+.bd.bd-ph .bd-stats > div::before, .bd.bd-ph .bd-stats > div::after { display: none; }
+.bd.bd-ph .bd-stats dt { margin: 0; font-family: var(--f-main), "Marcellus", Georgia, serif; font-size: clamp(22px, 6vw, 28px); line-height: 1; }
+.bd.bd-ph .bd-stats dd { margin: 0; font-family: var(--f-label), "Poppins", system-ui, sans-serif; font-size: 8px; letter-spacing: .1em; white-space: nowrap; line-height: 1.3; }
+.bd.bd-ph .bd-res-w { margin-top: 4px; }
+.bd.bd-ph .bd-res-w .rl-btn { --h: 44px; --orb: 32px; }
+.bd.bd-ph .bd-lead text { font-size: 10px; letter-spacing: .06em; }
+
+/* v108 (19 Dec, Adewale): no boxes. The four figures stand in one open row, each with a gold hairline above and a fine
+   divider between them, the way the desktop scene shows them: quieter and more luxurious than a grid of cards.
+   The headline breaks after "One tower." so "Three ways to belong." sits on the line beneath it. */
+.bd .bd-h2 .bd-br { display: inline; }
+html body .bd.bd-ph .bd-stats { gap: 0 !important; }
+html body .bd.bd-ph .bd-stats > div { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding: 12px 12px 4px 14px !important; min-height: 0 !important; }
+html body .bd.bd-ph .bd-stats > div + div { border-left: 1px solid rgba(201,138,43,.22) !important; }
+html body .bd.bd-ph .bd-stats > div::before { left: 0; right: 0; }
+@media (max-width: 599px) {
+  html body .bd.bd-ph .bd-stats { row-gap: 14px !important; }
+  html body .bd.bd-ph .bd-stats > div:nth-child(3) { border-left: 0 !important; }
+}
+/* v108 (19 Dec, Adewale): narrow screens: the night sky fades in from the amenities' wine instead of starting on a hard line */
+html body .bd.bd-ph .bd-sky, html body .bd.bd-ph .bd-stars { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 200px); mask-image: linear-gradient(to bottom, transparent 0, #000 200px); }
+
+/* v119 (20 Dec, Adewale: "we don't have two sections, we have one"): narrow screens. After the six floors settle, the
+   next scroll fades the floors, a dark veil comes over the tower and the building's words rise in on the same screen;
+   the scene then lets go (assets/building.js, FX). The pin is a little longer to hold that last moment. */
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  html body .bd.bd-fx .bd-pin { height: 860vh; }
+  .bd.bd-fx .bd-veil { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+    background: radial-gradient(120% 70% at 50% 30%, rgba(26,14,14,.72), rgba(20,10,10,.94) 70%), rgba(20,10,10,.4); }
+  html body .bd.bd-fx .bd-info { position: absolute; z-index: 7; left: 0; right: 0; top: 0; bottom: 0; width: auto; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2.2vh, 22px);
+    padding: calc(var(--nav-h, 64px) + 20px) 7vw calc(28px + env(safe-area-inset-bottom)); pointer-events: none; }
+  html body .bd.bd-fx .bd-info.is-on { pointer-events: auto; }
+  .bd.bd-fx .bd-info:not(.is-on) .bd-res-w { visibility: visible; }
+  .bd.bd-fx .bd-h2 { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.08; }
+  .bd.bd-fx .bd-p { font-size: clamp(14px, 3.9vw, 17px); line-height: 1.55; max-width: 40ch; }
+  .bd.bd-fx .bd-stats { margin: 0; }
+  .bd.bd-fx .bd-stats dt { font-size: clamp(26px, 7.4vw, 36px); }
+}
+/* short or very narrow phones: the four figures in one compact row so everything fits on the screen */
+@media (max-width: 380px), (max-height: 760px) and (max-width: 860px) {
+  .bd.bd-fx .bd-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 10px; }
+  .bd.bd-fx .bd-stats dt { font-size: 24px !important; }
+  .bd.bd-fx .bd-stats dd { font-size: 8.5px !important; letter-spacing: .08em; white-space: nowrap; }
+  .bd.bd-fx .bd-h2 { font-size: clamp(26px, 8vw, 34px); }
+}
+/* v119: from 861px wide the top bar carries its own Reserve a Unit, so the facts screen leaves its copy out (one Reserve on screen) */
+@media (min-width: 861px) { .bd.bd-fx .bd-res-w { display: none !important; } }

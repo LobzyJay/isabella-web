@@ -43,7 +43,7 @@
       '<button type="button" class="av-close" data-av-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>Close</button></div>' +
       '<div class="av-bot"><div class="av-prog"><span class="av-cnt" aria-live="polite">I / VIII</span><span class="av-rail"><b></b></span>' +
       '</div>' +
-      '<div class="av-nav"><button type="button" class="av-pn pv" data-av-prev aria-label="Previous amenity (up)">' + ARL + '</button><button type="button" class="av-pn nx" data-av-next aria-label="Next amenity (down)"><span></span>' + ARR + '</button></div></div>';
+      '<div class="av-nav"><button type="button" class="av-pn pv" data-av-prev aria-label="Previous amenity">' + ARL + '</button><button type="button" class="av-pn nx" data-av-next aria-label="Next amenity"><span></span>' + ARR + '</button></div></div>';
     document.body.appendChild(root);
     scroller = root.querySelector(".av-scroll"); track = root.querySelector(".av-track"); stage = root.querySelector(".av-stage");
     imgs = [].slice.call(root.querySelectorAll(".av-img")); pics = imgs.map(function (x, i) { var g = x.querySelector("img"); if (AM[i].f) g.style.objectPosition = AM[i].f; return g; });

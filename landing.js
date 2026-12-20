@@ -17,7 +17,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* ---------- Smooth scroll (Lenis) ---------- */
 let lenis=null;
 if(window.Lenis && !REDUCED){
-  lenis=new Lenis({duration:.9,smoothWheel:true});
+  lenis=new Lenis({duration:.9,smoothWheel:true,virtualScroll:function(d){return !(window.IsaSteps&&window.IsaSteps.holds&&window.IsaSteps.holds(d.event));}});   // v116 (20 Dec, Adewale): steps.js keeps the page on its resting point
   window.lenis=lenis;
   lenis.on("scroll",ScrollTrigger.update);
   gsap.ticker.add(t=>lenis.raf(t*1000));

@@ -1,0 +1,89 @@
+/* v95 (19 Dec, Adewale): ONE RESERVE BUTTON
+   Every gold Reserve button is the same pill: Poppins small caps 11px, gold gradient, dark orb with gold arrow.
+   Two sizes only: regular 48px (orb 38px) and compact 44px (orb 34px, inside cards and at 860px and below). */
+html body .rl-btn.rl-btn--gold {
+  --h: 48px !important; --orb: 38px !important; --gap: calc((var(--h) - var(--orb)) / 2) !important;
+  height: var(--h) !important; min-height: 0 !important; width: auto !important; max-width: 100%;
+  padding: 0 var(--gap) 0 22px !important; gap: 14px !important; margin-top: 0;
+  display: inline-flex !important; align-items: center !important; justify-content: flex-start !important; box-sizing: border-box !important;
+  flex: none !important; border-radius: 999px !important; white-space: nowrap !important;
+  font-family: var(--f-label, "Poppins", sans-serif) !important; font-size: 11px !important; font-weight: 500 !important;
+  letter-spacing: .2em !important; text-transform: uppercase !important; line-height: 1 !important; text-decoration: none !important;
+  color: #1a130b !important;
+  background: linear-gradient(135deg, #f6e2b4 0%, #d9b574 42%, #b98d47 78%, #a07a3d 100%) !important;
+}
+html body .rl-btn.rl-btn--gold:hover { color: #f6e2b4 !important; }
+html body .rl-btn.rl-btn--gold .rl-btn-label {
+  font-family: var(--f-label, "Poppins", sans-serif) !important; font-size: 11px !important; font-weight: 500 !important;
+  letter-spacing: .2em !important; text-transform: uppercase !important; line-height: 1 !important; min-width: 0 !important; overflow: visible !important; text-overflow: clip !important;
+}
+html body .rl-btn.rl-btn--gold .rl-btn-orb,
+html body .rl-btn.rl-btn--gold .rl-btn-fill { width: var(--orb) !important; height: var(--orb) !important; flex: none !important; }
+html body .rl-btn.rl-btn--gold .rl-btn-fill { margin-top: calc(var(--orb) / -2) !important; right: var(--gap) !important; }
+html body .rl-btn.rl-btn--gold .rl-btn-orb { background: #16100b !important; color: #f3d9a0 !important; border-radius: 50% !important; }
+html body .rl-btn.rl-btn--gold:hover .rl-btn-orb { background: radial-gradient(circle at 35% 30%, #fff3d2 0%, #e6c587 30%, #c39a55 62%, #9c773d 100%) !important; color: #1a130b !important; }
+html body .rl-btn.rl-btn--gold .rl-btn-orb svg { width: 18px !important; height: 18px !important; }
+
+/* compact: cards and narrow screens */
+@media (max-width: 860px) {
+  html body .rl-btn.rl-btn--gold { --h: 44px !important; --orb: 34px !important; padding-left: 18px !important; gap: 12px !important; }
+  html body .rl-btn.rl-btn--gold .rl-btn-orb svg { width: 16px !important; height: 16px !important; }
+}
+html body :is(.su-acts, .cl-acts, .am-ex, .lo-card5, .bd-info, .fq2-desk) .rl-btn.rl-btn--gold { --h: 44px !important; --orb: 34px !important; padding-left: 18px !important; gap: 12px !important; }
+html body :is(.su-acts, .cl-acts, .am-ex, .lo-card5, .bd-info, .fq2-desk) .rl-btn.rl-btn--gold .rl-btn-orb svg { width: 16px !important; height: 16px !important; }
+html body .su-acts .rl-btn .rl-btn-label { font-size: 11px !important; }
+@media (max-width: 860px) {
+  .bd-ctas { flex-wrap: wrap; }
+  html body .bd-ctas .rl-btn { flex: 1 1 100% !important; justify-content: space-between !important; font-size: 11px !important; letter-spacing: .2em !important; }
+}
+
+/* the amenity viewer's own clone of the button (amen-viewer.css) */
+html body .av-res { font-family: var(--f-label, "Poppins", sans-serif) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .2em !important; text-transform: uppercase !important;
+  background-image: linear-gradient(135deg, #f6e2b4 0%, #d9b574 42%, #b98d47 78%, #a07a3d 100%) !important; }
+html body .av-res { --h: 48px !important; --orb: 38px !important; padding-left: 22px !important; gap: 14px !important; }
+@media (max-width: 860px) { html body .av-res { --h: 44px !important; --orb: 34px !important; padding-left: 18px !important; gap: 12px !important; } }
+html body .av-res .av-lbl { font: inherit !important; letter-spacing: inherit !important; }
+
+/* the form's submit button: same pill, same label, orb drawn with ::after */
+html body #regForm .rf-submit {
+  position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: space-between !important; gap: 14px !important;
+  width: 100% !important; height: 48px !important; padding: 0 5px 0 22px !important; box-sizing: border-box !important; border: 0 !important; border-radius: 999px !important; overflow: hidden !important;
+  font-family: var(--f-label, "Poppins", sans-serif) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .2em !important; text-transform: uppercase !important; line-height: 1 !important;
+  color: #1a130b !important; background: linear-gradient(135deg, #f6e2b4 0%, #d9b574 42%, #b98d47 78%, #a07a3d 100%) !important; box-shadow: 0 18px 40px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,240,215,.4) !important;
+}
+html body #regForm .rf-submit span { color: #1a130b !important; font: inherit !important; letter-spacing: inherit !important; position: relative; z-index: 2; }
+html body #regForm .rf-submit::after {
+  content: ""; position: relative !important; z-index: 2; flex: none; width: 38px; height: 38px; border-radius: 50%; right: auto !important; top: auto !important; left: auto !important; bottom: auto !important; transform: none !important; opacity: 1 !important; animation: none !important;
+  background: #16100b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3d9a0' stroke-width='1.6'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  box-shadow: 0 0 0 1px rgba(255,240,210,.25), 0 6px 16px -6px rgba(0,0,0,.6);
+}
+@media (max-width: 860px) { html body #regForm .rf-submit { height: 44px !important; padding-left: 18px !important; } html body #regForm .rf-submit::after { width: 34px; height: 34px; background-size: 16px 16px; } }
+
+/* v100 (19 Dec, Adewale): no fixed bottom bar (Reserve a Unit · WhatsApp) at any width: every screen already carries its
+   own single Reserve button. WhatsApp stays reachable through the floating bubble, on phones too. */
+html body .mobile-contact-bar { display: none !important; }
+html body.landing #waFab { display: grid !important; }
+@media (max-width: 860px) { html body.landing { padding-bottom: 0 !important; } }
+
+/* v101: the WhatsApp bubble steps aside while a button sits under it (assets/wa-dodge.js) */
+html body #waFab.is-dodging { opacity: 0 !important; pointer-events: none !important; }
+/* v101: Reserve buttons keep their natural width on phones (the bubble no longer covers a full-width bar) */
+@media (max-width: 860px) { html body .bd-ctas .rl-btn { width: auto !important; flex: none !important; } }
+
+/* v102 (19 Dec, Adewale): no bubble in the opening; afterwards it floats small and quiet in the corner */
+html body #waFab { transition: opacity .45s ease, transform .45s ease !important; }
+html body #waFab.is-waiting { opacity: 0 !important; transform: translateY(12px) scale(.9) !important; pointer-events: none !important; }
+@media (max-width: 860px) { html body #waFab { width: 48px !important; height: 48px !important; right: 14px !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; } }
+
+/* v105 (19 Dec, Adewale): Why invest has no section-head Reserve button at any width; every reason card ends with
+   its own (collection.js), so there is one Reserve on screen and nothing floats over the heading. */
+html body .cl .cl-res, html body .cl a.cl-res { display: none !important; }
+
+/* v109 (19 Dec, Adewale): footer between 601 and 900px. The bust column was too narrow there: the frame was scaled to the
+   card's height, so only a corner of it showed beside a squeezed content column. Up to 900px the footer is one column,
+   as it already is on phones; the bust returns on wider screens, where it has room. */
+@media (min-width: 601px) and (max-width: 900px) {
+  html body footer.ft .ft-card { display: block !important; min-height: 0 !important; }
+  html body footer.ft .ft-bust { display: none !important; }
+  html body footer.ft .ft-body { padding: 40px 32px 24px !important; }
+}

@@ -53,3 +53,7 @@ html body :is(.su-k, .cl-k, .hs-k, .lo-k, .fq2-k, .rl-kicker, .bd-k, .bd-kick, .
   .vw-eyebrow, .hx-eyebrow, .ceo-k, .lt-k, #amenities .am-head .am-k):not(#x) {
   font-family: var(--f-main) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .24em !important;
   font-size: calc(var(--fs-label) * 1.15) !important; }  /* the serif reads smaller than Poppins at the same size */
+
+/* v97 (19 Dec, Adewale): the closing line of the journey ("Own a suite in Africa's tallest apartment project.")
+   is a headline like every other chapter's, so it takes exactly the chapter headline's size and leading. */
+html body #journey .jr-cta p { font-family: var(--f-main) !important; font-size: min(var(--fs-display), 64px) !important; line-height: 1.12 !important; letter-spacing: 0 !important; text-wrap: balance; }

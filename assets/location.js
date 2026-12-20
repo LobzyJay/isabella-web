@@ -228,7 +228,8 @@
   // v40: the Midas touch: a bloom of molten gold and a ring of gold dust, both born where the coin lifts
   var midas = document.createElement("i"); midas.className = "lo-midas"; midas.setAttribute("aria-hidden", "true"); hbox.appendChild(midas);
   var dustBox = document.createElement("span"); dustBox.className = "lo-dust"; dustBox.setAttribute("aria-hidden", "true"); hbox.appendChild(dustBox);
-  var dust = []; for (var di = 0; di < 34; di++) { var de0 = document.createElement("i"); de0.style.setProperty("--s", (2 + Math.random() * 4).toFixed(1) + "px"); dustBox.appendChild(de0); dust.push({ el: de0, a: Math.random() * Math.PI * 2, r: 140 + Math.random() * 360 }); }
+  var dust = []; for (var di = 0; di < 0; di++)   /* v88 (19 Dec, Adewale): gold dust burst removed */
+    { var de0 = document.createElement("i"); de0.style.setProperty("--s", (2 + Math.random() * 4).toFixed(1) + "px"); dustBox.appendChild(de0); dust.push({ el: de0, a: Math.random() * Math.PI * 2, r: 140 + Math.random() * 360 }); }
   deck.forEach(function (f) { var gl = document.createElement("i"); gl.className = "lo-gild"; gl.setAttribute("aria-hidden", "true"); f.appendChild(gl); });
   // the iris carries a ring of gold light on its edge; the title arrives word by word
   var ring = document.createElement("i"); ring.className = "lo-ring"; ring.setAttribute("aria-hidden", "true"); iris.parentNode.insertBefore(ring, iris.nextSibling);
@@ -384,6 +385,64 @@
   hl.fromTo(P, { lab: 0 }, { lab: 1, duration: 5, ease: "power2.out" }, 29.5);
   hl.to({}, { duration: 1 }, 36.5);
 
+  // v88 (19 Dec, Adewale): THE HOUSE GRID AT ANY WIDTH. Every building is a square photo of one size with its caption stacked under it.
+  // Captions are measured at their final width (hCap), so rows align and nothing overlaps. If the square cards do not fit the pinned screen
+  // the grid flows taller: the pin gains hExtra px and the title and grid ride up through that last stretch (hShift), the reveal itself unchanged.
+  var fineEl = $("[data-lo-fine]"), hCapCache = {}, hc = { key: "" }, hExtra = 0, hShift = 0, hRefTimer = 0;
+  function hCap(k, w) {
+    var key = k + "|" + Math.round(w); if (hCapCache[key] != null) return hCapCache[key];
+    var f = deck[k], ow = f.style.width, oh = f.style.height, oi = f.style.getPropertyValue("--iw");
+    f.style.width = Math.round(w) + "px"; f.style.height = "auto"; f.style.setProperty("--iw", "0px");
+    var c = f.offsetHeight; f.style.width = ow; f.style.height = oh; if (oi) f.style.setProperty("--iw", oi); else f.style.removeProperty("--iw");
+    return (hCapCache[key] = c);
+  }
+  function hCtx() {
+    var vw2 = hbox.clientWidth, vh2 = hbox.clientHeight, phoneNow = phoneMQ.matches, land = vw2 > vh2 && vh2 < 560; if (land) phoneNow = false;
+    var mbar = document.querySelector(".mobile-contact-bar"), barH = mbar && getComputedStyle(mbar).display !== "none" ? mbar.offsetHeight : 0;
+    var lastK = irisIn.lastElementChild, tH = irisIn.offsetHeight, cH = lastK && lastK.offsetParent === irisIn ? lastK.offsetTop + lastK.offsetHeight : tH;
+    var targetTop = Math.max(land ? 8 : 14, navH() * (land ? .2 : .5)), sc2 = land ? .4 : phoneNow ? .64 : Math.min(1, Math.max(.8, vh2 / 860));
+    return { vw2: vw2, vh2: vh2, phoneNow: phoneNow, land: land, barH: barH, gridTop: targetTop + cH * sc2 + (land ? 8 : phoneNow ? 22 : 30) };
+  }
+  function hGeo() {
+    var X = hCtx(), vw2 = X.vw2, vh2 = X.vh2, gridTop = X.gridTop, key = [vw2, vh2, X.barH, Math.round(gridTop)].join("|");
+    if (hc.key === key) return hc;
+    if (fineEl) fineEl.style.setProperty("--lo-bar", X.barH + "px");
+    var fh = fineEl ? fineEl.offsetHeight : 40, mx = Math.max, rects = [], capF = [0, 0, 0, 0, 0], need, g = Math.round(mx(10, Math.min(26, vw2 * .018)));
+    var pad = mx(16, vw2 * (vw2 < 700 ? .045 : .06)), W2 = Math.min(1180, vw2 - 2 * pad), L2 = (vw2 - W2) / 2, availG = vh2 - gridTop - fh - 14, i, u, c1, c2;
+    if (W2 >= 800) {   // three columns: Lucrezia over Leonardo, Isabella tall, Giuliano over Queen Amina
+      var nat = (W2 - 2 * g) / 3.15; u = nat;
+      for (i = 0; i < 3; i++) { c1 = mx(hCap(0, u), hCap(3, u)); c2 = mx(hCap(1, u), hCap(4, u)); u = Math.min(nat, mx((availG - c1 - c2 - g) / 2, Math.min(nat, 200))); }
+      c1 = mx(hCap(0, u), hCap(3, u)); c2 = mx(hCap(1, u), hCap(4, u));
+      var isaW = Math.min(W2 - 2 * u - 2 * g, 2.1 * u), tot = 2 * u + isaW + 2 * g, LL = (vw2 - tot) / 2, cc = LL + u + g, c3 = cc + isaW + g, r1 = u + c1, r2 = u + c2, H = r1 + g + r2;
+      rects[0] = [LL, gridTop, u, r1]; rects[1] = [LL, gridTop + r1 + g, u, r2]; rects[2] = [cc, gridTop, isaW, H]; rects[3] = [c3, gridTop, u, r1]; rects[4] = [c3, gridTop + r1 + g, u, r2];
+      capF[2] = 0; need = H;
+    } else {           // Isabella across the top, then the four squares (a row of four, or two by two on narrow screens)
+      var iH = Math.round(W2 < 640 ? W2 * .95 : Math.min(W2 * .6, 440)), y = gridTop + iH + g;
+      rects[2] = [L2, gridTop, W2, iH]; capF[2] = 0;
+      if (W2 >= 640) {
+        u = (W2 - 3 * g) / 4; c1 = mx(hCap(0, u), hCap(1, u), hCap(3, u), hCap(4, u));
+        [0, 1, 3, 4].forEach(function (k, j) { rects[k] = [L2 + j * (u + g), y, u, u + c1]; }); need = y + u + c1 - gridTop;
+      } else {
+        u = (W2 - g) / 2; c1 = mx(hCap(0, u), hCap(3, u)); c2 = mx(hCap(1, u), hCap(4, u)); var y2 = y + u + c1 + g;
+        rects[0] = [L2, y, u, u + c1]; rects[3] = [L2 + u + g, y, u, u + c1]; rects[1] = [L2, y2, u, u + c2]; rects[4] = [L2 + u + g, y2, u, u + c2]; need = y2 + u + c2 - gridTop;
+      }
+    }
+    for (i = 0; i < 5; i++) if (i !== 2) capF[i] = rects[i][3] - rects[i][2];
+    hc = { key: key, rects: rects, capF: capF, need: need, fineTop: gridTop + need + 14, E: Math.max(0, Math.ceil(gridTop + need + 14 + fh - vh2)) };
+    return hc;
+  }
+  function applyFine(G) { if (fineEl) { fineEl.style.top = G.fineTop.toFixed(1) + "px"; fineEl.style.transform = "translateY(" + (-hShift).toFixed(1) + "px)"; } }
+  function ensureFit() {   // the pin's extra height follows the grid's need; ScrollTrigger re-measures when it changes
+    if (!hpin || !hbox || !deck.length) return;
+    var G = hGeo(); if (Math.abs(G.E - hExtra) < 2) return;
+    hExtra = G.E; hpin.style.setProperty("--lo-extra", hExtra + "px");
+    if (window.ScrollTrigger) { clearTimeout(hRefTimer); hRefTimer = setTimeout(function () { window.ScrollTrigger.refresh(); }, 60); }
+  }
+  function refit() { hCapCache = {}; hc = { key: "" }; ensureFit(); }
+  window.addEventListener("resize", function () { hc = { key: "" }; ensureFit(); });
+  window.addEventListener("load", refit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  function applyShift(v) { hShift = v; deck.length && (deck[0].parentNode.style.transform = v ? "translateY(" + (-v).toFixed(1) + "px)" : ""); if (hc.fineTop != null) applyFine(hc); houseUpd(); }
+
   function houseUpd() {   // v61 (12 Dec, Adewale): the cue shows from the House's first frame, so the stage is never an empty box
     var t = 100 + hl.time();   // the House's own v40 time
     // the House: map away, coin out of her mark, lift, iris
@@ -411,24 +470,14 @@
     var land = vw2 > vh2 && vh2 < 560; if (land) phoneNow = false;   // landscape phones lay the House out as on a desktop, smaller
     var tTop = irisIn.offsetTop, tH = irisIn.offsetHeight, targetTop = Math.max(land ? 8 : 14, navH() * (land ? .2 : .5)), sc2 = land ? .4 : phoneNow ? .64 : Math.min(1, Math.max(.8, vh2 / 860));   // 16 Dec: desktop title stays full size, matching Amenities (was .56); eases to .8 only on short screens
     irisIn.style.opacity = Math.min(1, inn * 1.6).toFixed(3);
-    irisIn.style.transform = "translateY(" + ((targetTop - tTop) * lf).toFixed(1) + "px) scale(" + (1 - (1 - sc2) * lf).toFixed(4) + ")";
+    irisIn.style.transform = "translateY(" + ((targetTop - tTop) * lf - hShift).toFixed(1) + "px) scale(" + (1 - (1 - sc2) * lf).toFixed(4) + ")";
     if (crest) crest.style.transform = "rotateY(" + (90 * (1 - Math.min(1, inn * 1.4))).toFixed(1) + "deg)"; if (crest) crest.style.opacity = sc2 > .7 && !phoneNow ? Math.max(0, 1 - lf * 1.6).toFixed(3) : "";   // 16 Dec: at full size the lifted crest would sit under the menu bar
-    tWords.forEach(function (w, i) { var q = Math.max(0, Math.min(1, (inn - .12 - i * .1) / .5)); w.style.opacity = q.toFixed(3); w.style.transform = "translateY(" + (38 * (1 - q)).toFixed(1) + "px)"; w.style.filter = q < 1 ? "blur(" + (6 * (1 - q)).toFixed(1) + "px)" : ""; });
+    tWords.forEach(function (w, i) { var q = Math.max(0, Math.min(1, (inn - .12 - i * .025) / .4));   /* v113 (19 Dec, Adewale): the words rise almost together, so a paused scroll never leaves "The House" alone and off to one side with "of Sujimoto." still invisible */ w.style.opacity = q.toFixed(3); w.style.transform = "translateY(" + (38 * (1 - q)).toFixed(1) + "px)"; w.style.filter = q < 1 ? "blur(" + (6 * (1 - q)).toFixed(1) + "px)" : ""; });
     // the five signatures: dealt into a fan, then laid out as the House's line (the v32 cards)
     if (t > 104 && !deckWarm) { deckWarm = true; deck.forEach(function (f) { var im = f.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }
     if (t > 121.5 && deck.length) {
-      var mbar = document.querySelector(".mobile-contact-bar"), barH = mbar && getComputedStyle(mbar).display !== "none" ? mbar.offsetHeight : 0;
-      var lastK = irisIn.lastElementChild, cH = lastK && lastK.offsetParent === irisIn ? lastK.offsetTop + lastK.offsetHeight : tH;   // v87: measure to the subtitle, not the title block's empty foot
-      var gridTop = targetTop + cH * sc2 + (land ? 8 : phoneNow ? 22 : 30), gridBot = vh2 - (phoneNow ? barH + 34 : 44);   // v84: room for the fine print under the deck
-      var pad = phoneNow ? vw2 * .04 : Math.max(24, vw2 * .06), W2 = Math.min(1180, vw2 - 2 * pad), L2 = (vw2 - W2) / 2, Hg = Math.max(land ? 120 : 220, gridBot - gridTop), g = phoneNow ? 8 : 16, rects = [];
-      if (!phoneNow) {
-        // v86 (16 Dec): layout A: Isabella tall in the middle, Lucrezia over Leonardo on the left, Giuliano over Queen Amina on the right
-        g = 26; var u = (W2 - 2 * g) / 3.15, rh = (Hg - g) / 2, c2 = L2 + u + g, c3 = c2 + 1.15 * u + g;
-        rects[2] = [c2, gridTop, 1.15 * u, Hg]; rects[0] = [L2, gridTop, u, rh]; rects[1] = [L2, gridTop + rh + g, u, rh]; rects[3] = [c3, gridTop, u, rh]; rects[4] = [c3, gridTop + rh + g, u, rh];
-      } else {
-        var lh = Hg * .56, sh = (Hg - lh - 2 * g) / 2, hw = (W2 - g) / 2;
-        rects[2] = [L2, gridTop, W2, lh]; rects[0] = [L2, gridTop + lh + g, hw, sh]; rects[1] = [L2 + hw + g, gridTop + lh + g, hw, sh]; rects[3] = [L2, gridTop + lh + 2 * g + sh, hw, sh]; rects[4] = [L2 + hw + g, gridTop + lh + 2 * g + sh, hw, sh];
-      }
+      var gx0 = hGeo(), rects = gx0.rects;   // v88 (19 Dec, Adewale): the grid's geometry comes from hGeo (square photos, measured captions, any width)
+      applyFine(gx0);
       var dw = phoneNow ? vw2 * .3 : Math.max(120, Math.min(232, vw2 * .15)), dh = dw * 4 / 3, fcx = vw2 / 2, fcy = vh2 * .64, sp = P.spread, lab = P.lab;
       deck.forEach(function (f) {
         var k = +f.getAttribute("data-k"), v = D[k].v, o = k - 2, big = k === 2 ? 1.12 : 1;
@@ -438,12 +487,12 @@
         var arcY = -Math.sin(Math.PI * sp) * (phoneNow ? 20 : 40) * (1 + Math.abs(o) * .3);
         var w = fw + (r[2] - fw) * sp, h = fh + (r[3] - fh) * sp, x = fx + (gx - fx) * sp, y = fy + (gy - fy) * sp + arcY, rot = fr * (1 - sp);
         f.style.width = w.toFixed(1) + "px"; f.style.height = h.toFixed(1) + "px";
+        var capNow = k === 2 && false ? 0 : gx0.capF[k] * sp; f.style.setProperty("--cap", capNow.toFixed(1) + "px"); f.style.setProperty("--iw", Math.max(0, h - capNow).toFixed(1) + "px");   // v88: photo height = card height less the caption
         f.style.transform = "translate(" + (x - w / 2).toFixed(1) + "px," + (y - h / 2).toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg)";
         f.style.opacity = Math.min(1, v * 2).toFixed(3);
         f.style.visibility = v <= 0 ? "hidden" : "visible";
         f.style.setProperty("--lab", Math.max(0, Math.min(1, (lab - (k === 2 ? 0 : .12 + (k > 2 ? k - 1 : k + 1) * .08)) / .7)).toFixed(3));
         f.classList.toggle("is-live", lab > .6);
-        f.classList.toggle("is-small", r[3] < 150 || r[2] < 150);
         f.classList.toggle("is-gilt", sp > .97 && v > .97);   // the gleam passes once as it lands
       });
       if (motes) { motes.style.opacity = lab.toFixed(3); motesOn(lab > 0 && t < 136); }
@@ -454,7 +503,7 @@
   }
   // v32's gold motes, drifting over the House once the line is laid
   var mOn = false, mCtx = motes && motes.getContext ? motes.getContext("2d") : null, mP = [];
-  function motesOn(v) { if (!mCtx || v === mOn) return; mOn = v; if (v) { sizeMotes(); requestAnimationFrame(moteFrame); } }
+  function motesOn(v) { return; /* v88 (19 Dec, Adewale): drifting gold motes removed */ if (!mCtx || v === mOn) return; mOn = v; if (v) { sizeMotes(); requestAnimationFrame(moteFrame); } }
   function sizeMotes() { var w = motes.offsetWidth, h = motes.offsetHeight, d = Math.min(2, window.devicePixelRatio || 1); motes.width = w * d; motes.height = h * d; mCtx.setTransform(d, 0, 0, d, 0, 0);
     mP = []; for (var i = 0; i < Math.round(w * h / 14000); i++) mP.push({ x: Math.random() * w, y: Math.random() * h, r: .5 + Math.random() * 1.8, v: .1 + Math.random() * .35, a: Math.random() * 6.3 }); }
   function moteFrame(tm) {
@@ -465,7 +514,11 @@
     requestAnimationFrame(moteFrame);
   }
   hl.eventCallback("onUpdate", houseUpd);
-  hl.progress(1).progress(0); houseUpd();
+  // v88 (19 Dec, Adewale): NO EMPTY LEAD-IN. The scrub starts with the coin already shown (and, on phones and narrow windows, the iris about to open),
+  // so the House is on screen the moment it is reached instead of an empty wine screen: the pin's scrub drives hl from hOff() to 1.
+  function hOff() { return (phoneMQ.matches ? 10.5 : 6) / 36.5; }
+  var hLead = gsap.timeline({ paused: true, defaults: { ease: "none" } }); hLead.fromTo(hl, { progress: hOff() }, { progress: 1, duration: 1 });
+  hl.progress(1).progress(hOff()); houseUpd();
   layout();
 
   // once open, the map follows the hand a little
@@ -490,10 +543,12 @@
   // coin, the iris, the title and the five cards are scrubbed by the scroll, as in v40. The map above is untouched and never pins.
   if (window.ScrollTrigger && hpin) {
     window.ScrollTrigger.create({
-      trigger: hpin, start: "top 45%", end: "bottom bottom", scrub: .6, animation: hl,   // 16 Dec: begins as the House slides in (was "top top") invalidateOnRefresh: true,
-      onRefresh: function () { var pr = hl.progress(); hl.progress(1).progress(pr); houseUpd(); }
+      trigger: hpin, start: "top 45%", end: function () { return "bottom-=" + hExtra + " bottom"; }, scrub: .6, animation: hLead,   // 16 Dec: begins as the House slides in (was "top top") invalidateOnRefresh: true,
+      onRefresh: function () { var pr = hl.progress(); hl.progress(1).progress(pr); hLead.invalidate(); houseUpd(); }
     });
   }
+  ensureFit();
+  if (window.ScrollTrigger && hpin) window.ScrollTrigger.create({ trigger: hpin, start: function () { return "bottom-=" + hExtra + " bottom"; }, end: "bottom bottom", scrub: true, invalidateOnRefresh: true, onUpdate: function (st) { applyShift(hExtra * st.progress); }, onRefresh: function (st) { applyShift(hExtra * st.progress); } });   // v88: the grid and title ride up through the extra stretch
   window.addEventListener("load", function () { layout(); });
   // the meeting with the wine of Why invest above: the top is still wine as the page arrives, clearing to the dusk
   if (window.ScrollTrigger) { window.ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "top top", onUpdate: function (s) { sec.style.setProperty("--lo-in", (1 - s.progress).toFixed(3)); } }); }

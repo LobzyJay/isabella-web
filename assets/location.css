@@ -549,3 +549,89 @@ html body .lo-iris-in .lo-house-t em:not(#x) { font-size: 1.23em; }
 /* 16 Dec: "The Developer" kicker in the same serif style and size as the Amenities kicker */
 html body .lo-iris-in .mini:not(#x) { font-family: var(--f-main) !important; font-weight: 400 !important; text-transform: uppercase; letter-spacing: .24em !important;
   font-size: calc(var(--fs-label) * 1.15) !important; line-height: 1.35; color: #c98a2b; }
+
+/* ==========================================================================
+   v88 (19 Dec, Adewale): THE HOUSE GRID AT ANY WIDTH.
+   Every building is a SQUARE photo of one size; its caption is stacked under it (number, place, name, then the figures or "By Sujimoto",
+   then a small Explore link). Sizes are fluid from the card's own width (container units). Card geometry and the pin's extra height come
+   from assets/location.js (hGeo). The ids-in-:not(#x) keep these above the older v84/v86 rules and mobile.css.
+   Shortening as a card narrows: "By Sujimoto" goes first, then the "its early price" words; multiples and values never go.
+   ========================================================================== */
+.lo-house-pin { height: calc(100svh + 170vh + var(--lo-extra, 0px)); }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .lo-house-pin { height: calc(100svh + 150vh + var(--lo-extra, 0px)); } }
+.lo.is-static .lo-house-pin { height: auto; }
+.lo-deck .lo-card5:not(#x) { container-type: inline-size; display: flex; flex-direction: column; box-sizing: border-box; padding-top: var(--iw, 0px); }
+.lo-deck .lo-card5:not(#x) img { position: absolute; left: 0; top: 0; width: 100%; max-width: none; height: var(--iw, 100%); object-fit: cover; object-position: 50% 50%; border-radius: 6px; }
+.lo-deck .lo-card5.is-isa:not(#x) img { left: 0; width: 100%; object-position: 40% 20%; }
+.lo-deck .lo-card5:not(#x)::before { bottom: auto; height: var(--iw, 100%); }
+.lo-deck .lo-card5:not(#x) .lo-gild { bottom: auto; height: var(--iw, 100%); }
+.lo-deck .lo-card5:not(#x) .lo-lab { display: contents; }
+.lo-deck .lo-card5:not(#x) .lo-lab > *, .lo-deck .lo-card5:not(#x) .lo-go { opacity: var(--lab); }
+.lo-deck .lo-card5:not(#x) .lo-no { order: 1; margin-top: clamp(8px, 4cqw, 12px); font: 500 clamp(8px, 4cqw, 10.5px)/1.3 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: #d9b77a; }
+.lo-deck .lo-card5:not(#x) .lo-pl { order: 2; margin-top: 2px; flex: none; white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; font: 500 clamp(8px, 4cqw, 10.5px)/1.3 var(--f-label); letter-spacing: .16em; color: #d9b77a; }
+.lo-deck .lo-card5:not(#x) .lo-pl::before { content: none; }
+.lo-deck .lo-card5:not(#x) .lo-nm { order: 3; flex: none; margin-top: 6px; font: 400 clamp(15px, 8.5cqw, 22px)/1.15 var(--f-main); }
+.lo-deck .lo-card5:not(#x) .lo-nm em { display: block; margin-top: 5px; font: 500 clamp(8px, 3.6cqw, 10px)/1.2 var(--f-label); letter-spacing: .2em; color: rgba(237,227,208,.62); }
+.lo-deck .lo-card5:not(#x):has(.lo-grow) .lo-nm em { display: none; }
+.lo-deck .lo-card5:not(#x) .lo-grow { display: contents; }
+.lo-deck .lo-card5:not(#x) .lo-gm, .lo-deck .lo-card5:not(#x) .lo-gp { position: static; transform: none; z-index: auto; }
+.lo-deck .lo-card5:not(#x) .lo-gm { order: 4; margin-top: 8px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; justify-content: flex-start; gap: 8px; text-align: left; }
+.lo-deck .lo-card5:not(#x) .lo-gm b { font: 400 clamp(26px, 15cqw, 40px)/.9 var(--f-main); color: #f4b03e; white-space: nowrap; }
+.lo-deck .lo-card5:not(#x) .lo-gm span { font: 500 clamp(7.5px, 3.4cqw, 8.5px)/1.2 var(--f-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: rgba(237,227,208,.62); }
+.lo-deck .lo-card5:not(#x) .lo-gm em { font-size: clamp(9px, 5cqw, 12px); letter-spacing: .06em; color: #f4b03e; }
+.lo-deck .lo-card5:not(#x) .lo-gp { order: 5; margin-top: 5px; display: flex; flex-wrap: nowrap; gap: 5px; font: 400 clamp(8px, 4.9cqw, 12px)/1.3 var(--f-label); letter-spacing: .02em; text-transform: none; white-space: nowrap; color: rgba(237,227,208,.78); }
+/* Explore / Reserve: a small link under the text, off the photo */
+.lo-deck .lo-card5:not(#x) .lo-go, .lo-deck .lo-card5.is-isa:not(#x) .lo-go, .lo-deck .lo-card5.is-isa.is-live:hover:not(#x) .lo-go { order: 9; position: static; left: auto; right: auto; top: auto; bottom: auto; width: auto; margin-top: auto; padding-top: 10px; transform: none; text-align: left; white-space: nowrap; font: 500 clamp(8px, 4cqw, 10.5px)/1 var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: #d9b77a; }
+.lo-deck .lo-card5.is-live:hover:not(#x) .lo-go { color: #ffd27a; }
+/* Isabella: everything INSIDE the card, over the lower photo on a scrim; the tower is centred; no badge */
+.lo-deck .lo-card5.is-isa:not(#x) { padding: 0 clamp(12px, 3cqw, 22px) clamp(12px, 3cqw, 20px); justify-content: flex-end; align-items: center; text-align: center; }
+.lo-deck .lo-card5.is-isa:not(#x) img { left: 0; width: 132.5%; height: 100%; object-fit: cover; object-position: 50% 6%; }
+.lo-deck .lo-card5.is-isa:not(#x)::before { height: 100%; }
+.lo-deck .lo-card5.is-isa:not(#x)::after { content: ""; display: block; position: absolute; inset: auto 0 0 0; height: 62%; z-index: 1; pointer-events: none; border-radius: 0 0 6px 6px; opacity: var(--lab);
+  background: linear-gradient(180deg, rgba(26,14,14,0), rgba(26,14,14,.55) 38%, rgba(26,14,14,.93)); }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-lab > :not(.lo-no), .lo-deck .lo-card5.is-isa:not(#x) .lo-go { position: relative; z-index: 3; text-align: center; }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-nm { order: 2; font-size: clamp(22px, 6.4cqw, 38px); margin-top: 0; color: #fffaf0; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-nm em { display: block; margin-top: 5px; font-size: clamp(8.5px, 2.4cqw, 11px); color: rgba(255,244,220,.85); }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-pl { order: 3; margin-top: 6px; font-size: clamp(8.5px, 2.4cqw, 11px); color: #f4c46a; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-go { order: 9; margin-top: 12px; padding: 9px 16px 8px; border: 1px solid rgba(244,176,62,.7); border-radius: 999px; background: rgba(26,14,14,.55); color: #f4b03e; font-size: clamp(8.5px, 2.4cqw, 11px); }
+.lo-deck .lo-card5.is-isa.is-live:hover:not(#x) .lo-go { border-color: #ffd27a; color: #ffd27a; }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-badge { display: none; }
+/* the number sits inside the photo, top right, as a small pill on a dark translucent backing (Isabella's included) */
+.lo-deck .lo-card5:not(#x) .lo-no { position: absolute; order: 0; top: clamp(6px, 2.4cqw, 12px); right: clamp(6px, 2.4cqw, 12px); z-index: 4; margin: 0; padding: 4px 8px 3px; border-radius: 999px; background: rgba(26,14,14,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); border: 1px solid rgba(244,176,62,.35); color: #f4c46a; font-size: clamp(7.5px, 3.4cqw, 9.5px); letter-spacing: .14em; white-space: nowrap; }
+.lo-deck .lo-card5.is-isa:not(#x) .lo-no { font-size: clamp(8px, 1.9cqw, 10.5px); }
+.lo-deck .lo-card5:not(#x):not(.is-isa) .lo-pl { margin-top: clamp(9px, 4cqw, 13px); }
+/* "Reserve a Unit" beside the rolled map waits until the map has opened */
+.lo .lo-bar .lo-cta-w { transition: opacity .6s; }
+.lo:not(.is-open) .lo-bar .lo-cta-w { opacity: 0; visibility: hidden; pointer-events: none; }
+/* the shortening, by the card's own width */
+@container (max-width: 235px) { .lo-nm em { display: none !important; } }
+@container (max-width: 225px) { .lo-gm span { font-size: 0 !important; letter-spacing: 0; } .lo-gm span em { font-size: clamp(9px, 5.4cqw, 12px) !important; } .lo-gm { gap: 6px; } }
+@container (max-width: 175px) { .lo-gm b { font-size: clamp(24px, 14cqw, 30px) !important; } .lo-no, .lo-pl { letter-spacing: .1em !important; } }
+/* the fine print: one block under the grid, clear of the safe area and the contact bar */
+.lo-iris .lo-fine:not(#x) { left: 0; right: 0; bottom: auto; margin: 0 auto; width: min(92%, 760px); transform: none; box-sizing: border-box; padding: 0 0 calc(18px + var(--lo-bar, 0px) + env(safe-area-inset-bottom)); font-size: clamp(9.5px, 2.4vw, 11px); }
+/* v88 (19 Dec, Adewale): the floating gold motes and the gold dust burst are gone */
+.lo-motes, .lo-dust { display: none !important; }
+
+/* v107 (19 Dec, Adewale): the Isabella card, at every narrow and medium width: the name, the lines under it and the
+   Reserve button always sit together at the foot of the card over a dark fade (they rode up over the tower and under the
+   N° pill), the N° pill stays alone at the top right, and the button is the site's one gold Reserve button. */
+@media (max-width: 1100px) {
+  html body .lo-deck .lo-card5.is-isa:not(#x) { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; }
+  html body .lo-deck .lo-card5.is-isa:not(#x) .lo-lab { display: contents !important; }
+  html body .lo-deck .lo-card5.is-isa:not(#x) .lo-no { position: absolute !important; top: 12px !important; right: 12px !important; left: auto !important; bottom: auto !important; z-index: 4; }
+  html body .lo-deck .lo-card5.is-isa:not(#x) .lo-nm, html body .lo-deck .lo-card5.is-isa:not(#x) .lo-pl { position: relative !important; top: auto !important; z-index: 3; }
+  html body .lo-deck .lo-card5.is-isa:not(#x)::after { height: 55% !important; opacity: 1 !important; background: linear-gradient(to top, rgba(14,8,8,.92) 0%, rgba(14,8,8,.7) 45%, transparent 100%) !important; }
+  html body .lo-deck .lo-card5.is-isa:not(#x) .lo-go.rl-btn { order: 9; position: relative !important; z-index: 3; margin-top: 14px !important; padding: 0 6px 0 20px !important; border: 0 !important; background: linear-gradient(135deg, #f6e2b4 0%, #d9b574 42%, #b98d47 78%, #a07a3d 100%) !important; color: #1a130b !important; display: inline-flex !important; align-items: center; gap: 14px; height: 44px; border-radius: 999px !important; }
+}
+
+/* v107 (19 Dec, Adewale): the valuation note reads as one quiet, balanced line block (no orphan word on its own line) */
+html body .lo-fine { max-width: 64ch !important; margin-left: auto !important; margin-right: auto !important; text-wrap: balance; font-size: 12px !important; line-height: 1.6 !important; opacity: .7; }
+
+/* v113 (19 Dec, Adewale): the House opener is one centred column: crest, kicker, title and line, all on the same axis */
+html body .lo-iris-in { text-align: center !important; }
+html body .lo-iris-in .lo-house-t { display: block; margin-left: auto !important; margin-right: auto !important; text-align: center !important; text-wrap: balance; }
+html body .lo-iris-in .lo-house-p { text-align: center !important; text-wrap: balance; max-width: 34ch !important; padding: 0 !important; margin-left: auto !important; margin-right: auto !important; }
+/* v113: the gold words of the title get a real line box again. The site-wide accent rule (accent.css) sets the accent
+   word's line-height to 0; these words are inline blocks painted with a clipped gold gradient, so at 0 they were 0px tall
+   and "of Sujimoto." never showed. */
+html body .lo-house-t em .lo-w { line-height: 1.15 !important; vertical-align: baseline; }

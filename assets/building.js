@@ -31,6 +31,11 @@
   var sealL = $("[data-bd-seal]"), coin = $("[data-bd-coin]"), coinIn = $("[data-bd-coin-in]"), glint = $("[data-bd-glint]"), hot = $("[data-bd-hot]"), rim = $("[data-bd-rim]"), faces = $("[data-bd-faces]"), hint = $("[data-bd-hint]"), halo = sealL.querySelector(".bd-halo");
   var flash = $("[data-bd-flash]"), see = $("[data-bd-see]");
   var phoneMQ = window.matchMedia("(max-width: 860px), (max-aspect-ratio: 4/5)");
+  // v119 (20 Dec, Adewale: "we don't have two sections, we have one"): on narrow screens the building's words are not a block
+  // beneath the scene; once the six floors have settled, the next scroll fades the floors and dims the tower, and the words rise
+  // in on the same screen. The scene then lets go. Not with reduced motion (the words stay a block beneath, as before).
+  var FXOK = !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !!window.gsap && !!window.ScrollTrigger;
+  var veil = null;
   // each leader carries a second line: the light that travels along it once the scene has settled
   Array.prototype.slice.call(sec.querySelectorAll("[data-bd-lead] polyline")).forEach(function (p) { var c = p.cloneNode(); c.setAttribute("class", "gl"); p.parentNode.insertBefore(c, p.nextSibling); });
   var Z = [0.91, 0.74, 0.56, 0.39, 0.22, 0.05];   // the six floors, as fractions of the tower's height from its base (designer)
@@ -68,7 +73,7 @@
   function navH() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 104; }
   function layout() {
     var phone = phoneMQ.matches;
-    if (phone && !pin) { pin = document.createElement("div"); pin.className = "bd-pin"; sec.insertBefore(pin, sticky); pin.appendChild(sticky); sec.appendChild(info); }
+    if (phone && !pin) { pin = document.createElement("div"); pin.className = "bd-pin"; sec.insertBefore(pin, sticky); pin.appendChild(sticky); if (FXOK) { stage.appendChild(info); sec.classList.add("bd-fx"); } else sec.appendChild(info); }   // v119: see FX below
     else if (!phone && pin) { sec.insertBefore(sticky, pin); pin.remove(); pin = null; stage.appendChild(info); }
     var vw = sticky.clientWidth, vh = sticky.clientHeight, nh = navH(), g = { phone: phone, vw: vw, vh: vh };
     // the seal, as the envelope leaves it (assets/handover.js: the same measure)
@@ -160,7 +165,10 @@
      away like a curtain the night is already here and the tower rises into its place (the arrival, now driven by the
      lift); the line follows once the curtain is up, so the whole scene still plays. (assets/building.css)
      The way out is a plain scroll: From Florence to Lagos simply follows (9 Dec: the sheet sliding over is gone). */
-  var CURTAIN = !!(prev && prev.id === "amenities"), SHEET = false;
+  // v106 (19 Dec, Adewale): no curtain when the amenities are the narrow-screen swipe page (<= 900px), so the building starts at once
+  // v118 (20 Dec, Adewale): otherwise the phone scene is the test site's again: the tower fills the screen, the gold scan climbs it
+  // and a caption calls out each floor as it passes
+  var CURTAIN = !!(prev && prev.id === "amenities") && !window.matchMedia("(max-width: 900px)").matches, SHEET = false;
   if (CURTAIN) document.documentElement.classList.add("has-bdc");
   function lift() { return CURTAIN ? sticky.clientHeight : 0; }
   var PH = .55;   // phones: share of the curtain lift before the scene starts playing
@@ -203,15 +211,22 @@
   tl.fromTo(P, { back: 0 }, { back: 1, duration: 12, ease: "power2.inOut" }, 72.2);
   tl.to(txtg, { opacity: 1, duration: 6 }, 74.2);
   // the building's words
-  tl.fromTo(info.querySelector(".am-k"), { opacity: 0, letterSpacing: ".5em" }, { opacity: 1, letterSpacing: ".14em", duration: 4, ease: "power2.out" }, 76.2);
-  tl.fromTo(h2.words, { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 3, stagger: .35, ease: "power3.out" }, 76.8);
+  var FX = G.phone && FXOK, IO = FX ? 12.4 : 0;   // v119: on narrow screens the words come after the floors, on the same screen
+  if (FX) {
+    veil = document.createElement("i"); veil.className = "bd-veil"; veil.setAttribute("aria-hidden", "true"); stage.insertBefore(veil, info);
+    tl.fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 3, ease: "power2.inOut" }, 86.8);
+    tl.to([$(".bd-calls"), leadsSvg], { opacity: 0, y: -18, duration: 2.4, ease: "power2.in" }, 86.6);
+  }
+  tl.fromTo(info.querySelector(".am-k"), { opacity: 0, letterSpacing: ".5em" }, { opacity: 1, letterSpacing: ".14em", duration: 4, ease: "power2.out" }, 76.2 + IO);
+  tl.fromTo(h2.words, { yPercent: 112, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 3, stagger: .35, ease: "power3.out" }, 76.8 + IO);
   h2.letters.forEach(function (c, i, a) {
     var off = (i - (a.length - 1) / 2) * .32;
-    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: BLUR0, opacity: 0 }, { x: 0, scale: 1, filter: BLUR1, opacity: 1, duration: 4, ease: "power3.out" }, 78.4 + i * .1);
+    tl.fromTo(c, { x: off + "em", scale: 1.15, filter: BLUR0, opacity: 0 }, { x: 0, scale: 1, filter: BLUR1, opacity: 1, duration: 4, ease: "power3.out" }, 78.4 + IO + i * .1);
   });
-  tl.fromTo(".bd-p", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 3, ease: "power2.out" }, 79.6);
-  $$(".bd-stats > div").forEach(function (d, i) { tl.fromTo(d, { "--rule": 0, opacity: 0 }, { "--rule": 1, opacity: 1, duration: 3, ease: "power2.out" }, 80.6 + i * .6); });
-  tl.to({}, { duration: 1 }, 95.2);
+  tl.fromTo(".bd-p", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 3, ease: "power2.out" }, 79.6 + IO);
+  $$(".bd-stats > div").forEach(function (d, i) { tl.fromTo(d, { "--rule": 0, opacity: 0 }, { "--rule": 1, opacity: 1, duration: 3, ease: "power2.out" }, 80.6 + IO + i * .6); });
+  if (FX) tl.fromTo(info.querySelector(".bd-res-w"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 2.4, ease: "power2.out" }, 95.6);
+  tl.to({}, { duration: 1 }, FX ? 99.2 : 95.2);
 
   /* ---------- everything that follows the playhead ---------- */
   var cl = function (x) { return Math.max(0, Math.min(1, x)); }, lp = function (a, b, x) { return a + (b - a) * x; };
@@ -296,9 +311,9 @@
     if (hot !== lastHot) { calls.forEach(function (c, k) { c.classList.toggle("is-hot", k === hot); leads[k].classList.toggle("is-hot", k === hot); }); lastHot = hot; }
     // the hero's buttons only while the hero is there; the building's words only once they are
     hero.style.pointerEvents = t > 10.2 && t < 19.7 ? "auto" : "none";
-    info.classList.toggle("is-on", t > 78.2);
-    var s2 = t >= 84.2; if (s2 !== settled) { settled = s2; sec.classList.toggle("is-settled", s2); count(s2); }
-    if (t < 78.2 && counted) uncount();
+    var ON = FX ? 90.6 : 78.2; info.classList.toggle("is-on", t > ON);
+    var s2 = t >= (FX ? 96.6 : 84.2); if (s2 !== settled) { settled = s2; sec.classList.toggle("is-settled", s2); count(s2); }
+    if (t < ON && counted) uncount();
   }
   function setLead(k, x1, y1, slotC, o, d) {
     var g = leads[k], pl = g.querySelector("polyline"), gl = g.querySelector("polyline.gl"), x2 = G.x2, xm = Math.max(x1 + 12, x2 - 70), xe = Math.max(xm + 4, x2 - 28);

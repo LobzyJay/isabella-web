@@ -349,3 +349,6 @@
   .su-prev:active { background: rgba(244,176,62,.14); }
 }
 @media (max-width: 340px) { .su-prev { display: none; } }
+
+/* v98 (19 Dec, Adewale): no underline under the residence chips (Deluxe ... Penthouse) */
+.su-fl::after { display: none !important; }

@@ -357,3 +357,19 @@
 @media (max-width: 359px) { .bd-ctas { flex-direction: column !important; align-items: flex-start !important; } .bd-ctas .rl-btn { flex: none; } }   /* v73: very narrow phones (Fold cover, SE 1st gen) stack them again */
 @media (max-width: 860px) { .bd-ctas .rl-btn-orb { flex: none; width: var(--orb); height: var(--orb); } .bd-ctas .rl-btn-label { min-width: 0; overflow: hidden; text-overflow: clip; } }   /* v73: the arrow ball keeps its round shape (it was squeezed into an oval) */
 @media (max-width: 400px) { .bd-ctas .rl-btn { letter-spacing: .08em; padding-left: 14px; } }
+
+/* v91 (19 Dec, Adewale): FAQ fits every width. Side padding, chips as a swipe row with a soft right fade, no second Reserve button. */
+#faq .fq2-wrap { box-sizing: border-box; width: min(1220px, 100%); padding-inline: clamp(20px, 6vw, 88px); }
+#faq .fq2-side, #faq .fq2-main, #faq .fq2-wrap > * { min-width: 0; max-width: 100%; }
+#faq .fq2-h, #faq .fq2-k { overflow-wrap: break-word; }
+#faq .fq2-search { box-sizing: border-box; width: 100%; max-width: 100%; }
+/* the sales desk sits beside the header's own Reserve a Unit button; never show two at once */
+#faq .fq2-res { display: none; }
+@media (max-width: 980px) {
+  #faq .fq2-topics { box-sizing: border-box; display: flex; flex-wrap: nowrap; width: 100%; max-width: 100%; margin: 4px 0 0; padding: 2px 28px 6px 0;
+    overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 0; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+  #faq .fq2-topics::-webkit-scrollbar { display: none; }
+  #faq .fq2-topics button { scroll-snap-align: start; }
+}
+@media (min-width: 981px) { #faq .fq2-topics { -webkit-mask-image: none; mask-image: none; } }

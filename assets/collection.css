@@ -338,3 +338,38 @@
   .cl.is-touring .cl-cardwrap::after { opacity: .8; }
   .cl-engines.on-img { display: none; }   /* the short phone picture shows the ring alone; the figures are in the words below */
 }
+
+/* v87 (19 Dec, Adewale): each reason is one still, centred on its subject (object-position set inline per reason); nothing cycles, nothing pushes in */
+.cl-why .cl-vis img.cl-still { animation: none !important; transform: none !important; opacity: 1; object-fit: cover; will-change: auto; }
+.cl-film, .cl-kb { animation: none !important; }
+
+/* v87 (19 Dec, Adewale): one Reserve button at a time: the section-head one steps aside once the card has its own (class set in collection.js) */
+.cl.is-nowcard .cl-res, html .cl.is-nowcard .cl-res { display: none !important; }
+/* v87 (19 Dec, Adewale): the residence picker reads as a choice: a label and hint above, round-radio chips with a 44px tap height, hover/pressed states, a gold-filled selected chip */
+.cl-pick-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.cl-pick-h span { font: 500 10px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: #f3e3bd; }
+.cl-pick-h small { font: 300 11px var(--f-text); color: var(--cl-soft); }
+.cl-pick { gap: 8px !important; }
+.cl-pick button { position: relative; min-height: 44px; padding: 8px 10px 8px 34px !important; justify-content: center; cursor: pointer; background: rgba(237,227,208,.05); box-shadow: inset 0 0 0 1px rgba(201,138,43,.35);
+  transition: transform .2s cubic-bezier(.16,1,.3,1), background .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.cl-pick button::before { content: ""; position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(244,176,62,.7); box-sizing: border-box; }
+.cl-pick button::after { content: ""; position: absolute; left: 14px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #f4b03e; transform: scale(0); transition: transform .2s cubic-bezier(.16,1,.3,1); }
+.cl-pick button[aria-checked="true"]::after { transform: scale(1); }
+.cl-pick button[aria-checked="true"] { background: rgba(244,176,62,.2); box-shadow: inset 0 0 0 1.5px #f4b03e; }
+.cl-pick button:hover { transform: translateY(-1px); background: rgba(244,176,62,.12); }
+.cl-pick button:active { transform: scale(.98); }
+@media (max-width: 560px) {
+  .cl-pick { display: flex !important; overflow-x: auto; scroll-snap-type: x proximity; padding-right: 28px; margin-right: -4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .cl-pick::-webkit-scrollbar { display: none; }
+  .cl-pick button { flex: 0 0 44%; scroll-snap-align: start; font-size: 12px; }
+  .cl-pick button b { font-size: 12.5px !important; }
+}
+
+/* v93 (19 Dec, Adewale): no auto-play, so no tour button */
+.cl-auto { display: none !important; }
+
+/* v114 (19 Dec, Adewale): Why invest stops at reason VI, so its scroll is shorter (57 of the old 74 units) and the
+   hours past VI are numerals only, not buttons */
+.cl { height: 555vh; }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) { .cl { height: auto; } .cl-pin { height: 340vh; } }
+.cl [data-h="7"], .cl [data-h="8"], .cl [data-h="9"], .cl [data-h="10"], .cl [data-h="11"], .cl [data-h="12"] { pointer-events: none; cursor: default; }

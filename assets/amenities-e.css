@@ -81,3 +81,75 @@ html.has-bdc .am.am-blend .am-sticky { box-shadow: none !important; }
 .am-seam { position: absolute; left: 0; right: 0; bottom: 0; height: 18vh; height: 18svh; z-index: 4; pointer-events: none; opacity: 0;
   background: linear-gradient(to top, #2a1416 0%, rgba(42,20,22,.75) 30%, rgba(42,20,22,.3) 65%, rgba(42,20,22,0) 100%); }
 .am-e .am-scroll { display: none !important; }
+
+/* v92 (19 Dec, Adewale): Back / Next circles replace the counter */
+.am-ctr { display: inline-flex; gap: 10px; min-width: 0; }
+.am-nb { position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid rgba(201,138,43,.45); background: transparent; color: var(--am-gold-hi); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .3s, transform .15s, opacity .3s; }
+.am-nb::after { content: ""; position: absolute; inset: -2px; }
+.am-nb svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.am-nb:hover:not(:disabled) { background: rgba(201,138,43,.18); }
+.am-nb:active:not(:disabled) { transform: scale(.96); }
+.am-nb:disabled { opacity: .3; cursor: default; }
+.am-nb:focus-visible { outline: 1px solid var(--am-gold-hi); outline-offset: 3px; }
+
+/* v96 (19 Dec, Adewale): narrow widths: the eight amenities as one native swipe row (scroll-snap, next card peeks), dots below.
+   No pinned scroll and no hand-off (assets/amenities.js builds .am-swipe); a tap opens the amenities viewer. Desktop is untouched. */
+@media (max-width: 900px) {
+  .am.am-swipe { height: auto; margin-top: 0; background: var(--am-wine); padding: calc(var(--nav-h, 64px) + 20px) 0 32px; }
+  .am-swipe .am-sticky { position: relative; height: auto; overflow: visible; display: block; }
+  .am-swipe .am-cover, .am-swipe .am-edge, .am-swipe .am-shade, .am-swipe .am-veil, .am-swipe .am-ink, .am-swipe .am-index, .am-swipe .am-count, .am-swipe .am-scroll,
+  .am-swipe .am-close, .am-swipe .am-imgs, .am-swipe .am-txt, .am-swipe .am-bg, .am-swipe .rl-c { display: none !important; }
+  .am-swipe .am-head { position: static; transform: none; width: auto; max-width: none; text-align: center; padding: 0 20px 16px; }
+  html body .am-swipe .am-h:not(#x) { font-size: clamp(26px, 8vw, 34px) !important; margin-top: 8px; }
+  .am-swipe .am-gal { position: static; display: block; visibility: visible; opacity: 1; pointer-events: auto; padding: 0; }
+  .am-swipe .am-row { display: flex; gap: 12px; width: auto; transform: none !important; padding: 0 20px; scroll-padding-inline: 20px;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-width: none; }
+  .am-swipe .am-row::-webkit-scrollbar { display: none; }
+  .am-swipe .am-card { flex: 0 0 min(78vw, 340px); width: min(78vw, 340px); min-width: 0; visibility: visible; display: block; scroll-snap-align: center; scroll-snap-stop: always;
+    opacity: .7; transform: scale(.96); transition: opacity .3s ease-out, transform .3s ease-out; }
+  .am-swipe .am-card.is-on { opacity: 1 !important; transform: scale(1) !important; }
+  .am-swipe .am-cim { border-radius: 14px; aspect-ratio: 3 / 4; }
+  .am-swipe .am-cim::after { background: linear-gradient(0deg, rgba(20,10,11,.88), rgba(20,10,11,.45) 38%, transparent 62%); }
+  .am-swipe .am-cue { display: none; }
+  .am-swipe .am-ccap { left: 16px; right: 16px; bottom: 16px; text-align: left; }
+  .am-swipe .am-ccap small { font-size: 10.5px; letter-spacing: .2em; }
+  .am-swipe .am-ccap small b { display: inline; margin: 0 6px 0 0; font: inherit; letter-spacing: .2em; }
+  .am-swipe .am-ccap small b::after { content: " \00b7"; }
+  .am-swipe .am-chl { margin-top: 8px; min-height: 0; max-width: none; font-size: 19px; line-height: 1.25; text-wrap: balance;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .am-swipe .am-dots { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 14px 0 0; }
+  .am-swipe .am-dot { position: relative; width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .am-swipe .am-dot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 4px; background: rgba(240,228,206,.3); transition: width .3s ease-out, margin .3s ease-out, background .3s ease-out; }
+  .am-swipe .am-dot.is-on::before { width: 18px; margin-left: -9px; background: var(--am-gold-hi); }
+  .am-swipe .am-ex { display: flex; justify-content: center; margin: 18px 0 0; padding: 0 20px; }
+  .am-swipe .am-resw { display: inline-flex; }
+  .am-swipe .am-ex .am-res { opacity: 1 !important; transform: none !important; }
+  html.has-bdc .am.am-swipe + .bd { margin-top: 0; }
+}
+@media (max-width: 360px) { .am-swipe .am-ccap { left: 14px; right: 14px; bottom: 14px; } .am-swipe .am-chl { font-size: 18px; } }
+
+/* v99 (19 Dec, Adewale): Back and Next either side of the dots */
+@media (max-width: 900px) {
+  .am-swipe .am-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 0; }
+  .am-swipe .am-nav .am-dots { margin: 0; }
+  .am-swipe .am-arr { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer;
+    background: rgba(26,14,14,.6); border: 1px solid rgba(201,138,43,.45); color: #f4b03e; transition: background .25s ease, opacity .25s ease, transform .15s ease; }
+  .am-swipe .am-arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .am-swipe .am-arr:hover { background: rgba(201,138,43,.16); }
+  .am-swipe .am-arr:active { transform: scale(.94); }
+  .am-swipe .am-arr:disabled { opacity: .3; cursor: default; }
+  .am-swipe .am-arr:focus-visible { outline: 2px solid #f4b03e; outline-offset: 3px; }
+}
+
+/* v108 (19 Dec, Adewale): Amenities on narrow screens is exactly one screen. No padding stacked on top of a full-height
+   box (that was the long empty wait before it and the dead space after it): the screen is the section, the cards grow
+   with the screen's height so the heading, the row, the arrows and the Reserve button fill it, and the top edge fades
+   in from the journey's dark so there is no seam. The fade into the building's night lives in building.css. */
+@media (max-width: 900px) {
+  html body .am.am-swipe { position: relative; min-height: 100svh !important; padding: 0 !important; display: block !important; }
+  html body .am.am-swipe::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 140px; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(13,9,7), rgba(13,9,7,0)); }
+  html body .am.am-swipe .am-sticky { position: relative; z-index: 1; min-height: 100svh; display: flex !important; flex-direction: column; justify-content: center; padding: calc(var(--nav-h, 64px) + 12px) 0 24px; box-sizing: border-box; }
+  html body .am.am-swipe .am-head { padding-bottom: 14px; }
+  html body .am.am-swipe .am-card { --cw: min(82vw, 440px, calc((100svh - var(--nav-h, 64px) - 300px) * .75)); flex: 0 0 max(220px, var(--cw)) !important; width: max(220px, var(--cw)) !important; min-width: 0 !important; }
+}
+

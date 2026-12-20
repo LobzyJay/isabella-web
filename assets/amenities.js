@@ -42,6 +42,65 @@
     imgs.forEach(function (pic, i) { if (txts[i]) txts[i].insertBefore(pic, txts[i].firstChild); });   // each room with its own picture
     return;
   }
+  /* v96 (19 Dec, Adewale): on narrow widths the eight amenities are one swipe row (scroll-snap, next card peeks), no pinned scroll,
+     no hand-off. Tapping a card opens the amenities viewer; the desktop gallery below is untouched. */
+  var NMQ = window.matchMedia("(max-width: 900px)");
+  if (NMQ.matches) {
+    var SHORT = ["Lobby", "Rooftop", "Wellness", "Dining", "Shopping", "Casino", "Golf", "Family"];
+    // each picture framed on its subject in a 3:4 card (the full landscape frames are used, not the phone crops)
+    var CARDPOS = ["41% 50%", "100% 50%", "100% 50%", "50% 50%", "50% 50%", "12% 50%", "50% 50%", "88% 50%"];
+    sec.classList.add("am-e", "am-swipe");
+    var AMG = window.AMENITIES || [];
+    var gal = document.createElement("div"); gal.className = "am-gal";
+    var tiles = AMG.map(function (a, i) {
+      var tmp = document.createElement("div"); tmp.innerHTML = a.pic;
+      var src = tmp.querySelector("source"); if (src) src.remove();
+      var im = tmp.querySelector("img"); im.setAttribute("sizes", "80vw"); im.setAttribute("loading", i < 4 ? "eager" : "lazy"); im.style.objectPosition = CARDPOS[i] || "50% 50%";
+      im.removeAttribute("srcset"); im.setAttribute("src", a.i === "spa" ? "assets/amenities/spa-centre.webp" : "assets/amenities/" + a.i + "-1200.webp");   // v112 (19 Dec, Adewale): the spa card uses a crop with the massage in the middle
+      if (a.i === "spa") im.style.objectPosition = "50% 50%";
+      return '<button type="button" class="am-card" data-i="' + i + '" aria-label="' + a.r + ". " + (SHORT[i] || a.n) + '. ' + a.t + '. Open the amenities view"><span class="am-cim">' + tmp.innerHTML +
+        '<span class="am-ccap"><small><b>' + a.r + '</b>' + (SHORT[i] || a.n) + '</small><strong class="am-chl">' + a.t + '</strong></span></span></button>';
+    });
+    var rb = sec.querySelector(".am-cta"), rh = rb ? rb.outerHTML.replace(/\bam-cta\b/, "am-res") : "";
+    gal.innerHTML = '<div class="am-row" data-lenis-prevent-horizontal>' + tiles.join("") + '</div><div class="am-nav"><button type="button" class="am-arr am-arr-p" aria-label="Previous amenity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><div class="am-dots" role="tablist" aria-label="Amenities">' + tiles.map(function (_, i) { return '<button type="button" class="am-dot" data-i="' + i + '" aria-label="Show amenity ' + (i + 1) + '"></button>'; }).join("") + '</div><button type="button" class="am-arr am-arr-n" aria-label="Next amenity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>' + (rh ? '<div class="am-ex"><span class="rl am-resw">' + rh + '</span></div>' : "");
+    $(".am-sticky").appendChild(gal);
+    var grow = gal.querySelector(".am-row"), gcards = Array.prototype.slice.call(grow.children);
+    var dots = Array.prototype.slice.call(gal.querySelectorAll(".am-dot")), cur = -1, raf = 0;
+    /* v99 (19 Dec, Adewale): Back and Next beside the dots, for mouse users and anyone who does not think to swipe */
+    var arP = gal.querySelector(".am-arr-p"), arN = gal.querySelector(".am-arr-n");
+    function goTo(i) { var c = gcards[Math.max(0, Math.min(gcards.length - 1, i))]; grow.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - grow.clientWidth / 2, behavior: "smooth" }); }
+    arP.addEventListener("click", function () { goTo(cur - 1); }); arN.addEventListener("click", function () { goTo(cur + 1); });
+    function setCur(i) { if (i === cur) return; cur = i; arP.disabled = i === 0; arN.disabled = i === gcards.length - 1; gcards.forEach(function (c, k) { c.classList.toggle("is-on", k === i); }); dots.forEach(function (d, k) { d.classList.toggle("is-on", k === i); d.setAttribute("aria-selected", k === i ? "true" : "false"); }); }
+    function nearest() { var mid = grow.scrollLeft + grow.clientWidth / 2, b = 0, bd = 1e9; gcards.forEach(function (c, k) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; b = k; } }); setCur(b); }
+    grow.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; nearest(); }); }, { passive: true });
+    window.addEventListener("resize", nearest);
+    nearest();
+    gal.querySelector(".am-dots").addEventListener("click", function (e) { var d = e.target.closest(".am-dot"); if (!d) return; var c = gcards[+d.dataset.i]; grow.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - grow.clientWidth / 2, behavior: "smooth" }); });
+    var GV = window.AmenityViewer;
+    function gscroll(y, now) { if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: 1.1, force: true }); else window.scrollTo({ top: y, behavior: now ? "auto" : "smooth" }); }
+    if (GV) {
+      GV.init({
+        sel: { card: "am-card", im: ".am-cim", cap: ".am-ccap", hl: ".am-chl" },
+        cardFor: function (i) { return gcards[i]; },
+        reveal: function (i) { var c = gcards[i]; grow.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - grow.clientWidth / 2, behavior: "auto" }); var r = grow.getBoundingClientRect(); gscroll(r.top + (window.lenis ? window.lenis.scroll : window.scrollY) - (window.innerHeight - r.height) / 2, true); },
+        nextLabel: "Redefining Luxury Living",
+        onNext: function () { var n = sec.nextElementSibling; while (n && n.tagName === "SCRIPT") n = n.nextElementSibling; if (n) gscroll(n.getBoundingClientRect().top + (window.lenis ? window.lenis.scroll : window.scrollY), true); },
+        onReserve: function () { var r = document.getElementById("register"); if (r) gscroll(r.getBoundingClientRect().top + (window.lenis ? window.lenis.scroll : window.scrollY)); }
+      });
+      grow.addEventListener("pointerover", function (e) { var c = e.target.closest(".am-card"); if (c) GV.preload(+c.dataset.i); });
+      grow.addEventListener("touchstart", function (e) { var c = e.target.closest(".am-card"); if (c) GV.preload(+c.dataset.i); }, { passive: true });
+      grow.addEventListener("click", function (e) { var c = e.target.closest(".am-card"); if (c) GV.open(+c.dataset.i, { from: c }); });
+    }
+    // crossing the breakpoint rebuilds the scene (the desktop gallery is a different build)
+    var grt = 0, onG = function () { if (!NMQ.matches) { clearTimeout(grt); grt = setTimeout(function () { if (!NMQ.matches) location.reload(); }, 350); } };
+    if (NMQ.addEventListener) NMQ.addEventListener("change", onG); else if (NMQ.addListener) NMQ.addListener(onG);
+    if (window.ScrollTrigger) { window.addEventListener("load", function () { window.ScrollTrigger.refresh(); }); }
+    // v111 (19 Dec, Adewale): the swipe page is one screen, so it is one resting point for the steps (assets/steps.js)
+    // v116 (20 Dec, Adewale): up and down always move the page; only side swipes, the arrows and the dots change the card.
+    // The swipe page is one screen, so it is one resting point for the steps (assets/steps.js)
+    if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () { var t = 0, e = sec; while (e) { t += e.offsetTop; e = e.offsetParent; } return [t]; } });
+    return;
+  }
   var gsap = window.gsap, ST = window.ScrollTrigger;
   gsap.registerPlugin(ST);
 
@@ -168,10 +227,10 @@
       '<span class="am-ccap"><small><b>' + a.r + '</b>' + a.n + '</small></span></span><strong class="am-chl">' + a.t + '</strong></button>';
   });
   var resBtn = sec.querySelector(".am-cta"), resH = resBtn ? resBtn.outerHTML.replace(/\bam-cta\b/, "am-res") : "";
-  gal.innerHTML = '<div class="am-row">' + rowH + '</div><div class="am-pl"><div class="am-prog" aria-hidden="true"><i></i></div><span class="am-ctr" aria-hidden="true">I / VIII</span></div>' +
+  gal.innerHTML = '<div class="am-row">' + rowH + '</div><div class="am-pl"><div class="am-prog" aria-hidden="true"><i></i></div><span class="am-ctr"><button type="button" class="am-nb am-nb-p" aria-label="Previous amenity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="am-nb am-nb-n" aria-label="Next amenity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>' +
     '<div class="am-ex"><button type="button" class="am-all">Explore all</button>' + (resH ? '<span class="rl am-resw">' + resH + '</span>' : '') + '</div>';
   sticky.insertBefore(gal, wrap);
-  var row = gal.querySelector(".am-row"), cards = Array.prototype.slice.call(row.children), prog = gal.querySelector(".am-prog i"), ctr = gal.querySelector(".am-ctr");
+  var row = gal.querySelector(".am-row"), cards = Array.prototype.slice.call(row.children), prog = gal.querySelector(".am-prog i"), ctr = gal.querySelector(".am-ctr"), nbP = ctr.children[0], nbN = ctr.children[1];
   var cImgs = cards.map(function (c) { return c.querySelector("img"); });
   cImgs.forEach(function (im, i) { if (i > 0) im.setAttribute("loading", "lazy"); if (AMD[i] && AMD[i].f) im.style.objectPosition = AMD[i].f; });
   // the row slides sideways, so lazy pictures would wait until they were already on screen: fetch them all as the scene nears
@@ -226,7 +285,7 @@
     prog.style.width = (vis * 100) + "%"; prog.style.transform = "translateX(" + (G.max ? (-x / G.max) * (1 / vis - 1) * 100 : 0) + "%)";
     var mid = w / 2 - x, b = 0, bd = 1e9;
     G.offs.forEach(function (o, i) { var d = Math.abs(o - mid); if (d < bd) { bd = d; b = i; } });
-    if (b !== foc) { if (foc >= 0) cards[foc].classList.remove("is-focus"); cards[b].classList.add("is-focus"); foc = b; ctr.textContent = NUM[b] + " / VIII"; }
+    if (b !== foc) { if (foc >= 0) cards[foc].classList.remove("is-focus"); cards[b].classList.add("is-focus"); foc = b; nbP.disabled = b <= 0; nbN.disabled = b >= cards.length - 1; }
   }
   tl.eventCallback("onUpdate", derived);
 
@@ -256,9 +315,16 @@
   function yAt(time) { return st.start + (st.end - st.start) * (time / tl.duration()); }
   function timeFor(i) { var G2 = geo(); if (!G2.max) return T0; var x = Math.max(0, Math.min(G2.max, G2.offs[i] - sticky.clientWidth / 2)); return T0 + TD * (x / G2.max); }
   function go(y, now) { if (window.lenis && window.lenis.scrollTo) window.lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: 1.1, force: true }); else window.scrollTo({ top: y, behavior: now ? "auto" : "smooth" }); }
+  // v92 (19 Dec, Adewale): Back / Next circles replace the "VII / VIII" counter; they scroll the page to the neighbouring card
+  function step(d) { var t = Math.max(0, Math.min(cards.length - 1, (foc < 0 ? 0 : foc) + d)); go(yAt(timeFor(t))); }
+  nbP.addEventListener("click", function () { step(-1); }); nbN.addEventListener("click", function () { step(1); });
   window.IsaAmenFirst = function () { return yAt(T0); };
   closeBtn.addEventListener("click", function (e) { e.preventDefault(); go(st.end + sticky.clientHeight + 2); });
   if (window.IsaSteps) window.IsaSteps.add({ sec: sec, stops: function () {
+    // v111 (19 Dec, Adewale: "amenities should also have its own viewport stop"): the narrow-screen swipe page is one
+    // screen, so it is one resting point, its top: a swipe or wheel from the hero rests on it, and one back from it
+    // rests here instead of flying on into the hero
+    if (sec.classList.contains("am-swipe")) { var t = 0, e = sec; while (e) { t += e.offsetTop; e = e.offsetParent; } return [t]; }
     var a = [yAt(T0)]; for (var k = 1; k < N; k++) { var y = yAt(timeFor(k)); if (y - a[a.length - 1] > 24) a.push(y); } return a;
   } });
 

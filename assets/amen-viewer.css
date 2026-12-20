@@ -96,3 +96,10 @@ html.av-lock,html.av-lock body{overflow:hidden}
 
 /* 16 Dec: the viewer travels up and down, so its buttons point up (previous) and down (next) */
 .av-pn.pv svg,.av-pn.nx svg{transform:rotate(90deg)}
+/* v92 (19 Dec, Adewale): counter text removed; the viewer already has prev/next */
+.av-cnt{display:none}
+
+/* v117 (20 Dec, Adewale): the viewer moves sideways, so its buttons point sideways again (back and next), and the
+   progress line under the buttons is gone */
+.av-pn.pv svg,.av-pn.nx svg{transform:none !important}
+.av-rail{display:none !important}

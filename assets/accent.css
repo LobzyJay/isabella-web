@@ -1,0 +1,16 @@
+/* ==========================================================================
+   v90 (19 Dec, Adewale): ONE ACCENT WORD, EVERYWHERE.
+   The blackletter accent (var(--f-alt)) has a smaller eye than Marcellus: at the same size its x-height is
+   43/100 against Marcellus's 50/100, and its capitals 64 against 70. Each scene had sized it on its own
+   (1.04em to 1.23em), so it read small in some headlines and loud in others. One size for all of them,
+   matched to Marcellus's x-height, sitting on the same baseline and never opening the line.
+   Loaded last, so it wins over every scene's own rule.
+   ========================================================================== */
+:root { --acc-size: 1.15em; }
+.su-h em, .su-name em, .cl-title em, .rs-h em, .hs-pt em, .lo-title em, .lo-h em, .lo-house-t em, .bd-h2 em, .hg-h em, .am-h em,
+.ceo-t em, .ft-h em, .fp-h em, .fq2-h em, .rg-h em, .sec-title em, .bd-tag-l em, .sl-h .am-acc, .hv-h .am-acc, .hv-roi .am-acc,
+.cl-name em, .rs-h3 em, .bd-acc, .am-acc, .am-more-h .am-acc, .hg-acc, .hg-acc-3, body.sub h1 em, body.sub h2 em, body.sub h3 em {
+  font-size: var(--acc-size) !important; line-height: 0 !important; vertical-align: baseline !important;
+  letter-spacing: 0 !important; font-style: normal; }
+/* the accent words that are built as a block (heritage's ink word) keep their box, on the baseline */
+.hg-acc { line-height: .9 !important; }
