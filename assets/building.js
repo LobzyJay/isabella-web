@@ -255,7 +255,7 @@
     var c = document.createElement("canvas"), ok = false;
     try { ok = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) {}
     if (!ok) return;
-    import("./tower3d.js?v=17").then(function (m) { return m.mount(host3d); }).then(function () { sec.classList.add("bd-3d"); })
+    import("./tower3d.js?v=18").then(function (m) { return m.mount(host3d); }).then(function () { sec.classList.add("bd-3d"); })
       .catch(function (e) { if (window.console) console.warn("[isabella] 3D tower unavailable, the cut-out stays", e); });
   }
   // fetched early (once the page has loaded and gone quiet), so the tower is live long before anyone reaches it;

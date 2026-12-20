@@ -148,7 +148,8 @@ function frame(cam, o, W, H) {
   const dFront = h / (span * K), d = dFront + T.frontRadius, eyeY = T.eye * h, az = o.az * Math.PI / 180;
   cam.fov = T.fov; cam.aspect = W / H;
   cam.position.set(Math.sin(az) * d, eyeY, Math.cos(az) * d); cam.lookAt(0, eyeY, 0);
-  cam.near = Math.max(.5, dFront * .05); cam.far = Math.max(d * 4, 9000); cam.updateProjectionMatrix();
+  cam.near = Math.max(.5, Math.min(dFront * .05, eyeY * 1.2));   // v136: on squarer screens the bottom edge looks steeply down at the water by the camera; the far near plane cut it off in a flat band
+  cam.far = Math.max(d * 4, 9000); cam.updateProjectionMatrix();
   const e = cam.projectionMatrix.elements;
   e[8] = 1 - 2 * o.sx; e[9] = 2 * (o.top - .5 + (h - eyeY) / (dFront * K));
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld();

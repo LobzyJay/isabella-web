@@ -394,3 +394,31 @@ html body .bd.bd-ph .bd-sky, html body .bd.bd-ph .bd-stars { -webkit-mask-image:
 }
 @media (prefers-reduced-motion: reduce) { .bdx-hint svg { animation: none; } .bdx-s, .bdx-s.is-up { transform: none; transition: opacity .3s; } }
 @media (max-width: 860px), (max-aspect-ratio: 4/5) { .bd.bd-x:not(.bd-3d) .bdx-hint { visibility: hidden; } }   /* without WebGL the cut-out does not turn */
+
+/* v135 (20 Dec, Adewale): the washes behind the words fade in on an eased curve over a long run (the old ramps went from
+   clear to 60% in a few hundred pixels, so their start read as a seam down the sky). Same darkness where the words sit. */
+html body .bd.bd-world .bd-calls::before { left: -560px;
+  background: linear-gradient(90deg, rgba(14,7,8,0) 0%, rgba(14,7,8,.02) 5%, rgba(14,7,8,.07) 10%, rgba(14,7,8,.15) 15%, rgba(14,7,8,.26) 20%,
+    rgba(14,7,8,.38) 25%, rgba(14,7,8,.49) 30%, rgba(14,7,8,.59) 36%, rgba(14,7,8,.67) 43%, rgba(14,7,8,.73) 51%, rgba(14,7,8,.77) 60%, rgba(14,7,8,.78) 70%); }
+html body .bd.bd-world .bd-txtg {
+  background: linear-gradient(90deg, rgba(14,7,8,.86) 1400px, rgba(14,7,8,.8) 1560px, rgba(14,7,8,.68) 1720px, rgba(14,7,8,.52) 1870px,
+    rgba(14,7,8,.36) 2010px, rgba(14,7,8,.22) 2140px, rgba(14,7,8,.11) 2260px, rgba(14,7,8,.04) 2370px, rgba(14,7,8,0) 2470px); }
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  html body .bd.bd-world .bd-calls::before { left: -20px;
+    background: linear-gradient(90deg, rgba(14,7,8,0), rgba(14,7,8,.3) 12%, rgba(14,7,8,.6) 28%, rgba(14,7,8,.78) 55%); }
+  html body .bd.bd-world .bd-txtg {
+    background: linear-gradient(180deg, rgba(14,7,8,0) 30%, rgba(14,7,8,.04) 36%, rgba(14,7,8,.12) 42%, rgba(14,7,8,.26) 48%, rgba(14,7,8,.44) 54%,
+      rgba(14,7,8,.62) 60%, rgba(14,7,8,.76) 66%, rgba(14,7,8,.86) 72%, rgba(14,7,8,.92) 79%, rgba(14,7,8,.94) 86%); }
+}
+
+/* v136 (20 Dec, Adewale): near-square desktop windows (about 1000x930 up to 1100x900). The stage is scaled by width, so the wash
+   ramps above (stage pixels) sweep the whole sky: they now start nearer the words, peak lower and end sooner so the tower reads.
+   Wide screens (1440x900) and phones are outside this range and unchanged. */
+@media (min-width: 861px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 13/10) {
+  html body .bd.bd-world .bd-calls::before { left: -240px;
+    background: linear-gradient(90deg, rgba(14,7,8,0) 0%, rgba(14,7,8,.04) 8%, rgba(14,7,8,.12) 16%, rgba(14,7,8,.24) 25%, rgba(14,7,8,.36) 35%,
+      rgba(14,7,8,.46) 47%, rgba(14,7,8,.52) 60%, rgba(14,7,8,.54) 75%); }
+  html body .bd.bd-world .bd-txtg {
+    background: linear-gradient(90deg, rgba(14,7,8,.62) 1400px, rgba(14,7,8,.54) 1520px, rgba(14,7,8,.4) 1650px, rgba(14,7,8,.26) 1780px,
+      rgba(14,7,8,.14) 1900px, rgba(14,7,8,.06) 2000px, rgba(14,7,8,0) 2090px); }
+}

@@ -57,3 +57,20 @@ html body :is(.su-k, .cl-k, .hs-k, .lo-k, .fq2-k, .rl-kicker, .bd-k, .bd-kick, .
 /* v97 (19 Dec, Adewale): the closing line of the journey ("Own a suite in Africa's tallest apartment project.")
    is a headline like every other chapter's, so it takes exactly the chapter headline's size and leading. */
 html body #journey .jr-cta p { font-family: var(--f-main) !important; font-size: min(var(--fs-display), 64px) !important; line-height: 1.12 !important; letter-spacing: 0 !important; text-wrap: balance; }
+
+/* ==========================================================================
+   20 Dec (short laptops): the hero on screens about 650-780 tall (1280x720, 1366x768, 1440x780, 1536x740). Taller desktops, phones and
+   foldables never match. The tower is framed whole by journey25d.js (shortKeys); here: a headline sized by height too, a kicker and
+   headline that read over the bright tower (soft dark glow behind the centred block), a calmer bottom edge, no Level rail, no Scroll cue.
+   ========================================================================== */
+@media (min-width: 900px) and (max-height: 820px) {
+  html body #journey .jr-level, html body #journey .sc-cue--hero, html body #journey .jr-hint { display: none !important; }
+  html body #journey .jr-head { bottom: 158px; }
+  html body #journey .jr-head h2 { font-size: min(var(--fs-display), 64px, 6.4vh) !important; line-height: 1.1 !important; text-shadow: 0 1px 2px rgba(0,0,0,.45), 0 2px 26px rgba(0,0,0,.6); }
+  html body #journey .jr-head small { font-weight: 500; color: #fbe6b4; opacity: 1; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 2px 14px rgba(0,0,0,.75), 0 0 30px rgba(0,0,0,.5); }
+  html body #journey .jr-head::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -9%; right: -9%; top: -70px; bottom: -48px;
+    background: radial-gradient(closest-side, rgba(10,6,5,.62) 0%, rgba(10,6,5,.4) 48%, rgba(10,6,5,0) 100%); }
+  html body #journey .jr-res.rl-btn { bottom: 90px; }
+  html body #journey .jr-pill { bottom: 18px; padding: 6px; }
+  html body #journey .jr-chip { padding: 9px 15px; }
+}
