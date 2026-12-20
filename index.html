@@ -477,7 +477,14 @@
 <link rel="preload" href="assets/amenities/fonts/marcellus.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="assets/opening.css?v=12">
 <!-- v33: the designer's seal loader plays on every visit to the top of the page, 3.3s (not with reduced motion, not on a deep link) -->
-<script>(function(){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){   /* a link to a section skips it: assets/opening.js checks the #target once the page exists */
+<script>(function(){try{
+/* v132 (20 Dec, Adewale): a refresh (or back/forward) part-way down the page skips the seal and the browser returns the
+   visitor to their place; only a fresh visit from the top plays it. The place is noted as the page is left. */
+var nv=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0]||{}).type,mid=false;
+try{mid=(nv==="reload"||nv==="back_forward")&&+sessionStorage.getItem("isa-y")>innerHeight*.5}catch(e){}
+addEventListener("pagehide",function(){try{sessionStorage.setItem("isa-y",String(Math.round(scrollY)))}catch(e){}});
+if(mid)window.ISA_OP_SKIP=true;
+if(!mid&&!matchMedia("(prefers-reduced-motion: reduce)").matches){   /* a link to a section skips it: assets/opening.js checks the #target once the page exists */
 var h=document.documentElement;h.classList.add("op-play","op-on");window.ISA_OP=true;
 /* v33: the opening holds on its first frame (the seal on wine) until the page is loaded AND truly on screen, then plays its full 3.3s.
    "Truly": where the browser can tell (IntersectionObserver visibility tracking), not covered by anything — a host that keeps the
